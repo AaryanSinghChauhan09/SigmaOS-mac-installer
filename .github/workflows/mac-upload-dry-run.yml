@@ -5,7 +5,7 @@ name: Mac image upload (dry run)
 # with dry-run on and, on GitHub, 1 MiB parts so the image is split. It
 # uploads to a dryrun- scratch draft release (on R2, dryrun/<release>/ in the
 # bucket), verifies every file back (on R2, also SHA256SUMS through
-# mac.omarchy.org), checks that an identical re-upload writes nothing and a
+# mac.sigmaos.org), checks that an identical re-upload writes nothing and a
 # changed file is refused, and deletes the scratch release. It runs only when
 # dispatched, never for pull requests; the R2 host only from main, in the
 # publish environment that holds its credentials.
@@ -34,7 +34,7 @@ jobs:
     name: Make a fake image
     # Namespace's runners are ours: nothing a pull request starts reaches them.
     if: >-
-      github.repository == 'omacom/omarchy-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target'
     # The upload reads the image from Namespace's artifact storage, which only

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Derive the one developer image for M1, M2 and M3 Macs and the MacBook Neo
 # (apple,j700) from the stock 2026.09.26 edge image, in one pass: install Aurora
-# 2026.10.11.14's kernel (omacom/linux-aurora) with both of Aurora's m1n1 Stage
+# 2026.10.11.14's kernel (AaryanSinghChauhan09/linux-aurora) with both of Aurora's m1n1 Stage
 # 2s side by side, m1n1-aurora for M1-M3 and a co-installable m1n1-neo for the
 # Neo, then rebuild the UKI, the Limine menu and two Stage 2s:
 # esp/m1n1/boot.bin (m1n1-aurora, uboot-asahi) and esp/m1n1/boot-j700.bin
@@ -13,9 +13,9 @@
 # Every Neo-only piece is inert on other Macs: the J700 U-Boot and the MT7932
 # regulatory policy are files only the Neo's chain reads, the Bluetooth
 # admission unit is gated on the J700 device tree, and arm64.nowfxt does nothing
-# on a core without FEAT_WFxT. /etc/default/update-m1n1 stays omarchy-mac-boot's
+# on a core without FEAT_WFxT. /etc/default/update-m1n1 stays sigmaos-mac-boot's
 # packaged file plus one block that sources the board selector
-# (/usr/lib/omarchy-mac-image/update-m1n1-board), so every later update-m1n1
+# (/usr/lib/sigmaos-mac-image/update-m1n1-board), so every later update-m1n1
 # run picks this Mac's m1n1 and U-Boot from the live device tree, or refuses
 # and leaves boot.bin alone. Unlike the dev5 Neo image there is no global
 # WIRELESS_REGDOM and no stale /usr/lib/asahi-boot-j700/m1n1.bin.
@@ -32,10 +32,10 @@
 # Every mount lives in a private mount namespace and disappears on exit.
 set -euo pipefail
 
-STOCK_ZIP=omarchy-2026.09.26-aarch64-apple-silicon-mac-edge-os-package.zip
+STOCK_ZIP=sigmaos-2026.09.26-aarch64-apple-silicon-mac-edge-os-package.zip
 STOCK_SHA256=6e7959cda3a6d4eef833a132e81d6c63395074a3f0efe4c7d242c6bd3011fe79
-OUT_ZIP=omarchy-2026.10.11-aarch64-apple-silicon-mac-edge-m123-neo-os-package.zip
-RELEASE_URL=https://github.com/omacom/linux-aurora/releases/download/aurora-2026.10.11.14
+OUT_ZIP=sigmaos-2026.10.11-aarch64-apple-silicon-mac-edge-m123-neo-os-package.zip
+RELEASE_URL=https://github.com/AaryanSinghChauhan09/linux-aurora/releases/download/aurora-2026.10.11.14
 KERNEL_VERSION=7.1.12.aurora2-20261011.14
 MODULES_VERSION=7.1.12-2-20261011.14-sep-ARCH
 M1N1_PACKAGE=m1n1-aurora-1.6.1.aurora17-5-aarch64.pkg.tar.zst
@@ -80,7 +80,7 @@ POLICY=(
 )
 # The board selector (ticket 03), next to this script. Update these digests
 # whenever either file changes. The first 14 lines of update-m1n1.default are
-# omarchy-mac-boot's packaged /etc/default/update-m1n1 (omacom/omarchy-mac-pkgs
+# sigmaos-mac-boot's packaged /etc/default/update-m1n1 (AaryanSinghChauhan09/sigmaos-mac-pkgs
 # 2dc0ad6), and the image's own copy must still be exactly that.
 SELECTOR_SHA256=a218059dcde01e5df78ccede5e324e7b0636d48d39151e516ccc020dd5d396f5
 DEFAULT_SHA256=22d5be1aa5500b7bab49373fe998df7baa04f55352d80eb62886ff0f2ad35257
@@ -164,7 +164,7 @@ if [[ ${1:-} != --inside ]]; then
   [[ $(sha "$selector") == "$SELECTOR_SHA256" ]] || fail "$selector does not match its digest"
   [[ $(sha "$default") == "$DEFAULT_SHA256" ]] || fail "$default does not match its digest"
   [[ $(head -n "$PACKAGED_DEFAULT_LINES" "$default" | sha256sum | cut -d' ' -f1) == "$PACKAGED_DEFAULT_SHA256" ]] ||
-    fail "$default does not start with omarchy-mac-boot's packaged file"
+    fail "$default does not start with sigmaos-mac-boot's packaged file"
   [[ -s $in/installer_data.json ]] || fail "missing $in/installer_data.json"
   # A run that stopped early can leave a loop device on its work files.
   while read -r stale; do
@@ -177,7 +177,7 @@ if [[ ${1:-} != --inside ]]; then
   # Limine's tools only work on a real FAT32 ESP, made as build-mac-image makes it.
   rm -f "$work/esp.img"
   truncate -s 524288000 "$work/esp.img"
-  mkfs.vfat -F 32 -n OMARCHYESP -i 4f4d5801 "$work/esp.img" >/dev/null
+  mkfs.vfat -F 32 -n SIGMAOSESP -i 4f4d5801 "$work/esp.img" >/dev/null
   unshare --mount --propagation private "$BASH" "$0" --inside 2>&1 | tee "$logs/build.log"
   (( PIPESTATUS[0] == 0 )) || fail "the build failed; see $logs/build.log"
 
@@ -186,7 +186,7 @@ if [[ ${1:-} != --inside ]]; then
   btrfs check --readonly "$work/image/root.img" >"$logs/btrfs-check.log" 2>&1 || fail "root.img does not check clean"
 
   say "Packaging $OUT_ZIP (several minutes)"
-  (cd "$work/image" && bsdtar --format zip -cf "$out/$OUT_ZIP.part" esp boot.img root.img omarchy-volume.icns)
+  (cd "$work/image" && bsdtar --format zip -cf "$out/$OUT_ZIP.part" esp boot.img root.img sigmaos-volume.icns)
   mv "$out/$OUT_ZIP.part" "$out/$OUT_ZIP"
   # Three descriptions of the one payload: every M1-M3 Mac on its usual stub
   # firmware, the 13-inch M3 Air on a 26.6.2 stub, and the MacBook Neo.
@@ -247,13 +247,13 @@ cp -rT --preserve=timestamps "$work/image/esp" "$target/boot/efi"
 # The build host's hardware never reaches the image, as in build-mac-image:
 # a generic Apple Silicon device tree, UEFI without variables, no PCI, USB,
 # input or DMI devices. The selector refuses this device tree, so every
-# update-m1n1 run below names its board with OMARCHY_M1N1_BOARD.
+# update-m1n1 run below names its board with SIGMAOS_M1N1_BOARD.
 mount -t proc -o nosuid,noexec,nodev proc "$target/proc"
 mount -t sysfs -o nosuid,noexec,nodev,ro sysfs "$target/sys"
 mount -t tmpfs -o mode=0755,nosuid,noexec,nodev,size=1m tmpfs "$target/sys/firmware"
 mkdir -p "$target/sys/firmware/devicetree/base" "$target/sys/firmware/efi/efivars"
 printf '%s\0' apple,arm-platform >"$target/sys/firmware/devicetree/base/compatible"
-printf 'Omarchy image (apple-silicon)\0' >"$target/sys/firmware/devicetree/base/model"
+printf 'SigmaOS image (apple-silicon)\0' >"$target/sys/firmware/devicetree/base/model"
 for point in sys/class/dmi sys/devices/virtual/dmi sys/bus/pci sys/bus/usb sys/class/input proc/bus/pci proc/bus/input; do
   [[ -d $target/$point ]] || continue
   mount -t tmpfs -o mode=0755,nosuid,noexec,nodev,size=64k tmpfs "$target/$point"
@@ -334,12 +334,12 @@ regdom_before=absent
 echo "wireless-regdom: $regdom_before"
 [[ ! -e $target/usr/lib/asahi-boot-j700 && ! -e $target/usr/lib/m1n1-neo ]] || fail "the stock image already carries Neo boot files"
 
-say "Checking /etc/default/update-m1n1 is omarchy-mac-boot's packaged file"
+say "Checking /etc/default/update-m1n1 is sigmaos-mac-boot's packaged file"
 # The selector goes in beside the packaged lines, not over them, so the
 # image's file must be the unmodified backup file the selector's first lines
 # reproduce: same md5 as pacman's backup record, same bytes as our prefix.
-[[ $(guest pacman -Qoq /etc/default/update-m1n1) == "omarchy-mac-boot" ]] || fail "omarchy-mac-boot does not own /etc/default/update-m1n1"
-mac_boot=$(guest pacman -Q omarchy-mac-boot | tr ' ' '-')
+[[ $(guest pacman -Qoq /etc/default/update-m1n1) == "sigmaos-mac-boot" ]] || fail "sigmaos-mac-boot does not own /etc/default/update-m1n1"
+mac_boot=$(guest pacman -Q sigmaos-mac-boot | tr ' ' '-')
 backup_md5=$(awk '/^%BACKUP%$/ { b = 1; next } /^%/ { b = 0 } b && $1 == "etc/default/update-m1n1" { print $2 }' \
   "$target/var/lib/pacman/local/$mac_boot/files")
 [[ -n $backup_md5 ]] || fail "$mac_boot does not list /etc/default/update-m1n1 as a backup file"
@@ -420,8 +420,8 @@ grep -q '^GRUB_CMDLINE_LINUX=".*arm64\.nowfxt.*"' "$target/etc/default/grub" || 
 grep -n "^GRUB_CMDLINE_LINUX=" "$target/etc/default/grub"
 
 say "Installing the update-m1n1 board selector"
-install -d -m 0755 "$target/usr/lib/omarchy-mac-image"
-install -m 0644 "$selector" "$target/usr/lib/omarchy-mac-image/update-m1n1-board"
+install -d -m 0755 "$target/usr/lib/sigmaos-mac-image"
+install -m 0644 "$selector" "$target/usr/lib/sigmaos-mac-image/update-m1n1-board"
 install -m 0644 "$default" "$target/etc/default/update-m1n1"
 
 say "Adding both unfilled Aurora Stage 1s"
@@ -432,11 +432,11 @@ install -m 0644 "$in/j700/$J700_STAGE1" "$target/boot/efi/aurora/stage1-j700.bin
 say "Rebuilding the Limine menu and both m1n1 Stage 2s"
 guest limine-update
 # The Neo's first: update-m1n1 writes boot.bin, which becomes boot-j700.bin.
-guest env LC_ALL=C OMARCHY_M1N1_BOARD=j700 update-m1n1
+guest env LC_ALL=C SIGMAOS_M1N1_BOARD=j700 update-m1n1
 mv -f "$boot_bin" "$boot_j700"
 rm -f "$boot_bin.old" "$boot_bin.new"
 # Then every M1-M3 Mac's, into boot.bin.
-guest env LC_ALL=C OMARCHY_M1N1_BOARD=m123 update-m1n1
+guest env LC_ALL=C SIGMAOS_M1N1_BOARD=m123 update-m1n1
 rm -f "$boot_bin.old" "$boot_bin.new" "$boot_j700.old" "$boot_j700.new"
 
 # limine-entry-tool keys a history directory on the ESP by machine-id; the
@@ -487,7 +487,7 @@ done
 [[ $(sha "$target/boot/efi/aurora/stage1-j700.bin") == "$J700_STAGE1_SHA256" ]] || fail "the J700 Stage 1 on the ESP does not match its digest"
 # The selector, and the packaged lines kept above it.
 cmp -s "$target/etc/default/update-m1n1" "$default" || fail "/etc/default/update-m1n1 is not the selector's default file"
-cmp -s "$target/usr/lib/omarchy-mac-image/update-m1n1-board" "$selector" || fail "the board selector is not installed"
+cmp -s "$target/usr/lib/sigmaos-mac-image/update-m1n1-board" "$selector" || fail "the board selector is not installed"
 ! guest sh -c '. /etc/default/update-m1n1' 2>/dev/null || fail "the selector accepts the build host's generic device tree"
 # The Neo-only files.
 [[ $(sha "$target/usr/lib/asahi-boot-j700/u-boot-nodtb.bin") == "$J700_UBOOT_SHA256" ]] || fail "the J700 U-Boot does not match its digest"
@@ -512,8 +512,8 @@ regdom_after=absent
 grep -q 'arm64.nowfxt' "$target/boot/efi/limine.conf" || fail "the Limine menu lacks arm64.nowfxt"
 grep -q "Kernel version: $MODULES_VERSION" "$target/boot/efi/limine.conf" || fail "the Limine menu does not boot the new kernel"
 ! grep -q "Kernel version: $old_modules" "$target/boot/efi/limine.conf" || fail "the Limine menu still lists $old_modules"
-[[ "$target/boot/efi/EFI/Linux/omarchy_linux-aurora.efi" -nt "$work/image/esp/EFI/Linux/omarchy_linux-aurora.efi" ]] || fail "the UKI was not rebuilt"
-echo "boot.bin: $(stat -c %s "$boot_bin") bytes; boot-j700.bin: $(stat -c %s "$boot_j700") bytes; UKI: $(stat -c %s "$target/boot/efi/EFI/Linux/omarchy_linux-aurora.efi") bytes"
+[[ "$target/boot/efi/EFI/Linux/sigmaos_linux-aurora.efi" -nt "$work/image/esp/EFI/Linux/sigmaos_linux-aurora.efi" ]] || fail "the UKI was not rebuilt"
+echo "boot.bin: $(stat -c %s "$boot_bin") bytes; boot-j700.bin: $(stat -c %s "$boot_j700") bytes; UKI: $(stat -c %s "$target/boot/efi/EFI/Linux/sigmaos_linux-aurora.efi") bytes"
 grep -E '^(/|  (protocol|path|kernel_path|cmdline|comment):)' "$target/boot/efi/limine.conf" | head -12
 
 say "Copying the ESP back for packaging"
@@ -522,20 +522,20 @@ mkdir "$work/image/esp"
 cp -rT "$target/boot/efi" "$work/image/esp"
 ls -la "$work/image/esp" "$work/image/esp/EFI/Linux"
 say "Resealing @factory from the new system"
-sealed=$(cat "$top/@factory/var/lib/omarchy/factory-sealed")
+sealed=$(cat "$top/@factory/var/lib/sigmaos/factory-sealed")
 umount -R "$target"
 btrfs property set -ts "$top/@factory" ro false
 btrfs subvolume delete "$top/@factory" >/dev/null
 btrfs subvolume snapshot "$top/@" "$top/@factory.new" >/dev/null
 new=$top/@factory.new
-rm -rf -- "$new/var/lib/omarchy/first-boot" "$new/var/lib/omarchy/mac-first-boot" \
-  "$new/var/lib/omarchy/provisioning/pending" \
-  "$new/etc/pacman.d/gnupg" "$new/var/lib/omarchy/backups" \
+rm -rf -- "$new/var/lib/sigmaos/first-boot" "$new/var/lib/sigmaos/mac-first-boot" \
+  "$new/var/lib/sigmaos/provisioning/pending" \
+  "$new/etc/pacman.d/gnupg" "$new/var/lib/sigmaos/backups" \
   "$new/var/cache/pacman/pkg/"* \
   "$new/etc/NetworkManager/system-connections/"* "$new/var/lib/NetworkManager/"* "$new/var/lib/iwd"
-install -d -m 0755 "$new/var/lib/omarchy"
-printf '%s\n' "$sealed" >"$new/var/lib/omarchy/factory-sealed"
-chmod 0644 "$new/var/lib/omarchy/factory-sealed"
+install -d -m 0755 "$new/var/lib/sigmaos"
+printf '%s\n' "$sealed" >"$new/var/lib/sigmaos/factory-sealed"
+chmod 0644 "$new/var/lib/sigmaos/factory-sealed"
 btrfs property set -ts "$new" ro true
 mv -T "$new" "$top/@factory"
 btrfs filesystem sync "$top"

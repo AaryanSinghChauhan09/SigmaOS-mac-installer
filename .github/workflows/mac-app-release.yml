@@ -108,7 +108,7 @@ jobs:
       - name: Cache the authenticated runtime base
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: ~/.cache/omarchy-engine
+          path: ~/.cache/sigmaos-engine
           key: engine-runtime-${{ hashFiles('Engine/source-lock.json') }}
           restore-keys: engine-runtime-
       - name: Reproduce and verify the engine from this commit
@@ -178,21 +178,21 @@ jobs:
           plutil -p "$release/release.json"
       - name: Build
         env:
-          OMARCHY_APP_VERSION: ${{ needs.plan.outputs.version }}
-          OMARCHY_APP_BUILD_NUMBER: ${{ needs.plan.outputs.build-number }}
-          OMARCHY_APP_SIGNING_IDENTITY: none
+          SIGMAOS_APP_VERSION: ${{ needs.plan.outputs.version }}
+          SIGMAOS_APP_BUILD_NUMBER: ${{ needs.plan.outputs.build-number }}
+          SIGMAOS_APP_SIGNING_IDENTITY: none
         run: |
           source Packaging/identity.conf
-          OMARCHY_TEAM_ID=$INSTALLER_TEAM_ID bash Packaging/build-app.sh "$RUNNER_TEMP/release" "$RUNNER_TEMP/app"
+          SIGMAOS_TEAM_ID=$INSTALLER_TEAM_ID bash Packaging/build-app.sh "$RUNNER_TEMP/release" "$RUNNER_TEMP/app"
       - name: Reproduce the restore-image decoder against the unsigned app
         run: |
           # Signing changes its bytes, so the source binding is checked here,
           # before the sign job, on the copy that job will sign.
           source Packaging/identity.conf
-          decoder="$RUNNER_TEMP/app/$INSTALLER_APP_NAME.app/Contents/Helpers/omarchy-restore-image"
+          decoder="$RUNNER_TEMP/app/$INSTALLER_APP_NAME.app/Contents/Helpers/sigmaos-restore-image"
           DEVELOPER_DIR=/Applications/Xcode_26.5.app/Contents/Developer \
             bash Engine/RestoreImage/build.sh "$RUNNER_TEMP/restore-image"
-          cmp "$RUNNER_TEMP/restore-image/omarchy-restore-image" "$decoder"
+          cmp "$RUNNER_TEMP/restore-image/sigmaos-restore-image" "$decoder"
           python3 Engine/verify-restore-image.py "$decoder"
       - name: Guard the unsigned app
         run: |

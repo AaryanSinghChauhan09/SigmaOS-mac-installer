@@ -41,7 +41,7 @@ defaults:
 jobs:
   bump:
     name: Bump the pins
-    if: github.repository == 'omacom/omarchy-mac-installer'
+    if: github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     permissions:

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Tests for preclean-m1.sh using its OMARCHY_PRECLEAN_SSH_SHIM hook.
+# Tests for preclean-m1.sh using its SIGMAOS_PRECLEAN_SSH_SHIM hook.
 # No ssh is run and no disk is touched: the shim feeds canned diskutil
 # output and records every destructive command the script asks for.
 #
@@ -72,7 +72,7 @@ esac
 SHIM
 chmod +x "$work/shim.sh"
 
-# Layout mirroring the M1 with TWO Omarchy installs: macOS (disk0s2),
+# Layout mirroring the M1 with TWO SigmaOS installs: macOS (disk0s2),
 # Recovery (disk0s7), ISC (disk0s1), and per install one APFS stub, one
 # "EFI - OMARC" ESP, and boot+root Linux partitions.
 write_two_install_layout() {
@@ -93,8 +93,8 @@ write_two_install_layout() {
     >"$dir/partitions.tsv"
   printf '%s\n' \
     $'disk3\tCUUID-MACOS\tdisk0s2\tUUID-MACOS-0002\tMacintosh HD,Macintosh HD - Data,Preboot,Recovery,VM,Update,xART' \
-    $'disk4\tCUUID-STUB-A\tdisk0s3\tUUID-STUB-0003\tOmarchy' \
-    $'disk5\tCUUID-STUB-B\tdisk0s8\tUUID-STUB-0008\tOmarchy' \
+    $'disk4\tCUUID-STUB-A\tdisk0s3\tUUID-STUB-0003\tSigmaOS' \
+    $'disk5\tCUUID-STUB-B\tdisk0s8\tUUID-STUB-0008\tSigmaOS' \
     >"$dir/containers.tsv"
 }
 
@@ -102,7 +102,7 @@ run_preclean() {
   local data_dir=$1 log=$2
   shift 2
   SHIM_DATA_DIR="$data_dir" SHIM_LOG="$log" \
-    OMARCHY_PRECLEAN_SSH_SHIM="$work/shim.sh" \
+    SIGMAOS_PRECLEAN_SSH_SHIM="$work/shim.sh" \
     bash "$PRECLEAN" "$@"
 }
 
@@ -117,7 +117,7 @@ out="$work/out.$current_test"
 run_preclean "$data" "$log" >"$out" 2>&1
 status=$?
 [[ $status == 0 ]] || fail "expected exit 0, got $status"
-assert_contains "$out" "found 2 Omarchy APFS container(s)"
+assert_contains "$out" "found 2 SigmaOS APFS container(s)"
 assert_contains "$out" "WOULD RUN: /usr/sbin/diskutil apfs deleteContainer CUUID-STUB-A"
 assert_contains "$out" "WOULD RUN: /usr/sbin/diskutil apfs deleteContainer CUUID-STUB-B"
 assert_contains "$out" "targets=8"
@@ -168,7 +168,7 @@ SHIM_ABSENT_UUIDS="UUID-STUB-0003 UUID-STUB-0008" \
 status=$?
 [[ $status == 0 ]] || fail "expected exit 0, got $status"
 assert_contains "$out" "result=performed"
-assert_contains "$out" "already freed Omarchy APFS stub store"
+assert_contains "$out" "already freed SigmaOS APFS stub store"
 assert_line_count "$log" "delete-container" 2
 assert_line_count "$log" "erase-volume" 6
 assert_not_contains "$log" "UUID-STUB-0003"
@@ -176,14 +176,14 @@ assert_not_contains "$log" "UUID-STUB-0008"
 assert_contains "$out" "destructive_commands_run=11"
 
 # ---------------------------------------------------------------------------
-# 3. A container holding both Omarchy and Macintosh HD: hard abort
+# 3. A container holding both SigmaOS and Macintosh HD: hard abort
 # ---------------------------------------------------------------------------
 
 current_test="conflicted-container-aborts"
 data="$work/conflicted"; write_two_install_layout "$data"
 printf '%s\n' \
-  $'disk3\tCUUID-WEIRD\tdisk0s2\tUUID-MACOS-0002\tMacintosh HD,Omarchy,Preboot' \
-  $'disk4\tCUUID-STUB-A\tdisk0s3\tUUID-STUB-0003\tOmarchy' \
+  $'disk3\tCUUID-WEIRD\tdisk0s2\tUUID-MACOS-0002\tMacintosh HD,SigmaOS,Preboot' \
+  $'disk4\tCUUID-STUB-A\tdisk0s3\tUUID-STUB-0003\tSigmaOS' \
   >"$data/containers.tsv"
 log="$work/log.$current_test"; : >"$log"
 out="$work/out.$current_test"
@@ -208,14 +208,14 @@ out="$work/out.$current_test"
 run_preclean "$data" "$log" >"$out" 2>&1
 status=$?
 [[ $status == 0 ]] || fail "expected exit 0, got $status"
-assert_contains "$out" "found 1 Omarchy APFS container(s)"
+assert_contains "$out" "found 1 SigmaOS APFS container(s)"
 assert_contains "$out" "targets=4"
 
 # ---------------------------------------------------------------------------
-# 5. No Omarchy at all: empty plan
+# 5. No SigmaOS at all: empty plan
 # ---------------------------------------------------------------------------
 
-current_test="no-omarchy"
+current_test="no-sigmaos"
 data="$work/none"; write_two_install_layout "$data"
 grep -Ev 'UUID-(STUB|ESP|BOOT|ROOT)-' "$work/two/partitions.tsv" >"$data/partitions.tsv"
 grep -v CUUID-STUB "$work/two/containers.tsv" >"$data/containers.tsv"
@@ -224,7 +224,7 @@ out="$work/out.$current_test"
 run_preclean "$data" "$log" >"$out" 2>&1
 status=$?
 [[ $status == 0 ]] || fail "expected exit 0, got $status"
-assert_contains "$out" "No Omarchy partitions found"
+assert_contains "$out" "No SigmaOS partitions found"
 assert_contains "$out" "targets=0"
 
 # ---------------------------------------------------------------------------

@@ -24,7 +24,7 @@ plistlib.dump({
     "MachServices": {sys.argv[3]: True},
     "UserName": "root",
     "KeepAlive": False,
-    "EnvironmentVariables": {"OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT": "anchor apple generic"},
+    "EnvironmentVariables": {"SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT": "anchor apple generic"},
 }, open(sys.argv[1], "wb"))
 PY
 }
@@ -46,7 +46,7 @@ grep -Fq "\"Program\": \"/Applications/$INSTALLER_APP_NAME.app/Contents/Library/
 grep -Fq "\"Label\": \"$helper_id\"" <<<"$derived" || fail "the derived plist keeps the Label"
 grep -Fq "\"$helper_id\": true" <<<"$derived" || fail "the derived plist keeps the Mach service"
 grep -Fq '"UserName": "root"' <<<"$derived" || fail "the derived plist keeps the root UserName"
-grep -Fq 'OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT' <<<"$derived" || fail "the derived plist keeps the client requirement"
+grep -Fq 'SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT' <<<"$derived" || fail "the derived plist keeps the client requirement"
 pass "the system daemon plist is derived with an absolute Program inside the installed app"
 
 app_missing="$test_tmp/Missing.app"

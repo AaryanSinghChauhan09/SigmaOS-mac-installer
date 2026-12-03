@@ -25,7 +25,7 @@ sha() {
 
 mkdir -p "$work/cache/db"
 declare -A digest=()
-for repository in omarchy asahi-alarm core extra alarm aur; do
+for repository in sigmaos asahi-alarm core extra alarm aur; do
   printf '%s database\n' "$repository" >"$work/$repository.db"
   digest[$repository]=$(sha "$work/$repository.db")
   cp "$work/$repository.db" "$work/cache/db/${digest[$repository]}.db"
@@ -41,9 +41,9 @@ candidate_source_commit=$(printf 'a%.0s' $(seq 40))
 candidate_signer=$(printf 'E%.0s' $(seq 40))
 candidate_receipt_sha256=$(hex 1)
 candidate_manifest_sha256=$(hex 2)
-omarchy_channel=edge
-omarchy_server=https://pkgs.omarchy.org/edge/\$arch
-omarchy_db_sha256=${digest[omarchy]}
+sigmaos_channel=edge
+sigmaos_server=https://pkgs.sigmaos.org/edge/\$arch
+sigmaos_db_sha256=${digest[sigmaos]}
 asahi_alarm_server=https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
 asahi_alarm_db_sha256=${digest[asahi-alarm]}
 alarm_server=https://ca.us.mirror.archlinuxarm.org/\$arch/\$repo
@@ -72,16 +72,16 @@ refuse() {
 refuse "reordered fields" awk 'NR == 2 { held = $0; next } NR == 3 { print; print held; next } 1' "$work/inputs"
 refuse "an unknown field" bash -c 'cat "$1"; echo lane=edge' _ "$work/inputs"
 refuse "a repeated field" bash -c 'cat "$1"; sed -n 2p "$1"' _ "$work/inputs"
-refuse "a short digest" sed 's/^omarchy_db_sha256=.*/omarchy_db_sha256=abc/' "$work/inputs"
+refuse "a short digest" sed 's/^sigmaos_db_sha256=.*/sigmaos_db_sha256=abc/' "$work/inputs"
 refuse "an http server" sed 's|^alarm_server=https|alarm_server=http|' "$work/inputs"
-refuse "a server that climbs" sed 's|^omarchy_server=.*|omarchy_server=https://pkgs.omarchy.org/edge/../x|' "$work/inputs"
-refuse "an unknown channel" sed 's/^omarchy_channel=.*/omarchy_channel=beta/' "$work/inputs"
+refuse "a server that climbs" sed 's|^sigmaos_server=.*|sigmaos_server=https://pkgs.sigmaos.org/edge/../x|' "$work/inputs"
+refuse "an unknown channel" sed 's/^sigmaos_channel=.*/sigmaos_channel=beta/' "$work/inputs"
 refuse "a lowercase signer" sed 's/^candidate_signer=.*/candidate_signer=eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee/' "$work/inputs"
 refuse "the mx-mac record format" sed 's/^format=2$/format=1/' "$work/inputs"
 
 mkdir "$work/dbs"
 "$BASH" "$inputs" dbs "$work/inputs" "$work/dbs" --cache "$work/cache" >/dev/null || fail "dbs from the cache"
-for repository in omarchy asahi-alarm core extra alarm aur; do
+for repository in sigmaos asahi-alarm core extra alarm aur; do
   cmp -s "$work/$repository.db" "$work/dbs/$repository.db" || fail "$repository.db is the pinned database"
 done
 pass "dbs puts every pinned database in place from the cache"
@@ -108,7 +108,7 @@ pass "resolve refuses an http server"
 resolve_refuses() {
   local description=$1 message=$2
   shift 2
-  if "$BASH" "$inputs" resolve "$work/new" --candidates "$work" --omarchy-server https://pkgs.invalid/x "$@" >"$work/out" 2>&1; then
+  if "$BASH" "$inputs" resolve "$work/new" --candidates "$work" --sigmaos-server https://pkgs.invalid/x "$@" >"$work/out" 2>&1; then
     fail "resolve accepts $description"
   fi
   grep -Fq -- "$message" "$work/out" || fail "resolve says why it refuses $description: $(cat "$work/out")"
@@ -123,31 +123,31 @@ resolve_refuses "revision 0" "the Mac revision must be 1 to 999" --channel rc --
 resolve_refuses "an rc build from a candidate set" "the rc lane builds from its channel's set: use --channel-set" \
   --channel rc --release-tag v4.5.0-rc2
 resolve_refuses "an rc build from the edge server" "an rc image takes nothing from edge" --channel rc \
-  --release-tag v4.5.0-rc2 --omarchy-server 'https://pkgs.omarchy.org/edge/$arch'
+  --release-tag v4.5.0-rc2 --sigmaos-server 'https://pkgs.sigmaos.org/edge/$arch'
 resolve_refuses "an rc build from the edge ALARM mirror" "an rc image takes nothing from edge" --channel rc \
-  --release-tag v4.5.0-rc2 --alarm-server 'https://arm-mirror.omarchy.org/$arch/$repo'
+  --release-tag v4.5.0-rc2 --alarm-server 'https://arm-mirror.sigmaos.org/$arch/$repo'
 resolve_refuses "a stable build without its tag" "the stable lane needs a release tag" --channel stable
 resolve_refuses "a stable build for an rc tag" "v4.5.0-rc2 is not a stable release tag" --channel stable --release-tag v4.5.0-rc2
 resolve_refuses "a stable build from the rc server" "a stable image takes nothing from rc" --channel stable \
-  --release-tag v4.5.0 --omarchy-server 'https://pkgs.omarchy.org/rc/$arch'
+  --release-tag v4.5.0 --sigmaos-server 'https://pkgs.sigmaos.org/rc/$arch'
 resolve_refuses "a stable build from the rc ALARM mirror" "a stable image takes nothing from rc" --channel stable \
-  --release-tag v4.5.0 --alarm-server 'https://arm-rc-mirror.omarchy.org/$arch/$repo'
+  --release-tag v4.5.0 --alarm-server 'https://arm-rc-mirror.sigmaos.org/$arch/$repo'
 resolve_refuses "a stable build from rolling ALARM" "takes SigmaOS ARM from its frozen snapshot" --channel stable \
   --release-tag v4.5.0 --alarm-server 'https://ca.us.mirror.archlinuxarm.org/$arch/$repo'
 resolve_refuses "a stable build from an equivalent rolling ALARM URL" "takes SigmaOS ARM from its frozen snapshot" --channel stable \
   --release-tag v4.5.0 --alarm-server 'https://ca.us.mirror.archlinuxarm.org/aarch64/$repo'
 resolve_refuses "an rc build from the stable server" "an rc image takes nothing from stable" --channel rc \
-  --release-tag v4.5.0-rc2 --omarchy-server 'https://pkgs.omarchy.org/stable/$arch'
+  --release-tag v4.5.0-rc2 --sigmaos-server 'https://pkgs.sigmaos.org/stable/$arch'
 resolve_refuses "an rc build from the stable ALARM mirror" "an rc image takes nothing from stable" --channel rc \
-  --release-tag v4.5.0-rc2 --alarm-server 'https://arm-stable-mirror.omarchy.org/$arch/$repo'
+  --release-tag v4.5.0-rc2 --alarm-server 'https://arm-stable-mirror.sigmaos.org/$arch/$repo'
 resolve_refuses "an rc build from rolling ALARM" "takes SigmaOS ARM from its frozen snapshot" --channel rc \
   --release-tag v4.5.0-rc2 --alarm-server 'https://ca.us.mirror.archlinuxarm.org/$arch/$repo'
 pass "resolve takes a release tag and revision for the rc and stable lanes alone, and nothing from another lane"
 
 # An rc record names its tag and revision after its channel database.
-sed -e 's/^omarchy_channel=edge$/omarchy_channel=rc/' -e 's|pkgs.omarchy.org/edge/|pkgs.omarchy.org/rc/|' \
-  -e 's|^omarchy_db_sha256=.*|&\nrelease_tag=v4.5.0-rc2\nmac_revision=1|' \
-  -e 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.omarchy.org/$arch/$repo|' "$work/inputs" >"$work/rc-inputs"
+sed -e 's/^sigmaos_channel=edge$/sigmaos_channel=rc/' -e 's|pkgs.sigmaos.org/edge/|pkgs.sigmaos.org/rc/|' \
+  -e 's|^sigmaos_db_sha256=.*|&\nrelease_tag=v4.5.0-rc2\nmac_revision=1|' \
+  -e 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.sigmaos.org/$arch/$repo|' "$work/inputs" >"$work/rc-inputs"
 "$BASH" "$inputs" check "$work/rc-inputs" | cmp -s - "$work/rc-inputs" || fail "check prints a canonical rc record"
 pass "a canonical rc record checks"
 refuse "an rc record without its tag" sed '/^release_tag=/d' "$work/rc-inputs"
@@ -156,17 +156,17 @@ refuse "an rc record whose tag is not an rc tag" sed 's/^release_tag=.*/release_
 refuse "an rc record with revision 0" sed 's/^mac_revision=.*/mac_revision=0/' "$work/rc-inputs"
 refuse "an rc record with a padded revision" sed 's/^mac_revision=.*/mac_revision=01/' "$work/rc-inputs"
 refuse "an rc record with its tag out of place" awk '/^release_tag=/ { held = $0; next } { print } /^alarm_rootfs/ { print held }' "$work/rc-inputs"
-sed -e 's/^omarchy_channel=rc$/omarchy_channel=stable/' -e 's|pkgs.omarchy.org/rc/|pkgs.omarchy.org/stable/|' \
+sed -e 's/^sigmaos_channel=rc$/sigmaos_channel=stable/' -e 's|pkgs.sigmaos.org/rc/|pkgs.sigmaos.org/stable/|' \
   -e 's/^release_tag=.*/release_tag=v4.5.0/' \
-  -e 's|^alarm_server=.*|alarm_server=https://arm-stable-mirror.omarchy.org/$arch/$repo|' "$work/rc-inputs" >"$work/stable-inputs"
+  -e 's|^alarm_server=.*|alarm_server=https://arm-stable-mirror.sigmaos.org/$arch/$repo|' "$work/rc-inputs" >"$work/stable-inputs"
 "$BASH" "$inputs" check "$work/stable-inputs" | cmp -s - "$work/stable-inputs" || fail "check prints a canonical stable record"
 pass "a canonical stable record checks"
 refuse "a stable record with an rc tag" sed 's/^release_tag=.*/release_tag=v4.5.0-rc2/' "$work/stable-inputs"
-refuse "a stable record from the rc ALARM mirror" sed 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.omarchy.org/$arch/$repo|' "$work/stable-inputs"
+refuse "a stable record from the rc ALARM mirror" sed 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.sigmaos.org/$arch/$repo|' "$work/stable-inputs"
 refuse "a stable record from rolling ALARM" sed 's|^alarm_server=.*|alarm_server=https://ca.us.mirror.archlinuxarm.org/$arch/$repo|' "$work/stable-inputs"
-refuse "an rc record from the edge server" sed 's|pkgs.omarchy.org/rc/|pkgs.omarchy.org/edge/|' "$work/rc-inputs"
-refuse "an rc record from the edge ALARM mirror" sed 's|^alarm_server=.*|alarm_server=https://arm-mirror.omarchy.org/$arch/$repo|' "$work/rc-inputs"
-refuse "an edge record with a tag" awk '{ print } /^omarchy_db_sha256=/ { print "release_tag=v4.5.0-rc2"; print "mac_revision=1" }' "$work/inputs"
+refuse "an rc record from the edge server" sed 's|pkgs.sigmaos.org/rc/|pkgs.sigmaos.org/edge/|' "$work/rc-inputs"
+refuse "an rc record from the edge ALARM mirror" sed 's|^alarm_server=.*|alarm_server=https://arm-mirror.sigmaos.org/$arch/$repo|' "$work/rc-inputs"
+refuse "an edge record with a tag" awk '{ print } /^sigmaos_db_sha256=/ { print "release_tag=v4.5.0-rc2"; print "mac_revision=1" }' "$work/inputs"
 
 # ── channel records ────────────────────────────────────────────────────────
 # A fixture edge snapshot: a real repository database naming the channel set,
@@ -181,17 +181,17 @@ names = [fixtures.CHANNEL_NAMES.get(role, role) for role in fixtures.VERSIONS]
 database, sha256 = fixtures.make_channel(Path(sys.argv[1]), None, unsigned=names)
 print(sha256)
 ' "$work/channel/edge")
-cp "$work/channel/edge/omarchy.db" "$work/cache/db/$channel_db.db"
+cp "$work/channel/edge/sigmaos.db" "$work/cache/db/$channel_db.db"
 for archive in "$work"/channel/edge/packages/*.pkg.tar.*; do
   cp "$archive" "$work/cache/pkg/"
   printf 'signature\n' >"$work/cache/pkg/${archive##*/}.sig"
 done
 channel_record() {
-  record | awk -v set="omarchy-edge-${channel_db:0:12}" -v db="$channel_db" -v manifest="$(hex 8)" '
+  record | awk -v set="sigmaos-edge-${channel_db:0:12}" -v db="$channel_db" -v manifest="$(hex 8)" '
     /^candidate_set=/ { print "channel_set=" set; print "channel_signer=40DFB630FF42BCFFB047046CF0134EE680CAC571";
       print "channel_manifest_sha256=" manifest; next }
     /^candidate_/ { next }
-    /^omarchy_db_sha256=/ { print "omarchy_db_sha256=" db; next }
+    /^sigmaos_db_sha256=/ { print "sigmaos_db_sha256=" db; next }
     { print }'
 }
 channel_record >"$work/channel-inputs"
@@ -201,8 +201,8 @@ pass "a canonical channel record checks"
 refuse "a channel record that also names a candidate set" \
   awk '{ print } /^resolved_at=/ { print "candidate_set=apple-test-fixture" }' "$work/channel-inputs"
 refuse "a channel set named for another database" \
-  sed "s/^channel_set=.*/channel_set=omarchy-edge-$(hex 0 | cut -c1-12)/" "$work/channel-inputs"
-refuse "a channel set named for another channel" sed 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' "$work/channel-inputs"
+  sed "s/^channel_set=.*/channel_set=sigmaos-edge-$(hex 0 | cut -c1-12)/" "$work/channel-inputs"
+refuse "a channel set named for another channel" sed 's/^channel_set=sigmaos-edge-/channel_set=sigmaos-rc-/' "$work/channel-inputs"
 refuse "a lowercase channel signer" \
   sed 's/^channel_signer=.*/channel_signer=40dfb630ff42bcffb047046cf0134ee680cac571/' "$work/channel-inputs"
 refuse "a channel record without its manifest digest" sed '/^channel_manifest_sha256=/d' "$work/channel-inputs"
@@ -236,7 +236,7 @@ grep -Fq "exclude each other" "$work/out" || fail "resolve says --channel-set an
 pass "resolve takes a candidate set or the channel, not both"
 
 # A public image always carries the native Recovery app: refused before any download.
-if "$BASH" "$inputs" resolve "$work/new" --channel-set --omarchy-server https://pkgs.invalid/edge >"$work/out" 2>&1; then
+if "$BASH" "$inputs" resolve "$work/new" --channel-set --sigmaos-server https://pkgs.invalid/edge >"$work/out" 2>&1; then
   fail "resolve accepts --channel-set without --recovery-app"
 fi
 grep -Fq -- "--channel-set requires --recovery-app" "$work/out" || fail "resolve says a channel set needs the Recovery app"
@@ -268,13 +268,13 @@ names = [fixtures.CHANNEL_NAMES.get(role, role) for role in fixtures.VERSIONS]
 database, sha256 = fixtures.make_channel(Path(sys.argv[1]), None, unsigned=names)
 print(sha256)
 ' "$work/aurora/edge")
-cp "$work/aurora/edge/omarchy.db" "$work/cache/db/$aurora_db.db"
+cp "$work/aurora/edge/sigmaos.db" "$work/cache/db/$aurora_db.db"
 for archive in "$work"/aurora/edge/packages/*.pkg.tar.*; do
   cp "$archive" "$work/cache/pkg/"
   printf 'signature\n' >"$work/cache/pkg/${archive##*/}.sig"
 done
-sed -e "s/channel_set=.*/channel_set=omarchy-edge-${aurora_db:0:12}/" \
-  -e "s/omarchy_db_sha256=.*/omarchy_db_sha256=$aurora_db/" "$work/channel-inputs" >"$work/aurora-fetch-inputs"
+sed -e "s/channel_set=.*/channel_set=sigmaos-edge-${aurora_db:0:12}/" \
+  -e "s/sigmaos_db_sha256=.*/sigmaos_db_sha256=$aurora_db/" "$work/channel-inputs" >"$work/aurora-fetch-inputs"
 mkdir "$work/aurora-packages"
 "$BASH" "$inputs" packages "$work/aurora-fetch-inputs" "$work/aurora-packages" --cache "$work/cache" || fail "Aurora packages fetch"
 expected=$(cd "$work/aurora/edge/packages" && ls | sort)

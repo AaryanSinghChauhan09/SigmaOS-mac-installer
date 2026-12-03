@@ -24,7 +24,7 @@ defaults:
 jobs:
   recovery:
     name: Build the native Recovery image input
-    if: github.repository == 'omacom/omarchy-mac-installer'
+    if: github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'
     uses: ./.github/workflows/recovery-app.yml
     permissions:
       contents: read
@@ -33,7 +33,7 @@ jobs:
     name: Check real edge channel inputs, optionally build
     needs: recovery
     if: >-
-      github.repository == 'omacom/omarchy-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target'
     # Namespace's bleeding-edge kernel, as mac-image.yml: a full build needs FAT.

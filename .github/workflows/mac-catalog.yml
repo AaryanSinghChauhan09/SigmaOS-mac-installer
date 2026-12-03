@@ -20,7 +20,7 @@ on:
   workflow_call:
     inputs:
       image:
-        description: Image name, omarchy-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>
+        description: Image name, sigmaos-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>
         type: string
         required: true
       payload:
@@ -80,7 +80,7 @@ on:
   workflow_dispatch:
     inputs:
       image:
-        description: Image name, omarchy-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>
+        description: Image name, sigmaos-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>
         type: string
         required: true
       payload:
@@ -133,7 +133,7 @@ jobs:
     name: Gate and build the catalog
     # Only this repository's runs (a caller elsewhere would check out its own
     # code); sign and publish need this job.
-    if: ${{ github.repository == 'omacom/omarchy-mac-installer' }}
+    if: ${{ github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

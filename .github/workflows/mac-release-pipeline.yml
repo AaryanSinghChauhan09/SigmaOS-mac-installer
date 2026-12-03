@@ -70,7 +70,7 @@ on:
         options: [r2, github-release]
         default: r2
       release-tag:
-        description: The omacom/omarchy tag to build an image for, rc (v4.5.0-rc2) or stable (v4.5.0); empty for an edge image
+        description: The AaryanSinghChauhan09/sigmaos tag to build an image for, rc (v4.5.0-rc2) or stable (v4.5.0); empty for an edge image
         type: string
         default: ''
       mac-revision:

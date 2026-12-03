@@ -10,7 +10,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 
 selector=$ROOT/image-builder/archive/one-image/update-m1n1-board
 default=$ROOT/image-builder/archive/one-image/update-m1n1.default
-installed_selector=/usr/lib/omarchy-mac-image/update-m1n1-board
+installed_selector=/usr/lib/sigmaos-mac-image/update-m1n1-board
 test_tmp=$(mktemp -d)
 trap 'rm -rf "$test_tmp"' EXIT
 
@@ -54,11 +54,11 @@ done
 run_selector() {
   local shell=$1 compatible=$2 board=${3:-} script=${4:-$selector}
   env -u M1N1 -u U_BOOT -u DTBS -u LC_ALL PATH="$test_tmp/bin:$PATH" \
-    OMARCHY_DT_COMPATIBLE="$compatible" OMARCHY_M1N1_BOARD="$board" \
+    SIGMAOS_DT_COMPATIBLE="$compatible" SIGMAOS_M1N1_BOARD="$board" \
     "$shell" -c '
       . "$1"
       printf "M1N1=%s\nU_BOOT=%s\nleftover=%s\n" "${M1N1-default}" "${U_BOOT-default}" \
-        "${omarchy_m1n1_board-}${omarchy_m1n1_found-}${omarchy_m1n1_dt-}"
+        "${sigmaos_m1n1_board-}${sigmaos_m1n1_found-}${sigmaos_m1n1_dt-}"
       printf "%s" "$DTBS" >"$2"
     ' _ "$script" "$test_tmp/dtbs"
 }
@@ -97,24 +97,24 @@ for shell in "${shells[@]}"; do
   expect_refusal "$shell" "a near-miss compatible (t8140x)" "$test_tmp/j704" "" "compatible with apple,j704"
   expect_refusal "$shell" "an empty compatible file" "$test_tmp/empty" "" "cannot read the device tree's compatible strings from $test_tmp/empty"
   expect_refusal "$shell" "a missing compatible file" "$test_tmp/missing" "" "cannot read the device tree's compatible strings from $test_tmp/missing"
-  expect_refusal "$shell" "an unknown board override" "$test_tmp/j700" m4 "OMARCHY_M1N1_BOARD=m4 is not j700 or m123"
+  expect_refusal "$shell" "an unknown board override" "$test_tmp/j700" m4 "SIGMAOS_M1N1_BOARD=m4 is not j700 or m123"
 done
 
-# A DTBS already chosen (by the caller, or omarchy-mac-boot's overlays) stays.
+# A DTBS already chosen (by the caller, or sigmaos-mac-boot's overlays) stays.
 for shell in "${shells[@]}"; do
-  output=$(env DTBS=/kept.dtb PATH="$test_tmp/bin:$PATH" OMARCHY_DT_COMPATIBLE="$test_tmp/j613" \
+  output=$(env DTBS=/kept.dtb PATH="$test_tmp/bin:$PATH" SIGMAOS_DT_COMPATIBLE="$test_tmp/j613" \
     "$shell" -c 'set -e; . "$1"; printf "%s" "$DTBS"' _ "$selector" 2>&1) ||
     fail "$shell: a preset DTBS is accepted" "$output"
   [[ $output == "/kept.dtb" ]] || fail "$shell: a preset DTBS is kept" "$output"
   pass "$shell: a preset DTBS is kept"
 done
 
-# /etc/default/update-m1n1 is omarchy-mac-boot's packaged file (omacom/
-# omarchy-mac-pkgs 2dc0ad6, omarchy-mac-boot/files/etc/default/update-m1n1)
+# /etc/default/update-m1n1 is sigmaos-mac-boot's packaged file (AaryanSinghChauhan09/
+# sigmaos-mac-pkgs 2dc0ad6, sigmaos-mac-boot/files/etc/default/update-m1n1)
 # unchanged, followed by the block that sources the selector.
 packaged_sha=2dc3d768210e78a0ee258703c81d28389f9e00df96509acdc5f40449b4a78a33
 [[ $(head -n 14 "$default" | shasum -a 256 | cut -d' ' -f1) == "$packaged_sha" ]] ||
-  fail "/etc/default/update-m1n1 starts with omarchy-mac-boot's packaged file unchanged"
+  fail "/etc/default/update-m1n1 starts with sigmaos-mac-boot's packaged file unchanged"
 grep -qxF "  . $installed_selector" "$default" ||
   fail "/etc/default/update-m1n1 sources $installed_selector"
 # install-aurora-sep.sh's m1n1_update deletes ^DTBS= lines and, on a Neo it
@@ -140,7 +140,7 @@ for shell in "${shells[@]}"; do
   for case_name in j614s j613; do
     rm -f "$test_tmp/boot.bin.new"
     status=0
-    env PATH="$test_tmp/bin:$PATH" OMARCHY_DT_COMPATIBLE="$test_tmp/$case_name" "$shell" -c '
+    env PATH="$test_tmp/bin:$PATH" SIGMAOS_DT_COMPATIBLE="$test_tmp/$case_name" "$shell" -c '
       set -e
       [ -e "$1" ] && . "$1"
       : >"$2"

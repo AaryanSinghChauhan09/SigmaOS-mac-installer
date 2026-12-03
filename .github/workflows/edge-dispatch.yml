@@ -1,6 +1,6 @@
 name: Edge publish filter
 
-# omacom/omarchy-pkgs' publish job sends repository_dispatch edge-mac-changed
+# AaryanSinghChauhan09/sigmaos-pkgs' publish job sends repository_dispatch edge-mac-changed
 # after it publishes aarch64 packages into edge, naming them in
 # client_payload.packages. This decides whether any of them is a package the
 # Mac image installs (image-builder/bin/edge-dispatch-filter: the channel set,
@@ -66,36 +66,36 @@ jobs:
           # relevant in the decision; this only gives the publish's a chance.
           want=$(jq -r '.database_sha256 // empty' "$WORK/payload.json")
           for attempt in 1 2 3 4 5 6; do
-            curl -fsSL --proto '=https' --retry 3 -H 'Cache-Control: no-cache' -o "$WORK/omarchy.db" \
-              "https://pkgs.omarchy.org/edge/aarch64/omarchy.db?$(date +%s)"
-            have=$(sha256sum "$WORK/omarchy.db" | cut -d' ' -f1)
+            curl -fsSL --proto '=https' --retry 3 -H 'Cache-Control: no-cache' -o "$WORK/sigmaos.db" \
+              "https://pkgs.sigmaos.org/edge/aarch64/sigmaos.db?$(date +%s)"
+            have=$(sha256sum "$WORK/sigmaos.db" | cut -d' ' -f1)
             [[ -z $want || $have == "$want" ]] && break
-            echo "omarchy.db is $have, the publish reported $want (attempt $attempt)"
+            echo "sigmaos.db is $have, the publish reported $want (attempt $attempt)"
             sleep 10
           done
-          # The omarchy role's archive (its package lists) and the omarchy-settings
+          # The sigmaos role's archive (its package lists) and the sigmaos-settings
           # role's (its Apple pacman template, which orders the repositories).
-          described=$(python3 "$filter" runtime --db "$WORK/omarchy.db")
+          described=$(python3 "$filter" runtime --db "$WORK/sigmaos.db")
           while read -r role file sha; do
-            curl -fsSL --proto '=https' --retry 3 -o "$WORK/$file" "https://pkgs.omarchy.org/edge/aarch64/$file"
+            curl -fsSL --proto '=https' --retry 3 -o "$WORK/$file" "https://pkgs.sigmaos.org/edge/aarch64/$file"
             echo "$sha  $WORK/$file" | sha256sum -c -
             case $role in
-              omarchy) echo "RUNTIME=$WORK/$file" >>"$GITHUB_ENV" ;;
-              omarchy-settings) echo "SETTINGS=$WORK/$file" >>"$GITHUB_ENV" ;;
+              sigmaos) echo "RUNTIME=$WORK/$file" >>"$GITHUB_ENV" ;;
+              sigmaos-settings) echo "SETTINGS=$WORK/$file" >>"$GITHUB_ENV" ;;
             esac
           done <<<"$described"
-          # Without them every dependency resolves in omarchy.db, which only over-matches.
+          # Without them every dependency resolves in sigmaos.db, which only over-matches.
           if python3 "$filter" fetch-repos "$WORK/repos"; then
             echo "REPOS=--repos=$WORK/repos" >>"$GITHUB_ENV"
           else
-            echo "::warning::could not fetch the other repositories' databases; matching against omarchy.db alone"
+            echo "::warning::could not fetch the other repositories' databases; matching against sigmaos.db alone"
           fi
 
       - name: Decide
         id: decide
         run: |
           set -euo pipefail
-          python3 image-builder/bin/edge-dispatch-filter decide --db "$WORK/omarchy.db" --runtime "$RUNTIME" \
+          python3 image-builder/bin/edge-dispatch-filter decide --db "$WORK/sigmaos.db" --runtime "$RUNTIME" \
             --settings "$SETTINGS" --payload "$WORK/payload.json" ${REPOS:-} >"$WORK/decision.json"
           jq 'del(.image_packages)' "$WORK/decision.json"
           relevant=$(jq -r .relevant "$WORK/decision.json")
@@ -105,8 +105,8 @@ jobs:
             echo
             echo "- published: $(jq -r '.published | join(", ")' "$WORK/decision.json")"
             echo "- matched: $(jq -r '.matched | if length == 0 then "none" else join(", ") end' "$WORK/decision.json")"
-            echo "- image packages from omarchy.db: $(jq -r '.image_packages | length' "$WORK/decision.json") (resolved against $(jq -r '.resolved_against | join(", ")' "$WORK/decision.json"))"
-            echo "- edge omarchy.db: $(jq -r .database_sha256 "$WORK/decision.json") (publish reported $(jq -r '.payload_database_sha256 // "none"' "$WORK/decision.json"))"
+            echo "- image packages from sigmaos.db: $(jq -r '.image_packages | length' "$WORK/decision.json") (resolved against $(jq -r '.resolved_against | join(", ")' "$WORK/decision.json"))"
+            echo "- edge sigmaos.db: $(jq -r .database_sha256 "$WORK/decision.json") (publish reported $(jq -r '.payload_database_sha256 // "none"' "$WORK/decision.json"))"
           } >>"$GITHUB_STEP_SUMMARY"
 
       - name: Start the Mac release pipeline

@@ -29,9 +29,9 @@ pass() {
 }
 
 cat >"$scratch/inputs" <<'EOF'
-omarchy_channel=edge
-omarchy_server=https://pkgs.omarchy.org/edge/$arch
-omarchy_db_sha256=1111111111111111111111111111111111111111111111111111111111111111
+sigmaos_channel=edge
+sigmaos_server=https://pkgs.sigmaos.org/edge/$arch
+sigmaos_db_sha256=1111111111111111111111111111111111111111111111111111111111111111
 asahi_alarm_server=https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
 asahi_alarm_db_sha256=2222222222222222222222222222222222222222222222222222222222222222
 alarm_server=https://ca.us.mirror.archlinuxarm.org/$arch/$repo
@@ -47,62 +47,62 @@ field() {
 # ── repositories ───────────────────────────────────────────────────────────
 render_config /repos /cache >"$scratch/pacman.conf"
 sections=$(sed -n 's/^\[\(.*\)\]$/\1/p' "$scratch/pacman.conf" | paste -sd' ' -)
-[[ $sections == "options omarchy-candidates omarchy asahi-alarm core extra alarm aur omarchy-aarch64" ]] ||
+[[ $sections == "options sigmaos-candidates sigmaos asahi-alarm core extra alarm aur sigmaos-aarch64" ]] ||
   fail "the candidate set is first, then the channel templates' order: $sections"
-pass "the candidate set comes first, then [omarchy], asahi-alarm and SigmaOS ARM"
+pass "the candidate set comes first, then [sigmaos], asahi-alarm and SigmaOS ARM"
 
 files=$(grep -c '^Server = file://' "$scratch/pacman.conf")
-((files == 2)) && grep -Fxq 'Server = file:///repos/omarchy-candidates' "$scratch/pacman.conf" &&
-  grep -Fxq 'Server = file:///repos/omarchy-aarch64' "$scratch/pacman.conf" ||
+((files == 2)) && grep -Fxq 'Server = file:///repos/sigmaos-candidates' "$scratch/pacman.conf" &&
+  grep -Fxq 'Server = file:///repos/sigmaos-aarch64' "$scratch/pacman.conf" ||
   fail "only the candidate set and the empty fork repository are served from disk"
-grep -Fxq 'Server = https://pkgs.omarchy.org/edge/$arch' "$scratch/pacman.conf" &&
+grep -Fxq 'Server = https://pkgs.sigmaos.org/edge/$arch' "$scratch/pacman.conf" &&
   grep -Fxq 'Server = https://ca.us.mirror.archlinuxarm.org/$arch/$repo' "$scratch/pacman.conf" ||
   fail "the remote servers are the record's"
-pass "only the set and the empty [omarchy-aarch64] come from disk; the rest from the record's servers"
+pass "only the set and the empty [sigmaos-aarch64] come from disk; the rest from the record's servers"
 
 # ── package set ────────────────────────────────────────────────────────────
 candidates=$scratch/candidates
 mkdir -p "$candidates"
 cat >"$candidates/import.json" <<'EOF'
 {"packages": [
-  {"name": "omarchy", "version": "4.0.0-1", "filename": "omarchy-4.0.0-1-aarch64.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-settings", "version": "4.0.0-1", "filename": "s.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-mac", "version": "0.1.0-1", "filename": "m.pkg.tar.xz", "group": "runtime"},
-  {"name": "omarchy-mac-boot", "version": "20260921-10", "filename": "b.pkg.tar.xz", "group": "runtime"},
+  {"name": "sigmaos", "version": "4.0.0-1", "filename": "sigmaos-4.0.0-1-aarch64.pkg.tar.xz", "group": "runtime"},
+  {"name": "sigmaos-settings", "version": "4.0.0-1", "filename": "s.pkg.tar.xz", "group": "runtime"},
+  {"name": "sigmaos-mac", "version": "0.1.0-1", "filename": "m.pkg.tar.xz", "group": "runtime"},
+  {"name": "sigmaos-mac-boot", "version": "20260921-10", "filename": "b.pkg.tar.xz", "group": "runtime"},
   {"name": "linux-aurora", "version": "7.0-1", "filename": "k.pkg.tar.zst", "group": "boot"},
   {"name": "m1n1-aurora", "version": "1.6.1.aurora20-3", "filename": "n.pkg.tar.zst", "group": "boot"},
   {"name": "uboot-aurora", "version": "2026.07-1", "filename": "u.pkg.tar.zst", "group": "boot"},
   {"name": "aurora-audio", "version": "4.1.aurora2-1", "filename": "audio.pkg.tar.zst", "group": "support"},
   {"name": "alsa-ucm-conf-aurora", "version": "10.aurora2-1", "filename": "ucm.pkg.tar.zst", "group": "support"},
   {"name": "speakerguardd", "version": "0.1.0.aurora2-1", "filename": "guard.pkg.tar.zst", "group": "support"},
-  {"name": "omarchy-aurora-firmware", "version": "20261014-2", "filename": "fw.pkg.tar.zst", "group": "support"},
+  {"name": "sigmaos-aurora-firmware", "version": "20261014-2", "filename": "fw.pkg.tar.zst", "group": "support"},
   {"name": "mesa-aurora", "version": "26.3-1", "filename": "mesa.pkg.tar.zst", "group": "support"},
   {"name": "vulkan-aurora", "version": "26.3-1", "filename": "vulkan.pkg.tar.zst", "group": "support"},
   {"name": "aurora-bless", "version": "0.4-1", "filename": "bless.pkg.tar.zst", "group": "support"}
 ]}
 EOF
-[[ $(qualified uboot-aurora limine gum | paste -sd' ' -) == "omarchy-candidates/uboot-aurora limine gum" ]] ||
+[[ $(qualified uboot-aurora limine gum | paste -sd' ' -) == "sigmaos-candidates/uboot-aurora limine gum" ]] ||
   fail "set packages are installed by their repository-qualified name"
 pass "a plain uboot-aurora request cannot resolve to asahi-alarm: set packages are qualified"
 
-# What omarchy-pkg-defaults composes before the Apple list: base, then aarch64 when the runtime ships it.
-mkdir -p "$scratch/runtime/usr/share/omarchy/install"
-printf '# Base\nhyprland\nzram-generator\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-base.packages"
-printf 'omarchy-mac\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-apple-silicon.packages"
-(cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+# What sigmaos-pkg-defaults composes before the Apple list: base, then aarch64 when the runtime ships it.
+mkdir -p "$scratch/runtime/usr/share/sigmaos/install"
+printf '# Base\nhyprland\nzram-generator\n' >"$scratch/runtime/usr/share/sigmaos/install/sigmaos-base.packages"
+printf 'sigmaos-mac\n' >"$scratch/runtime/usr/share/sigmaos/install/sigmaos-apple-silicon.packages"
+(cd "$scratch/runtime" && bsdtar -cJf "$candidates/sigmaos-4.0.0-1-aarch64.pkg.tar.xz" usr)
 [[ $(runtime_lists | paste -sd' ' -) == "hyprland zram-generator" ]] ||
   fail "a runtime without an aarch64 list composes the base list alone"
-printf '# aarch64\nzram-generator\n' >"$scratch/runtime/usr/share/omarchy/install/omarchy-aarch64.packages"
-(cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+printf '# aarch64\nzram-generator\n' >"$scratch/runtime/usr/share/sigmaos/install/sigmaos-aarch64.packages"
+(cd "$scratch/runtime" && bsdtar -cJf "$candidates/sigmaos-4.0.0-1-aarch64.pkg.tar.xz" usr)
 [[ $(runtime_lists | paste -sd' ' -) == "hyprland zram-generator zram-generator" ]] ||
   fail "the aarch64 additions follow the base list"
-pass "the runtime's base list, then its aarch64 additions, as omarchy-pkg-defaults composes them"
+pass "the runtime's base list, then its aarch64 additions, as sigmaos-pkg-defaults composes them"
 
-# The Apple list by the platform's name (omacom/omarchy e1b0e5e9b), else an older runtime's; never a
+# The Apple list by the platform's name (AaryanSinghChauhan09/sigmaos e1b0e5e9b), else an older runtime's; never a
 # link, which bsdtar reads as empty.
-install_dir=$scratch/runtime/usr/share/omarchy/install
+install_dir=$scratch/runtime/usr/share/sigmaos/install
 apple_layout() {
-  rm -f "$install_dir"/omarchy-apple*.packages "$install_dir"/omarchy-aarch64-apple.packages
+  rm -f "$install_dir"/sigmaos-apple*.packages "$install_dir"/sigmaos-aarch64-apple.packages
   while (($#)); do
     if [[ $2 == @* ]]; then
       ln -s "${2#@}" "$install_dir/$1"
@@ -111,28 +111,28 @@ apple_layout() {
     fi
     shift 2
   done
-  (cd "$scratch/runtime" && bsdtar -cJf "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz" usr)
+  (cd "$scratch/runtime" && bsdtar -cJf "$candidates/sigmaos-4.0.0-1-aarch64.pkg.tar.xz" usr)
 }
 chosen_apple() {
   (fail() { builder_fail "$@"; }; read_apple_list && echo "${apple_names[*]}")
 }
-apple_layout omarchy-aarch64-apple.packages 'omarchy-mac omarchy-mac-boot'
-[[ $(chosen_apple) == "omarchy-mac omarchy-mac-boot" ]] || fail "an e1b0e5e9b runtime's omarchy-aarch64-apple.packages is the Apple list"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a 5397950a2 runtime's omarchy-apple-silicon.packages is the Apple list"
-apple_layout omarchy-apple.packages omarchy-mac
-[[ $(chosen_apple) == omarchy-mac ]] || fail "an older runtime's omarchy-apple.packages is the Apple list"
-apple_layout omarchy-aarch64-apple.packages 'omarchy-mac omarchy-mac-boot' omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac omarchy-mac-boot" ]] || fail "the platform's name wins over apple-silicon"
-apple_layout omarchy-aarch64-apple.packages @omarchy-apple-silicon.packages omarchy-apple-silicon.packages 'omarchy-mac wf-recorder'
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a link by the platform's name is passed over for the list it names"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder' omarchy-apple.packages omarchy-mac
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "apple-silicon wins over the oldest name when a runtime ships both"
-apple_layout omarchy-apple-silicon.packages 'omarchy-mac wf-recorder' omarchy-apple.packages @omarchy-apple-silicon.packages
-[[ $(chosen_apple) == "omarchy-mac wf-recorder" ]] || fail "a compatibility link beside the list changes nothing"
-apple_layout omarchy-apple.packages omarchy-mac omarchy-apple-silicon.packages @omarchy-apple.packages
-[[ $(chosen_apple) == omarchy-mac ]] || fail "a link by upstream's name is passed over for the list it names"
-pass "the Apple list is omarchy-aarch64-apple.packages, else omarchy-apple-silicon.packages, else omarchy-apple.packages, never a link"
+apple_layout sigmaos-aarch64-apple.packages 'sigmaos-mac sigmaos-mac-boot'
+[[ $(chosen_apple) == "sigmaos-mac sigmaos-mac-boot" ]] || fail "an e1b0e5e9b runtime's sigmaos-aarch64-apple.packages is the Apple list"
+apple_layout sigmaos-apple-silicon.packages 'sigmaos-mac wf-recorder'
+[[ $(chosen_apple) == "sigmaos-mac wf-recorder" ]] || fail "a 5397950a2 runtime's sigmaos-apple-silicon.packages is the Apple list"
+apple_layout sigmaos-apple.packages sigmaos-mac
+[[ $(chosen_apple) == sigmaos-mac ]] || fail "an older runtime's sigmaos-apple.packages is the Apple list"
+apple_layout sigmaos-aarch64-apple.packages 'sigmaos-mac sigmaos-mac-boot' sigmaos-apple-silicon.packages 'sigmaos-mac wf-recorder'
+[[ $(chosen_apple) == "sigmaos-mac sigmaos-mac-boot" ]] || fail "the platform's name wins over apple-silicon"
+apple_layout sigmaos-aarch64-apple.packages @sigmaos-apple-silicon.packages sigmaos-apple-silicon.packages 'sigmaos-mac wf-recorder'
+[[ $(chosen_apple) == "sigmaos-mac wf-recorder" ]] || fail "a link by the platform's name is passed over for the list it names"
+apple_layout sigmaos-apple-silicon.packages 'sigmaos-mac wf-recorder' sigmaos-apple.packages sigmaos-mac
+[[ $(chosen_apple) == "sigmaos-mac wf-recorder" ]] || fail "apple-silicon wins over the oldest name when a runtime ships both"
+apple_layout sigmaos-apple-silicon.packages 'sigmaos-mac wf-recorder' sigmaos-apple.packages @sigmaos-apple-silicon.packages
+[[ $(chosen_apple) == "sigmaos-mac wf-recorder" ]] || fail "a compatibility link beside the list changes nothing"
+apple_layout sigmaos-apple.packages sigmaos-mac sigmaos-apple-silicon.packages @sigmaos-apple.packages
+[[ $(chosen_apple) == sigmaos-mac ]] || fail "a link by upstream's name is passed over for the list it names"
+pass "the Apple list is sigmaos-aarch64-apple.packages, else sigmaos-apple-silicon.packages, else sigmaos-apple.packages, never a link"
 refused_apple() {
   local output
   if output=$(chosen_apple 2>&1); then
@@ -141,14 +141,14 @@ refused_apple() {
   [[ $output == "build-mac-image: $1" ]] || fail "$2 is refused with: $1 (got: $output)"
 }
 apple_layout
-refused_apple "the runtime ships no Apple package list (omarchy-aarch64-apple.packages, omarchy-apple-silicon.packages or omarchy-apple.packages)" \
+refused_apple "the runtime ships no Apple package list (sigmaos-aarch64-apple.packages, sigmaos-apple-silicon.packages or sigmaos-apple.packages)" \
   "a runtime with no Apple list"
-apple_layout omarchy-aarch64-apple.packages @omarchy-apple.packages omarchy-apple.packages @omarchy-apple-silicon.packages
-refused_apple "the runtime ships no Apple package list (omarchy-aarch64-apple.packages, omarchy-apple-silicon.packages or omarchy-apple.packages)" \
+apple_layout sigmaos-aarch64-apple.packages @sigmaos-apple.packages sigmaos-apple.packages @sigmaos-apple-silicon.packages
+refused_apple "the runtime ships no Apple package list (sigmaos-aarch64-apple.packages, sigmaos-apple-silicon.packages or sigmaos-apple.packages)" \
   "a runtime whose only Apple list is a link"
-apple_layout omarchy-apple-silicon.packages ''
-refused_apple "the runtime's omarchy-apple-silicon.packages names no package" "a runtime whose Apple list names nothing"
-rm -f "$candidates/omarchy-4.0.0-1-aarch64.pkg.tar.xz"
+apple_layout sigmaos-apple-silicon.packages ''
+refused_apple "the runtime's sigmaos-apple-silicon.packages names no package" "a runtime whose Apple list names nothing"
+rm -f "$candidates/sigmaos-4.0.0-1-aarch64.pkg.tar.xz"
 pass "a runtime with no Apple list, only a link to one, or an empty one stops the build before anything installs"
 grep -A3 '^  prepare_repositories$' "$here/bin/build-mac-image" | grep -Fxq '  read_apple_list' ||
   fail "the build reads the Apple list before it creates the images"
@@ -168,19 +168,19 @@ installed_config() {
   (fail() { builder_fail "$@"; }; write_installed_config) || return
   printf '%s %s\n' "$(sed -n 2p "$target/etc/pacman.conf")" "$(sed -n 2p "$target/etc/pacman.d/mirrorlist")"
 }
-templates=usr/share/omarchy/default/pacman
+templates=usr/share/sigmaos/default/pacman
 e1b0e5e9b=("$templates"/aarch64/{pacman-edge.conf,mirrorlist-edge} "$templates"/aarch64-apple/{pacman-edge.conf,mirrorlist-edge})
 r5397950a2=("$templates"/aarch64/{pacman-edge.conf,mirrorlist-edge} "$templates"/apple-silicon/{pacman-edge.conf,mirrorlist-edge})
 [[ $(installed_config "${e1b0e5e9b[@]}") == "# $templates/aarch64-apple/pacman-edge.conf # $templates/aarch64-apple/mirrorlist-edge" ]] ||
   fail "an e1b0e5e9b runtime installs its aarch64-apple template and mirror list"
-[[ $(installed_config "${e1b0e5e9b[@]}" usr/share/omarchy-mac/pacman/pacman-edge.conf) == \
+[[ $(installed_config "${e1b0e5e9b[@]}" usr/share/sigmaos-mac/pacman/pacman-edge.conf) == \
   "# $templates/aarch64-apple/pacman-edge.conf # $templates/aarch64-apple/mirrorlist-edge" ]] ||
-  fail "the runtime's aarch64-apple template wins over omarchy-mac's"
+  fail "the runtime's aarch64-apple template wins over sigmaos-mac's"
 [[ $(installed_config "${r5397950a2[@]}") == "# $templates/apple-silicon/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
   fail "a 5397950a2 runtime installs its apple-silicon template with its aarch64 mirror list"
-[[ $(installed_config "${r5397950a2[@]}" usr/share/omarchy-mac/pacman/pacman-edge.conf) == \
-  "# usr/share/omarchy-mac/pacman/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
-  fail "omarchy-mac's template wins over a 5397950a2 runtime's apple-silicon one"
+[[ $(installed_config "${r5397950a2[@]}" usr/share/sigmaos-mac/pacman/pacman-edge.conf) == \
+  "# usr/share/sigmaos-mac/pacman/pacman-edge.conf # $templates/aarch64/mirrorlist-edge" ]] ||
+  fail "sigmaos-mac's template wins over a 5397950a2 runtime's apple-silicon one"
 [[ $(installed_config "$templates"/aarch64/pacman-edge.conf "$templates"/mirrorlist-aarch64) == \
   "# $templates/aarch64/pacman-edge.conf # $templates/mirrorlist-aarch64" ]] ||
   fail "an older runtime installs its aarch64 template and single mirror list"
@@ -193,14 +193,14 @@ fi
 [[ $output == "build-mac-image: the image ships no Apple Silicon pacman configuration for edge" ]] ||
   fail "a runtime with no template is refused with its reason (got: $output)"
 unset target
-pass "the installed pacman.conf is the runtime's aarch64-apple template with its mirror list, else omarchy-mac's, apple-silicon or aarch64 with the aarch64 list"
+pass "the installed pacman.conf is the runtime's aarch64-apple template with its mirror list, else sigmaos-mac's, apple-silicon or aarch64 with the aarch64 list"
 
 runtime_list() {
   case $1 in
     base) printf 'hyprland\nobs-studio\n' ;;
   esac
 }
-apple_names=(omarchy-mac omarchy-mac-boot)
+apple_names=(sigmaos-mac sigmaos-mac-boot)
 resolution=good
 target_pacman() {
   local name
@@ -212,11 +212,11 @@ target_pacman() {
     return
   fi
   printf '%s\n' "$@" >"$scratch/requested"
-  for name in omarchy omarchy-settings omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+  for name in sigmaos sigmaos-settings sigmaos-mac sigmaos-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd sigmaos-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
     if [[ $resolution == stolen && $name == uboot-aurora ]]; then
       echo "asahi-alarm uboot-aurora 2026.07.asahi1-1"
     else
-      echo "omarchy-candidates $name 1-1"
+      echo "sigmaos-candidates $name 1-1"
     fi
   done
   [[ $resolution != refused ]] || echo "extra linux-asahi 6.16-1"
@@ -226,7 +226,7 @@ logs=$scratch/logs
 mkdir -p "$logs"
 (fail() { builder_fail "$@"; }; precheck_transaction) >/dev/null || fail "a set that resolves from itself passes the pre-check"
 cp "$candidates/import.json" "$scratch/complete-support.json"
-for required_support in aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+for required_support in aurora-audio alsa-ucm-conf-aurora speakerguardd sigmaos-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
   jq --arg name "$required_support" '.packages |= map(select(.name != $name))' \
     "$scratch/complete-support.json" >"$candidates/import.json"
   if (fail() { builder_fail "$@"; }; precheck_transaction) >/dev/null 2>&1; then
@@ -239,13 +239,13 @@ pass "Neo images reject incomplete support packages before transactions"
 (fail() { builder_fail "$@"; }; precheck_transaction; printf '%s\n' "${base_names[@]}" >"$scratch/base"; printf '%s\n' "${unavailable[@]}" >"$scratch/missing") >/dev/null
 [[ $(<"$scratch/base") == hyprland && $(<"$scratch/missing") == obs-studio ]] ||
   fail "base names the pinned repositories lack are left out and recorded"
-for name in omarchy omarchy-settings omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd omarchy-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
-  grep -Fxq "omarchy-candidates/$name" "$scratch/requested" || fail "the pre-check resolves $name by its qualified name"
+for name in sigmaos sigmaos-settings sigmaos-mac sigmaos-mac-boot linux-aurora m1n1-aurora uboot-aurora aurora-audio alsa-ucm-conf-aurora speakerguardd sigmaos-aurora-firmware mesa-aurora vulkan-aurora aurora-bless; do
+  grep -Fxq "sigmaos-candidates/$name" "$scratch/requested" || fail "the pre-check resolves $name by its qualified name"
   ! grep -Fxq "$name" "$scratch/requested" || fail "the pre-check also asks for a plain $name"
 done
 grep -Fxq hyprland "$scratch/requested" && ! grep -Fxq obs-studio "$scratch/requested" ||
   fail "the pre-check resolves the base names the repositories carry, and only those"
-grep -Fxq omarchy-candidates/alsa-ucm-conf-aurora "$scratch/requested" && grep -Fxq omarchy-candidates/aurora-audio "$scratch/requested" ||
+grep -Fxq sigmaos-candidates/alsa-ucm-conf-aurora "$scratch/requested" && grep -Fxq sigmaos-candidates/aurora-audio "$scratch/requested" ||
   fail "the pre-check resolves the speaker stack's profiles and DSP chain"
 pass "the pre-check passes a set that resolves from itself and records base names the repositories lack"
 runtime_list() {
@@ -279,9 +279,9 @@ mkdir -p "$target"
 mount_api() { :; }
 unmount_api() { :; }
 chown() { :; }
-pacman() { printf 'omarchy 4.0.0-1\nomarchy-settings 4.0.0-1\nomarchy-mac 0.1.0-1\nomarchy-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nomarchy-aurora-firmware 20261014-2\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
+pacman() { printf 'sigmaos 4.0.0-1\nsigmaos-settings 4.0.0-1\nsigmaos-mac 0.1.0-1\nsigmaos-mac-boot 20260921-10\nlinux-aurora 7.0-1\nm1n1-aurora 1.6.1.aurora20-3\nuboot-aurora 2026.07-1\naurora-audio 4.1.aurora2-1\nalsa-ucm-conf-aurora 10.aurora2-1\nspeakerguardd 0.1.0.aurora2-1\nsigmaos-aurora-firmware 20261014-2\nmesa-aurora 26.3-1\nvulkan-aurora 26.3-1\naurora-bless 0.4-1\n'; }
 target_pacman() {
-  [[ -e $target/var/lib/omarchy/image/target ]] && manifest=yes || manifest=no
+  [[ -e $target/var/lib/sigmaos/image/target ]] && manifest=yes || manifest=no
   printf '%s manifest=%s\n' "$*" "$manifest" >>"$scratch/transactions"
 }
 : >"$scratch/transactions"
@@ -290,17 +290,17 @@ base_names=(hyprland)
 unset -f chown pacman
 mapfile -t transactions <"$scratch/transactions"
 ((${#transactions[@]} == 3)) || fail "three transactions: ${transactions[*]}"
-[[ ${transactions[0]} == *" omarchy-candidates/omarchy-settings manifest=no" && ${transactions[0]} != *linux-aurora* ]] ||
-  fail "the first transaction is the base and omarchy-settings alone, before the manifest: ${transactions[0]}"
+[[ ${transactions[0]} == *" sigmaos-candidates/sigmaos-settings manifest=no" && ${transactions[0]} != *linux-aurora* ]] ||
+  fail "the first transaction is the base and sigmaos-settings alone, before the manifest: ${transactions[0]}"
 # This fixture is a Neo set: its reviewed Mesa installs with the runtime.
-[[ ${transactions[1]} == "-S omarchy-candidates/omarchy hyprland omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora manifest=yes" ]] ||
+[[ ${transactions[1]} == "-S sigmaos-candidates/sigmaos hyprland sigmaos-candidates/mesa-aurora sigmaos-candidates/vulkan-aurora manifest=yes" ]] ||
   fail "the runtime comes next, after the manifest: ${transactions[1]}"
-for name in omarchy-mac omarchy-mac-boot linux-aurora m1n1-aurora uboot-aurora; do
-  [[ " ${transactions[2]} " == *" omarchy-candidates/$name "* ]] || fail "the Apple set installs $name by its qualified name"
+for name in sigmaos-mac sigmaos-mac-boot linux-aurora m1n1-aurora uboot-aurora; do
+  [[ " ${transactions[2]} " == *" sigmaos-candidates/$name "* ]] || fail "the Apple set installs $name by its qualified name"
 done
-[[ " ${transactions[2]} " == *" omarchy-candidates/alsa-ucm-conf-aurora omarchy-candidates/aurora-audio "* ]] ||
+[[ " ${transactions[2]} " == *" sigmaos-candidates/alsa-ucm-conf-aurora sigmaos-candidates/aurora-audio "* ]] ||
   fail "the Apple set installs canonical Aurora profiles and audio: ${transactions[2]}"
-pass "omarchy-settings installs alone, then the manifest, the runtime and the Apple set, set packages by qualified name"
+pass "sigmaos-settings installs alone, then the manifest, the runtime and the Apple set, set packages by qualified name"
 pass "the Apple set carries the speaker stack's model profiles and DSP chain"
 
 expected_target="format=1
@@ -310,13 +310,13 @@ candidate_source_commit=$source_commit
 builder_commit=$builder_commit
 builder_tree_clean=false
 image_profile=test"
-[[ $(<"$target/var/lib/omarchy/image/target") == "$expected_target" ]] ||
+[[ $(<"$target/var/lib/sigmaos/image/target") == "$expected_target" ]] ||
   fail "the image-target manifest names the platform, then the set, the builder and the profile" \
-    "$(<"$target/var/lib/omarchy/image/target")"
-[[ $(stat -c %a "$target/var/lib/omarchy/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/image/target") == 644 ]] ||
+    "$(<"$target/var/lib/sigmaos/image/target")"
+[[ $(stat -c %a "$target/var/lib/sigmaos/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/sigmaos/image/target") == 644 ]] ||
   fail "the image-target manifest is mode 0644"
-[[ ! -e $target/var/lib/omarchy/image-target ]] || fail "only the one manifest path is written"
-pass "the image-target manifest names apple-silicon, mode 0644, at /var/lib/omarchy/image/target"
+[[ ! -e $target/var/lib/sigmaos/image-target ]] || fail "only the one manifest path is written"
+pass "the image-target manifest names apple-silicon, mode 0644, at /var/lib/sigmaos/image/target"
 pass "the image-target manifest records the candidate set, its source commit, the builder commit and tree state, and the test profile"
 
 image_profile_of() {
@@ -344,18 +344,18 @@ done
 pass "the image-target manifest is not written without the builder commit and tree state"
 
 # ── build identity ─────────────────────────────────────────────────────────
-printf 'omarchy|4.0.0-1|omarchy-candidates|omarchy-4.0.0-1-aarch64.pkg.tar.xz|%s\nglibc|2.43-1|core|glibc-2.43-1-aarch64.pkg.tar.xz|%s\n' \
+printf 'sigmaos|4.0.0-1|sigmaos-candidates|sigmaos-4.0.0-1-aarch64.pkg.tar.xz|%s\nglibc|2.43-1|core|glibc-2.43-1-aarch64.pkg.tar.xz|%s\n' \
   "$(printf '3%.0s' {1..64})" "$(printf '5%.0s' {1..64})" >"$scratch/packages"
 digest=$(package_set_sha256)
 [[ $digest =~ ^[0-9a-f]{64}$ ]] || fail "the package set digest is 64 hex digits: $digest"
-before=$(<"$target/var/lib/omarchy/image/target")
+before=$(<"$target/var/lib/sigmaos/image/target")
 (fail() { builder_fail "$@"; }; write_build_identity; printf '%s\n' "$built" >"$scratch/built")
 recorded_built=$(<"$scratch/built")
 [[ $recorded_built =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ ]] ||
   fail "the build time is UTC, YYYY-MM-DDTHH:MM:SSZ: $recorded_built"
-[[ $(<"$target/var/lib/omarchy/image/target") == "$before"$'\n'"package_set_sha256=$digest"$'\n'"built=$recorded_built" ]] ||
-  fail "the build identity follows the manifest's other lines, unchanged" "$(<"$target/var/lib/omarchy/image/target")"
-[[ $(stat -c %a "$target/var/lib/omarchy/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/image/target") == 644 ]] ||
+[[ $(<"$target/var/lib/sigmaos/image/target") == "$before"$'\n'"package_set_sha256=$digest"$'\n'"built=$recorded_built" ]] ||
+  fail "the build identity follows the manifest's other lines, unchanged" "$(<"$target/var/lib/sigmaos/image/target")"
+[[ $(stat -c %a "$target/var/lib/sigmaos/image/target" 2>/dev/null || stat -f %Lp "$target/var/lib/sigmaos/image/target") == 644 ]] ||
   fail "the image-target manifest stays mode 0644"
 pass "the image-target manifest records the build's package set digest and UTC build time after its other lines"
 
@@ -364,23 +364,23 @@ if (fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
 fi
 pass "the build identity is written once"
 
-cp "$target/var/lib/omarchy/image/target" "$scratch/target.keep"
-printf '%s\n' "$before" >"$target/var/lib/omarchy/image/target"
+cp "$target/var/lib/sigmaos/image/target" "$scratch/target.keep"
+printf '%s\n' "$before" >"$target/var/lib/sigmaos/image/target"
 for bad_date in '2026-09-28 03:04:05' '2026-09-28T03:04:05+10:00' $'2026-09-28T03:04:05Z\nsecret=x' ''; do
   if (date() { printf '%s\n' "$bad_date"; }; fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
     fail "a malformed build time is refused: $bad_date"
   fi
-  [[ $(<"$target/var/lib/omarchy/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
+  [[ $(<"$target/var/lib/sigmaos/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
 done
 if (package_set_sha256() { echo "not-a-digest"; }; fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
   fail "a malformed package set digest is refused"
 fi
-[[ $(<"$target/var/lib/omarchy/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
-rm "$target/var/lib/omarchy/image/target"
+[[ $(<"$target/var/lib/sigmaos/image/target") == "$before" ]] || fail "a refused build identity leaves the manifest unchanged"
+rm "$target/var/lib/sigmaos/image/target"
 if (fail() { builder_fail "$@"; }; write_build_identity) >/dev/null 2>&1; then
   fail "the build identity is refused without a manifest"
 fi
-mv "$scratch/target.keep" "$target/var/lib/omarchy/image/target"
+mv "$scratch/target.keep" "$target/var/lib/sigmaos/image/target"
 pass "the build identity is refused when malformed or when there is no manifest, and never half-written"
 
 mkdir -p "$scratch/final"
@@ -392,13 +392,13 @@ image_record() {
     "$@")
 }
 (fail() { builder_fail "$@"; }; package_set_digest="" built=""
-  [[ -e $target/var/lib/omarchy/image/target ]] || fail "the manifest is still there"
-  sed -i.bak '/^package_set_sha256=/d; /^built=/d' "$target/var/lib/omarchy/image/target"
-  rm -f "$target/var/lib/omarchy/image/target.bak"
+  [[ -e $target/var/lib/sigmaos/image/target ]] || fail "the manifest is still there"
+  sed -i.bak '/^package_set_sha256=/d; /^built=/d' "$target/var/lib/sigmaos/image/target"
+  rm -f "$target/var/lib/sigmaos/image/target.bak"
   write_build_identity
   package_set_sha256() { echo recomputed; }
   image_record write_image >"$scratch/IMAGE")
-manifest_identity=$(grep -E '^(package_set_sha256|built)=' "$target/var/lib/omarchy/image/target")
+manifest_identity=$(grep -E '^(package_set_sha256|built)=' "$target/var/lib/sigmaos/image/target")
 image_identity=$(grep -E '^(package_set_sha256|built)=' "$scratch/IMAGE")
 [[ $image_identity == "$manifest_identity" && $(grep -c '^built=' "$scratch/IMAGE") == 1 ]] ||
   fail "IMAGE records the manifest's package set digest and build time" "$image_identity" "$manifest_identity"
@@ -414,23 +414,23 @@ pass "IMAGE and PROVENANCE are not written before the build recorded its identit
 # ── first boot ─────────────────────────────────────────────────────────────
 make_first_boot() {
   rm -rf "$target"
-  mkdir -p "$target/usr/lib/omarchy/mac-first-boot"
-  cat >"$target/usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot" <<EOF
+  mkdir -p "$target/usr/lib/sigmaos/mac-first-boot"
+  cat >"$target/usr/lib/sigmaos/mac-first-boot/sigmaos-mac-first-boot" <<EOF
 #!/bin/bash
-if [[ \$1 == arm ]]; then mkdir -p "\$2/var/lib/omarchy/mac-first-boot"; : >"\$2/var/lib/omarchy/mac-first-boot/pending"; fi
+if [[ \$1 == arm ]]; then mkdir -p "\$2/var/lib/sigmaos/mac-first-boot"; : >"\$2/var/lib/sigmaos/mac-first-boot/pending"; fi
 exit 0
 run_deferred_steps() { $1; }
 EOF
-  chmod +x "$target/usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot"
+  chmod +x "$target/usr/lib/sigmaos/mac-first-boot/sigmaos-mac-first-boot"
 }
 make_first_boot "cmp -s \"\$steps\" <(printf '%s\\n' 'install/hardware/apple/limine-boot.sh')"
 (fail() { builder_fail "$@"; }; arm_first_boot)
-[[ -f $target/var/lib/omarchy/mac-first-boot/pending &&
-  $(<"$target/var/lib/omarchy/mac-first-boot/deferred-steps") == install/hardware/apple/limine-boot.sh ]] ||
+[[ -f $target/var/lib/sigmaos/mac-first-boot/pending &&
+  $(<"$target/var/lib/sigmaos/mac-first-boot/deferred-steps") == install/hardware/apple/limine-boot.sh ]] ||
   fail "a first boot that runs the Limine leaf gets its deferred-steps contract"
-make_first_boot "/usr/bin/omarchy-provision-hardware"
+make_first_boot "/usr/bin/sigmaos-provision-hardware"
 (fail() { builder_fail "$@"; }; arm_first_boot)
-[[ -f $target/var/lib/omarchy/mac-first-boot/pending && ! -e $target/var/lib/omarchy/mac-first-boot/deferred-steps ]] ||
+[[ -f $target/var/lib/sigmaos/mac-first-boot/pending && ! -e $target/var/lib/sigmaos/mac-first-boot/deferred-steps ]] ||
   fail "a first boot without that contract gets pending only"
 pass "first boot is armed by the boot package, with deferred-steps only for the contract it reads"
 
@@ -487,8 +487,8 @@ logs=$scratch/boot-logs
 findmnt() { echo /dev/loop7; }
 isolated_chroot() {
   shift
-  if [[ $1 == /usr/bin/omarchy-lifecycle-dispatch ]]; then
-    [[ $* == "/usr/bin/omarchy-lifecycle-dispatch --resolve setup-boot" ]] || return 99
+  if [[ $1 == /usr/bin/sigmaos-lifecycle-dispatch ]]; then
+    [[ $* == "/usr/bin/sigmaos-lifecycle-dispatch --resolve setup-boot" ]] || return 99
     [[ -z $resolve_output ]] || echo "$resolve_output"
     return "$resolve_status"
   fi
@@ -499,14 +499,14 @@ isolated_chroot() {
     return "$entry_tool_status"
   fi
   local mode=${*: -1} script
-  script=$(sed -e "s|/dev/disk/by-uuid|$boot_root/by-uuid|g" -e "s|/var/lib/omarchy/limine.enabled|$boot_root/gate|g" \
-    -e "s|/usr/bin/omarchy-lifecycle-dispatch|$boot_root/bin/omarchy-lifecycle-dispatch|g")
-  PATH=$boot_root/bin:$PATH OMARCHY_PATH=$boot_root/runtime /bin/bash -eE -s -- /dev/loop7 "$ROOT_UUID" "$mode" <<<"$script" || return
+  script=$(sed -e "s|/dev/disk/by-uuid|$boot_root/by-uuid|g" -e "s|/var/lib/sigmaos/limine.enabled|$boot_root/gate|g" \
+    -e "s|/usr/bin/sigmaos-lifecycle-dispatch|$boot_root/bin/sigmaos-lifecycle-dispatch|g")
+  PATH=$boot_root/bin:$PATH SIGMAOS_PATH=$boot_root/runtime /bin/bash -eE -s -- /dev/loop7 "$ROOT_UUID" "$mode" <<<"$script" || return
   mkdir -p "$target/boot/efi/EFI/Linux" "$target/boot/efi/EFI/BOOT" "$target/usr/share/limine" "$target/etc"
-  echo "/Omarchy" >"$target/boot/efi/limine.conf"
+  echo "/SigmaOS" >"$target/boot/efi/limine.conf"
   python3 -c 'import sys; sys.path.insert(0, sys.argv[1]); import fixtures
 open(sys.argv[2], "wb").write(fixtures.pe_image({".cmdline": sys.argv[3].encode() + b" \n\0"}))' \
-    "$here/test" "$target/boot/efi/EFI/Linux/omarchy_$KERNEL.efi" "$uki_cmdline"
+    "$here/test" "$target/boot/efi/EFI/Linux/sigmaos_$KERNEL.efi" "$uki_cmdline"
   echo limine | tee "$target/usr/share/limine/BOOTAA64.EFI" >"$target/boot/efi/EFI/BOOT/BOOTAA64.EFI"
 }
 boot_layout() {
@@ -514,26 +514,26 @@ boot_layout() {
   target=$scratch/boot-target
   mkdir -p "$boot_root/bin" "$boot_root/runtime/install/hardware/apple" "$target/usr/bin" "$logs"
   : >"$boot_root/ran"
-  resolve_output=/usr/lib/omarchy/mac-boot/setup-boot resolve_status=0
+  resolve_output=/usr/lib/sigmaos/mac-boot/setup-boot resolve_status=0
   uki_cmdline="root=UUID=$ROOT_UUID rw rootfstype=btrfs" entry_tool_status=0
   entry_tool_output=$'root=UUID='"$ROOT_UUID"$' rw rootfstype=btrfs\n'
   local part
   for part in "$@"; do
     case $part in
-      dispatcher) printf '#!/bin/bash\n' >"$target/usr/bin/omarchy-lifecycle-dispatch"; chmod +x "$target/usr/bin/omarchy-lifecycle-dispatch" ;;
-      entry) mkdir -p "$target/usr/lib/omarchy/mac-boot"; : >"$target/usr/lib/omarchy/mac-boot/setup-boot" ;;
+      dispatcher) printf '#!/bin/bash\n' >"$target/usr/bin/sigmaos-lifecycle-dispatch"; chmod +x "$target/usr/bin/sigmaos-lifecycle-dispatch" ;;
+      entry) mkdir -p "$target/usr/lib/sigmaos/mac-boot"; : >"$target/usr/lib/sigmaos/mac-boot/setup-boot" ;;
       leaves)
         for leaf in grub-console limine-boot; do
           printf 'echo "%s $([[ -e %s ]] && echo gate || echo no-gate) sudo=$(type -t sudo)" >>%s\n' \
             "$leaf" "$boot_root/gate" "$boot_root/ran" >"$boot_root/runtime/install/hardware/apple/$leaf.sh"
-          mkdir -p "$target/usr/share/omarchy/install/hardware/apple"
-          : >"$target/usr/share/omarchy/install/hardware/apple/$leaf.sh"
+          mkdir -p "$target/usr/share/sigmaos/install/hardware/apple"
+          : >"$target/usr/share/sigmaos/install/hardware/apple/$leaf.sh"
         done ;;
     esac
   done
   printf '#!/bin/bash\necho "$* $([[ -e %s ]] && echo gate || echo no-gate)" >>%s\n' "$boot_root/gate" "$boot_root/ran" \
-    >"$boot_root/bin/omarchy-lifecycle-dispatch"
-  chmod +x "$boot_root/bin/omarchy-lifecycle-dispatch"
+    >"$boot_root/bin/sigmaos-lifecycle-dispatch"
+  chmod +x "$boot_root/bin/sigmaos-lifecycle-dispatch"
 }
 # GNU sed's in-place edit, which the activation's tail uses, on BSD sed too.
 portable_sed() {
@@ -552,7 +552,7 @@ activate
   fail "setup-boot runs before the gate, then after it" "$(<"$boot_root/ran")"
 [[ $(<"$logs/limine-boot.log") == "boot setup: dispatch" && ! -e $boot_root/by-uuid/$ROOT_UUID ]] ||
   fail "the boot setup says it dispatched and removes its device link" "$(<"$logs/limine-boot.log")"
-pass "a runtime without Apple leaves (omacom/omarchy#13362) runs omarchy-mac-boot's setup-boot, before the Limine gate and after it"
+pass "a runtime without Apple leaves (AaryanSinghChauhan09/sigmaos#13362) runs sigmaos-mac-boot's setup-boot, before the Limine gate and after it"
 
 boot_layout dispatcher entry leaves
 activate
@@ -569,7 +569,7 @@ for layout in "leaves" "dispatcher leaves" "entry leaves" "dispatcher entry leav
 done
 pass "without a dispatchable setup-boot (no entrypoint, no dispatcher, or one without the operation) the runtime's Apple leaves run, the gate between them"
 
-for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/omarchy/mac-boot/other" "dispatcher entry leaves:0:" \
+for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/sigmaos/mac-boot/other" "dispatcher entry leaves:0:" \
   "dispatcher entry:2" "dispatcher" ""; do
   IFS=: read -r parts status output <<<"$layout"
   boot_layout $parts
@@ -581,13 +581,13 @@ for layout in "dispatcher entry leaves:1" "dispatcher entry leaves:0:/usr/lib/om
   fi
   [[ ! -s $boot_root/ran ]] || fail "nothing runs when the boot setup is refused ($layout)"
 done
-grep -Fq "neither omarchy-mac-boot's setup-boot operation nor the runtime's grub-console.sh" "$scratch/boot-error" ||
+grep -Fq "neither sigmaos-mac-boot's setup-boot operation nor the runtime's grub-console.sh" "$scratch/boot-error" ||
   fail "a runtime with neither boot setup names both" "$(<"$scratch/boot-error")"
 pass "a dispatcher that fails or resolves setup-boot elsewhere stops the build, and so does a runtime with no boot setup at all"
 
 boot_layout dispatcher entry
-mkdir -p "$target/var/lib/omarchy"
-: >"$target/var/lib/omarchy/limine.enabled"
+mkdir -p "$target/var/lib/sigmaos"
+: >"$target/var/lib/sigmaos/limine.enabled"
 if activate 2>/dev/null; then fail "a gate set before the boot setup is refused"; fi
 pass "the Limine gate must not be set before the boot setup runs"
 
@@ -622,10 +622,10 @@ printf 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKm3ZIe3P3NW/VLwzdZ6vgFvk4OAabP02rnx
 isolated_chroot() { shift; printf '%s\n' "$*" >>"$scratch/chroot"; }
 : >"$scratch/chroot"
 (fail() { builder_fail "$@"; }; profile=release; apply_lab_access)
-[[ ! -e $target/etc/sudoers.d/omarchy-lab && ! -s $scratch/chroot ]] || fail "a release image gets no lab access"
+[[ ! -e $target/etc/sudoers.d/sigmaos-lab && ! -s $scratch/chroot ]] || fail "a release image gets no lab access"
 (fail() { builder_fail "$@"; }; profile=lab; lab_access_dir=$scratch/lab-access; apply_lab_access
   [[ $lab_access_sha256 =~ ^[0-9a-f]{64}$ ]] || fail "the lab access digest is recorded")
-[[ $(<"$scratch/chroot") == "visudo -cf /etc/sudoers.d/omarchy-lab" ]] || fail "the lab sudoers rule is validated in the image"
+[[ $(<"$scratch/chroot") == "visudo -cf /etc/sudoers.d/sigmaos-lab" ]] || fail "the lab sudoers rule is validated in the image"
 python3 -c 'import importlib.util, sys; s = importlib.util.spec_from_file_location("l", sys.argv[1]); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); m.check(__import__("pathlib").Path(sys.argv[2]), "the image", True)' \
   "$here/builder/lab_access.py" "$target" || fail "the builder writes exactly the lab overlay"
 unset -f isolated_chroot
@@ -639,8 +639,8 @@ cat >"$target/etc/pacman.conf" <<'CONF'
 [options]
 SigLevel = Required DatabaseOptional
 
-[omarchy]
-Server = https://pkgs.omarchy.org/edge/$arch
+[sigmaos]
+Server = https://pkgs.sigmaos.org/edge/$arch
 
 [asahi-alarm]
 Server = https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
@@ -654,28 +654,28 @@ Include = /etc/pacman.d/mirrorlist
 [aur]
 Include = /etc/pacman.d/mirrorlist
 CONF
-[[ $(pacman_repositories "$target/etc/pacman.conf" | paste -sd' ' -) == "omarchy asahi-alarm core extra alarm aur" ]] ||
+[[ $(pacman_repositories "$target/etc/pacman.conf" | paste -sd' ' -) == "sigmaos asahi-alarm core extra alarm aur" ]] ||
   fail "the installed configuration's repositories are read in order, comments and [options] skipped"
 fill_sync() {
   rm -rf "$sync"
   mkdir -p "$sync"
   local name
-  for name in omarchy-candidates asahi-alarm core extra alarm aur omarchy omarchy-aarch64; do
+  for name in sigmaos-candidates asahi-alarm core extra alarm aur sigmaos sigmaos-aarch64; do
     printf '%s database\n' "$name" >"$sync/$name.db"
   done
   : >"$sync/db.lck"
   mkdir "$sync/.stale"
 }
 fill_sync
-pins=$(printf 'omarchy-candidates - -\n'
-  for name in asahi-alarm core extra alarm aur omarchy; do
+pins=$(printf 'sigmaos-candidates - -\n'
+  for name in asahi-alarm core extra alarm aur sigmaos; do
     printf '%s %s https://%s.invalid\n' "$name" "$(sha256_of "$sync/$name.db")" "$name"
   done)
 repositories() {
   printf '%s\n' "$pins"
 }
 (fail() { builder_fail "$@"; }; keep_installed_databases) || fail "the installed repositories' databases are kept"
-[[ $(cd "$sync" && ls -A | sort | paste -sd' ' -) == "alarm.db asahi-alarm.db aur.db core.db extra.db omarchy.db" ]] ||
+[[ $(cd "$sync" && ls -A | sort | paste -sd' ' -) == "alarm.db asahi-alarm.db aur.db core.db extra.db sigmaos.db" ]] ||
   fail "only the installed repositories' databases are left: $(ls -A "$sync")"
 fill_sync
 printf 'moved\n' >"$sync/core.db"
@@ -688,7 +688,7 @@ if (fail() { builder_fail "$@"; }; keep_installed_databases) >/dev/null 2>&1; th
   fail "a repository with no database stops the build"
 fi
 fill_sync
-printf '\n[omarchy-candidates]\nServer = file:///repos\n' >>"$target/etc/pacman.conf"
+printf '\n[sigmaos-candidates]\nServer = file:///repos\n' >>"$target/etc/pacman.conf"
 if (fail() { builder_fail "$@"; }; keep_installed_databases) >/dev/null 2>&1; then
   fail "a repository the inputs pin no database for stops the build"
 fi
@@ -715,19 +715,19 @@ pass "the first-boot probe's pacman refuses and records every sync or refresh, a
 
 # ── channel mode ───────────────────────────────────────────────────────────
 # A channel record names its set and the channel database instead of a
-# candidate set; the set's -dev runtime fills the omarchy roles.
+# candidate set; the set's -dev runtime fills the sigmaos roles.
 channel=$scratch/channel
 mkdir -p "$channel/candidates" "$channel/target"
 db_sha=$(printf '7%.0s' {1..64})
 cat >"$channel/inputs" <<EOF2
 format=2
 resolved_at=2026-10-14T00:00:00Z
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=sigmaos-edge-${db_sha:0:12}
 channel_signer=40DFB630FF42BCFFB047046CF0134EE680CAC571
 channel_manifest_sha256=$(printf '8%.0s' {1..64})
-omarchy_channel=edge
-omarchy_server=https://pkgs.omarchy.org/edge/\$arch
-omarchy_db_sha256=$db_sha
+sigmaos_channel=edge
+sigmaos_server=https://pkgs.sigmaos.org/edge/\$arch
+sigmaos_db_sha256=$db_sha
 asahi_alarm_server=https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
 asahi_alarm_db_sha256=$(printf '2%.0s' {1..64})
 alarm_server=https://ca.us.mirror.archlinuxarm.org/\$arch/\$repo
@@ -740,9 +740,9 @@ EOF2
 "$BASH" "$here/bin/mac-image-inputs" check "$channel/inputs" >/dev/null || fail "the channel fixture is a canonical record"
 cat >"$channel/candidates/import.json" <<'EOF2'
 {"kind": "channel", "candidate_only": false, "packages": [
-  {"name": "omarchy-dev", "role": "omarchy", "version": "4.0.0.r6971.g492b883-1", "filename": "d.pkg.tar.zst", "group": "runtime"},
-  {"name": "omarchy-settings-dev", "role": "omarchy-settings", "version": "4.0.0.r6971.g492b883-1", "filename": "s.pkg.tar.zst", "group": "runtime"},
-  {"name": "omarchy-mac", "role": "omarchy-mac", "version": "0.1.4-1", "filename": "m.pkg.tar.zst", "group": "runtime", "source_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
+  {"name": "sigmaos-dev", "role": "sigmaos", "version": "4.0.0.r6971.g492b883-1", "filename": "d.pkg.tar.zst", "group": "runtime"},
+  {"name": "sigmaos-settings-dev", "role": "sigmaos-settings", "version": "4.0.0.r6971.g492b883-1", "filename": "s.pkg.tar.zst", "group": "runtime"},
+  {"name": "sigmaos-mac", "role": "sigmaos-mac", "version": "0.1.4-1", "filename": "m.pkg.tar.zst", "group": "runtime", "source_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"},
   {"name": "uboot-aurora", "version": "2026.07-1", "filename": "u.pkg.tar.zst", "group": "boot"}
 ]}
 EOF2
@@ -753,25 +753,25 @@ EOF2
   chown() { :; }
   [[ $(record_kind "$channel/inputs") == channel && $(record_kind "$scratch/inputs") == candidate ]] ||
     fail "a record with channel_set names a channel set, any other a candidate set"
-  [[ $(set_kind) == channel && $(set_name) == "omarchy-edge-${db_sha:0:12}" ]] || fail "the container reads the channel set's name"
-  [[ $(qualified omarchy omarchy-settings omarchy-mac uboot-aurora gum | paste -sd' ' -) == \
-    "omarchy-candidates/omarchy-dev omarchy-candidates/omarchy-settings-dev omarchy-candidates/omarchy-mac omarchy-candidates/uboot-aurora gum" ]] ||
-    fail "a runtime role installs the channel package that fills it: $(qualified omarchy omarchy-settings | paste -sd' ' -)"
-  [[ $(candidate_archive omarchy) == d.pkg.tar.zst && $(candidate_archive omarchy-dev) == d.pkg.tar.zst ]] ||
-    fail "the runtime's lists are read from the package that fills the omarchy role"
+  [[ $(set_kind) == channel && $(set_name) == "sigmaos-edge-${db_sha:0:12}" ]] || fail "the container reads the channel set's name"
+  [[ $(qualified sigmaos sigmaos-settings sigmaos-mac uboot-aurora gum | paste -sd' ' -) == \
+    "sigmaos-candidates/sigmaos-dev sigmaos-candidates/sigmaos-settings-dev sigmaos-candidates/sigmaos-mac sigmaos-candidates/uboot-aurora gum" ]] ||
+    fail "a runtime role installs the channel package that fills it: $(qualified sigmaos sigmaos-settings | paste -sd' ' -)"
+  [[ $(candidate_archive sigmaos) == d.pkg.tar.zst && $(candidate_archive sigmaos-dev) == d.pkg.tar.zst ]] ||
+    fail "the runtime's lists are read from the package that fills the sigmaos role"
   [[ $(image_profile) == release ]] || fail "a channel image is a public (release) image"
   MAC_IMAGE_BUILDER_COMMIT=$builder_commit MAC_IMAGE_BUILDER_CLEAN=true write_image_target
-  [[ $(<"$target/var/lib/omarchy/image/target") == "format=1
+  [[ $(<"$target/var/lib/sigmaos/image/target") == "format=1
 platform=apple-silicon
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=sigmaos-edge-${db_sha:0:12}
 channel_db_sha256=$db_sha
 builder_commit=$builder_commit
 builder_tree_clean=true
-image_profile=release" ]] || fail "a channel image's target names the channel set and database" "$(<"$target/var/lib/omarchy/image/target")"
+image_profile=release" ]] || fail "a channel image's target names the channel set and database" "$(<"$target/var/lib/sigmaos/image/target")"
   [[ $(sealed_body) == "format=2
-channel_set=omarchy-edge-${db_sha:0:12}
+channel_set=sigmaos-edge-${db_sha:0:12}
 channel_db_sha256=$db_sha" ]] || fail "@factory is sealed for the channel set and database"
-  [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256" ]] ||
+  [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 sigmaos_channel sigmaos_db_sha256" ]] ||
     fail "IMAGE names the channel set, signer, manifest and database"
   if (profile=lab; write_image_target) >/dev/null 2>&1; then
     fail "a channel image target is never written for a lab image"
@@ -781,7 +781,7 @@ pass "a channel record installs the -dev runtime by its roles and records a rele
 
 (
   candidates=$channel/candidates
-  [[ $(jq -r '.packages[] | select(.group == "runtime" and .source_commit != null) | .name' "$candidates/import.json") == omarchy-mac ]] ||
+  [[ $(jq -r '.packages[] | select(.group == "runtime" and .source_commit != null) | .name' "$candidates/import.json") == sigmaos-mac ]] ||
     fail "only runtime packages with a source revision get candidate_source lines"
 )
 pass "PROVENANCE names a source commit only for runtime packages that ship one"
@@ -790,10 +790,10 @@ pass "PROVENANCE names a source commit only for runtime packages that ship one"
 # An rc record names its release tag and Mac revision: IMAGE carries them and
 # the image its install receipt. An edge image carries no receipt.
 rc=$scratch/rc
-mkdir -p "$rc/target/var/lib/omarchy"
-sed -e 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' -e 's/^omarchy_channel=edge$/omarchy_channel=rc/' \
-  -e 's|pkgs.omarchy.org/edge/|pkgs.omarchy.org/rc/|' -e 's|^omarchy_db_sha256=.*|&\nrelease_tag=v4.5.0-rc2\nmac_revision=1|' \
-  -e 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.omarchy.org/$arch/$repo|' "$channel/inputs" >"$rc/inputs"
+mkdir -p "$rc/target/var/lib/sigmaos"
+sed -e 's/^channel_set=sigmaos-edge-/channel_set=sigmaos-rc-/' -e 's/^sigmaos_channel=edge$/sigmaos_channel=rc/' \
+  -e 's|pkgs.sigmaos.org/edge/|pkgs.sigmaos.org/rc/|' -e 's|^sigmaos_db_sha256=.*|&\nrelease_tag=v4.5.0-rc2\nmac_revision=1|' \
+  -e 's|^alarm_server=.*|alarm_server=https://arm-rc-mirror.sigmaos.org/$arch/$repo|' "$channel/inputs" >"$rc/inputs"
 "$BASH" "$here/bin/mac-image-inputs" check "$rc/inputs" >/dev/null || fail "the rc fixture is a canonical record"
 (
   candidates=$channel/candidates target=$rc/target
@@ -801,37 +801,37 @@ sed -e 's/^channel_set=omarchy-edge-/channel_set=omarchy-rc-/' -e 's/^omarchy_ch
   fail() { builder_fail "$@"; }
   chown() { :; }
   [[ $(image_inputs | paste -sd' ' -) == \
-    "channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256 release_tag mac_revision" ]] ||
+    "channel_set channel_signer channel_manifest_sha256 sigmaos_channel sigmaos_db_sha256 release_tag mac_revision" ]] ||
     fail "an rc IMAGE names its release tag and Mac revision: $(image_inputs | paste -sd' ' -)"
   if (package_set_digest="" built=""; write_install_receipt) >/dev/null 2>&1; then
     fail "the receipt is not written before the build recorded its identity"
   fi
   package_set_digest=$(printf 'a%.0s' {1..64}) built=2026-10-28T09:10:11Z
   write_install_receipt
-  [[ $(<"$target/var/lib/omarchy/install-receipt") == "format=1
-image=omarchy-mac-4.5.0-rc2-r1-2026.10.14-aaaaaaaaaaaa
+  [[ $(<"$target/var/lib/sigmaos/install-receipt") == "format=1
+image=sigmaos-mac-4.5.0-rc2-r1-2026.10.14-aaaaaaaaaaaa
 release_tag=v4.5.0-rc2
 mac_revision=1
 lane=rc
 catalog_channel=rc
-omarchy_mirror=rc
-omarchy_runtime_package=omarchy
-omarchy_settings_package=omarchy-settings
-omarchy_image_ref=v4.5.0-rc2
+sigmaos_mirror=rc
+sigmaos_runtime_package=sigmaos
+sigmaos_settings_package=sigmaos-settings
+sigmaos_image_ref=v4.5.0-rc2
 package_set_sha256=$package_set_digest
-built=$built" ]] || fail "the rc receipt names the image, release, lane, contract and build" "$(<"$target/var/lib/omarchy/install-receipt")"
-  [[ $(stat -c %a "$target/var/lib/omarchy/install-receipt" 2>/dev/null || stat -f %Lp "$target/var/lib/omarchy/install-receipt") == 644 ]] ||
+built=$built" ]] || fail "the rc receipt names the image, release, lane, contract and build" "$(<"$target/var/lib/sigmaos/install-receipt")"
+  [[ $(stat -c %a "$target/var/lib/sigmaos/install-receipt" 2>/dev/null || stat -f %Lp "$target/var/lib/sigmaos/install-receipt") == 644 ]] ||
     fail "the receipt is mode 644"
 )
 (
   target=$rc/edge-target
-  mkdir -p "$target/var/lib/omarchy"
+  mkdir -p "$target/var/lib/sigmaos"
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   package_set_digest=$(printf 'a%.0s' {1..64}) built=2026-10-28T09:10:11Z
   write_install_receipt
-  [[ ! -e $target/var/lib/omarchy/install-receipt ]] || fail "an edge image carries no install receipt"
-  [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256" ]] ||
+  [[ ! -e $target/var/lib/sigmaos/install-receipt ]] || fail "an edge image carries no install receipt"
+  [[ $(image_inputs) == "channel_set channel_signer channel_manifest_sha256 sigmaos_channel sigmaos_db_sha256" ]] ||
     fail "an edge IMAGE names no release"
 )
 pass "an rc image names its release in IMAGE and its install receipt; an edge image names none"
@@ -861,24 +861,24 @@ pass "a channel record without the native Recovery app is refused, dry runs incl
 
 # ── repository order ───────────────────────────────────────────────────────
 # A channel image searches the repositories in the order of the Apple template
-# its runtime settings package ships (omarchy-settings-dev on edge), which
-# becomes the installed /etc/pacman.conf: [omarchy] first.
+# its runtime settings package ships (sigmaos-settings-dev on edge), which
+# becomes the installed /etc/pacman.conf: [sigmaos] first.
 # (A test above replaced repositories; take the builder's back.)
 # shellcheck source=/dev/null
 source <(sed -n '/^repositories() {/,/^}/p' "$here/bin/build-mac-image")
 runtime_template() {
   local tree=$scratch/runtime-tree
   rm -rf "$tree"
-  mkdir -p "$tree/usr/share/omarchy/default/pacman/aarch64-apple"
-  [[ -z $1 ]] || printf '%s' "$1" >"$tree/usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf"
-  touch "$tree/usr/share/omarchy/.keep"
+  mkdir -p "$tree/usr/share/sigmaos/default/pacman/aarch64-apple"
+  [[ -z $1 ]] || printf '%s' "$1" >"$tree/usr/share/sigmaos/default/pacman/aarch64-apple/pacman-edge.conf"
+  touch "$tree/usr/share/sigmaos/.keep"
   bsdtar -cf "$channel/candidates/s.pkg.tar.zst" -C "$tree" usr
 }
 RUNTIME_TEMPLATE='[options]
 SigLevel = Required DatabaseOptional
 # [core-testing]
-[omarchy]
-Server = https://pkgs.omarchy.org/edge/$arch
+[sigmaos]
+Server = https://pkgs.sigmaos.org/edge/$arch
 [asahi-alarm]
 Server = https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
 [core]
@@ -897,16 +897,16 @@ runtime_template "$RUNTIME_TEMPLATE"
   fail() { builder_fail "$@"; }
   read_repository_order
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options omarchy-candidates omarchy asahi-alarm core extra alarm aur omarchy-aarch64" ]] ||
+  [[ $sections == "options sigmaos-candidates sigmaos asahi-alarm core extra alarm aur sigmaos-aarch64" ]] ||
     fail "a channel image searches its runtime's Apple template's order: $sections"
-  [[ $(repositories | sed -n 2p) == "omarchy $db_sha https://pkgs.omarchy.org/edge/\$arch" ]] ||
-    fail "[omarchy] keeps the record's database and server"
+  [[ $(repositories | sed -n 2p) == "sigmaos $db_sha https://pkgs.sigmaos.org/edge/\$arch" ]] ||
+    fail "[sigmaos] keeps the record's database and server"
 )
 (
   candidates=$candidates
   fail() { builder_fail "$@"; }
   read_repository_order
-  [[ ${repository_order[*]} == "omarchy asahi-alarm core extra alarm aur" ]] ||
+  [[ ${repository_order[*]} == "sigmaos asahi-alarm core extra alarm aur" ]] ||
     fail "a candidate set keeps the pinned order: ${repository_order[*]}"
 )
 pass "a channel image searches its runtime's Apple template's order; a candidate set without a template keeps the pinned order"
@@ -928,36 +928,36 @@ template_archive() { # template_archive <set dir> <archive> <path:sections>...: 
 }
 order_set=$scratch/candidate-order
 mkdir -p "$order_set/historical" "$order_set/current" "$order_set/both" "$order_set/none"
-printf '{"packages":[{"name":"omarchy-mac","filename":"omarchy-mac.pkg"}]}\n' >"$order_set/historical/import.json"
-template_archive "$order_set/historical" omarchy-mac.pkg "usr/share/omarchy-mac/pacman/pacman-edge.conf:options asahi-alarm core extra alarm omarchy"
-[[ $(candidate_order "$order_set/historical") == "asahi-alarm core extra alarm omarchy aur" ]] ||
-  fail "an [omarchy]-last runtime template builds [omarchy] last: $(candidate_order "$order_set/historical")"
-printf '{"packages":[{"name":"omarchy-settings","filename":"settings.pkg"}]}\n' >"$order_set/current/import.json"
+printf '{"packages":[{"name":"sigmaos-mac","filename":"sigmaos-mac.pkg"}]}\n' >"$order_set/historical/import.json"
+template_archive "$order_set/historical" sigmaos-mac.pkg "usr/share/sigmaos-mac/pacman/pacman-edge.conf:options asahi-alarm core extra alarm sigmaos"
+[[ $(candidate_order "$order_set/historical") == "asahi-alarm core extra alarm sigmaos aur" ]] ||
+  fail "an [sigmaos]-last runtime template builds [sigmaos] last: $(candidate_order "$order_set/historical")"
+printf '{"packages":[{"name":"sigmaos-settings","filename":"settings.pkg"}]}\n' >"$order_set/current/import.json"
 template_archive "$order_set/current" settings.pkg \
-  "usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf:options omarchy omarchy-aarch64 asahi-alarm core extra alarm aur"
-[[ $(candidate_order "$order_set/current") == "omarchy asahi-alarm core extra alarm aur" ]] ||
-  fail "an [omarchy]-first template builds [omarchy] first, ignoring unpinned names: $(candidate_order "$order_set/current")"
-printf '{"packages":[{"name":"omarchy","filename":"omarchy.pkg"},{"name":"omarchy-settings","filename":"settings.pkg"}]}\n' >"$order_set/both/import.json"
-template_archive "$order_set/both" omarchy.pkg "usr/share/omarchy/default/pacman/apple-silicon/pacman-edge.conf:asahi-alarm core extra alarm aur omarchy"
-template_archive "$order_set/both" settings.pkg "usr/share/omarchy/default/pacman/aarch64-apple/pacman-edge.conf:omarchy asahi-alarm core extra alarm aur"
-[[ $(candidate_order "$order_set/both") == "omarchy asahi-alarm core extra alarm aur" ]] ||
+  "usr/share/sigmaos/default/pacman/aarch64-apple/pacman-edge.conf:options sigmaos sigmaos-aarch64 asahi-alarm core extra alarm aur"
+[[ $(candidate_order "$order_set/current") == "sigmaos asahi-alarm core extra alarm aur" ]] ||
+  fail "an [sigmaos]-first template builds [sigmaos] first, ignoring unpinned names: $(candidate_order "$order_set/current")"
+printf '{"packages":[{"name":"sigmaos","filename":"sigmaos.pkg"},{"name":"sigmaos-settings","filename":"settings.pkg"}]}\n' >"$order_set/both/import.json"
+template_archive "$order_set/both" sigmaos.pkg "usr/share/sigmaos/default/pacman/apple-silicon/pacman-edge.conf:asahi-alarm core extra alarm aur sigmaos"
+template_archive "$order_set/both" settings.pkg "usr/share/sigmaos/default/pacman/aarch64-apple/pacman-edge.conf:sigmaos asahi-alarm core extra alarm aur"
+[[ $(candidate_order "$order_set/both") == "sigmaos asahi-alarm core extra alarm aur" ]] ||
   fail "the aarch64-apple template wins over the legacy apple-silicon one, as write_installed_config's lookup: $(candidate_order "$order_set/both")"
-printf '{"packages":[{"name":"omarchy","filename":"omarchy.pkg"}]}\n' >"$order_set/none/import.json"
-template_archive "$order_set/none" omarchy.pkg "usr/share/omarchy/default/pacman/aarch64-apple/pacman-stable.conf:aur omarchy"
-[[ $(candidate_order "$order_set/none") == "omarchy asahi-alarm core extra alarm aur" ]] ||
+printf '{"packages":[{"name":"sigmaos","filename":"sigmaos.pkg"}]}\n' >"$order_set/none/import.json"
+template_archive "$order_set/none" sigmaos.pkg "usr/share/sigmaos/default/pacman/aarch64-apple/pacman-stable.conf:aur sigmaos"
+[[ $(candidate_order "$order_set/none") == "sigmaos asahi-alarm core extra alarm aur" ]] ||
   fail "a set with no template for its channel keeps the pinned order: $(candidate_order "$order_set/none")"
 pass "a candidate set builds with its runtime's installed template order, legacy paths included, else the pinned order"
 
-# The Apple tools come from [omarchy] under their aurora names where the lane's
+# The Apple tools come from [sigmaos] under their aurora names where the lane's
 # pinned database carries them, else under asahi-alarm's (rc and stable before the imports).
-tool_db() { # tool_db <dir> <entry>...: a pinned omarchy.db holding these name-version-release entries
+tool_db() { # tool_db <dir> <entry>...: a pinned sigmaos.db holding these name-version-release entries
   local dir=$1 tree=$1/tree entry
   shift
-  mkdir -p "$tree" "$dir/omarchy"
+  mkdir -p "$tree" "$dir/sigmaos"
   for entry in "$@"; do
     mkdir -p "$tree/$entry" && : >"$tree/$entry/desc"
   done
-  (cd "$tree" && bsdtar -czf "$dir/omarchy/omarchy.db" -- *)
+  (cd "$tree" && bsdtar -czf "$dir/sigmaos/sigmaos.db" -- *)
 }
 selected_tools() { # selected_tools <repos>: the tool names select_platform_tools and qualified() give for that lane
   (repos=$1 candidates=$order_set/none; fail() { builder_fail "$@"; }
@@ -966,32 +966,32 @@ selected_tools() { # selected_tools <repos>: the tool names select_platform_tool
 }
 tool_db "$scratch/tools-edge" aurora-scripts-20261023-1 aurora-fwextract-0.9.2-1 lzfse-1.0-2
 [[ $(selected_tools "$scratch/tools-edge") == "aurora-scripts aurora-fwextract | aurora-scripts aurora-scripts aurora-fwextract aurora-fwextract" ]] ||
-  fail "a lane whose [omarchy] carries the tools installs the aurora names: $(selected_tools "$scratch/tools-edge")"
-tool_db "$scratch/tools-rc" aurora-scripts-extra-1-1 omarchy-mac-0.2.3-2
+  fail "a lane whose [sigmaos] carries the tools installs the aurora names: $(selected_tools "$scratch/tools-edge")"
+tool_db "$scratch/tools-rc" aurora-scripts-extra-1-1 sigmaos-mac-0.2.3-2
 [[ $(selected_tools "$scratch/tools-rc") == "asahi-scripts asahi-fwextract | asahi-scripts asahi-scripts asahi-fwextract asahi-fwextract" ]] ||
-  fail "a lane whose [omarchy] lacks the tools installs asahi-alarm's names: $(selected_tools "$scratch/tools-rc")"
+  fail "a lane whose [sigmaos] lacks the tools installs asahi-alarm's names: $(selected_tools "$scratch/tools-rc")"
 tool_db "$scratch/tools-half" aurora-fwextract-0.9.2-1
 [[ $(selected_tools "$scratch/tools-half") == "asahi-scripts asahi-fwextract | asahi-scripts asahi-scripts asahi-fwextract asahi-fwextract" ]] ||
   fail "aurora-fwextract needs aurora-scripts, so without it the lane keeps asahi-alarm's pair: $(selected_tools "$scratch/tools-half")"
 tool_db "$scratch/tools-scripts" aurora-scripts-20261023-1
 [[ $(selected_tools "$scratch/tools-scripts") == "aurora-scripts asahi-fwextract | aurora-scripts aurora-scripts asahi-fwextract asahi-fwextract" ]] ||
   fail "aurora-scripts alone is taken, beside asahi-alarm's extractor: $(selected_tools "$scratch/tools-scripts")"
-# A candidate set's own aurora-scripts is the one installed, whatever the lane's [omarchy] carries.
+# A candidate set's own aurora-scripts is the one installed, whatever the lane's [sigmaos] carries.
 mkdir -p "$scratch/tools-candidate-set"
 printf '{"packages":[{"name":"aurora-scripts","filename":"scripts.pkg","group":"boot"}]}\n' >"$scratch/tools-candidate-set/import.json"
-tool_db "$scratch/tools-candidate" omarchy-mac-0.2.3-2
+tool_db "$scratch/tools-candidate" sigmaos-mac-0.2.3-2
 from_set=$(repos=$scratch/tools-candidate candidates=$scratch/tools-candidate-set; fail() { builder_fail "$@"; }
   select_platform_tools; echo "${PLATFORM_PACKAGES[*]: -2} | $(qualified asahi-scripts aurora-scripts | paste -sd' ' -)")
-[[ $from_set == "aurora-scripts asahi-fwextract | omarchy-candidates/aurora-scripts omarchy-candidates/aurora-scripts" ]] ||
+[[ $from_set == "aurora-scripts asahi-fwextract | sigmaos-candidates/aurora-scripts sigmaos-candidates/aurora-scripts" ]] ||
   fail "a candidate set's aurora-scripts is selected and installed from the set: $from_set"
 # A database written without directory headers, only the desc members.
-mkdir -p "$scratch/tools-flat/omarchy" "$scratch/tools-flat/tree/aurora-scripts-20261023-1" "$scratch/tools-flat/tree/aurora-fwextract-0.9.2-1"
+mkdir -p "$scratch/tools-flat/sigmaos" "$scratch/tools-flat/tree/aurora-scripts-20261023-1" "$scratch/tools-flat/tree/aurora-fwextract-0.9.2-1"
 : >"$scratch/tools-flat/tree/aurora-scripts-20261023-1/desc"
 : >"$scratch/tools-flat/tree/aurora-fwextract-0.9.2-1/desc"
-bsdtar -czf "$scratch/tools-flat/omarchy/omarchy.db" -C "$scratch/tools-flat/tree" aurora-scripts-20261023-1/desc aurora-fwextract-0.9.2-1/desc
+bsdtar -czf "$scratch/tools-flat/sigmaos/sigmaos.db" -C "$scratch/tools-flat/tree" aurora-scripts-20261023-1/desc aurora-fwextract-0.9.2-1/desc
 [[ $(selected_tools "$scratch/tools-flat") == "aurora-scripts aurora-fwextract | aurora-scripts aurora-scripts aurora-fwextract aurora-fwextract" ]] ||
   fail "a database without directory headers still carries the tools: $(selected_tools "$scratch/tools-flat")"
-pass "the Apple tools install as aurora-* where the lane's [omarchy] carries them, else as asahi-*, in every request"
+pass "the Apple tools install as aurora-* where the lane's [sigmaos] carries them, else as asahi-*, in every request"
 
 runtime_template "$(sed '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
 (
@@ -999,10 +999,10 @@ runtime_template "$(sed '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
   field() { sed -n "s/^$1=//p" "$channel/inputs"; }
   fail() { builder_fail "$@"; }
   read_repository_order
-  [[ ${repository_order[*]} == "omarchy asahi-alarm core extra alarm" ]] ||
+  [[ ${repository_order[*]} == "sigmaos asahi-alarm core extra alarm" ]] ||
     fail "a template without [aur] gives its own order: ${repository_order[*]}"
   sections=$(render_config /repos /cache | sed -n 's/^\[\(.*\)\]$/\1/p' | paste -sd' ' -)
-  [[ $sections == "options omarchy-candidates omarchy asahi-alarm core extra alarm omarchy-aarch64" ]] ||
+  [[ $sections == "options sigmaos-candidates sigmaos asahi-alarm core extra alarm sigmaos-aarch64" ]] ||
     fail "a channel image whose template leaves out [aur] searches no [aur]: $sections"
 )
 runtime_template "$RUNTIME_TEMPLATE"
@@ -1015,10 +1015,10 @@ refused_order() {
   [[ $refusal == *"$expected"* ]] || fail "$what is refused: $refusal"
 }
 runtime_template "$(sed '/^\[extra\]/,+1d' <<<"$RUNTIME_TEMPLATE")"
-refused_order "names the repositories omarchy asahi-alarm core alarm aur, not the pinned" "a template missing a pinned repository"
+refused_order "names the repositories sigmaos asahi-alarm core alarm aur, not the pinned" "a template missing a pinned repository"
 runtime_template "$(sed -e '/^\[extra\]/,+1d' -e '/^\[aur\]/,$d' <<<"$RUNTIME_TEMPLATE")"
-refused_order "names the repositories omarchy asahi-alarm core alarm, not the pinned" "a template missing [aur] and a pinned repository"
-runtime_template "$RUNTIME_TEMPLATE"$'[omarchy-aarch64]\nServer = https://example.invalid\n'
+refused_order "names the repositories sigmaos asahi-alarm core alarm, not the pinned" "a template missing [aur] and a pinned repository"
+runtime_template "$RUNTIME_TEMPLATE"$'[sigmaos-aarch64]\nServer = https://example.invalid\n'
 refused_order "not the pinned" "a template with a repository the record does not pin"
 runtime_template ""
 refused_order "the runtime ships no Apple pacman template for the channel" "a runtime without the template"
@@ -1026,8 +1026,8 @@ runtime_template "$RUNTIME_TEMPLATE"
 pass "a runtime template that names other repositories than the pinned ones, or none, stops the build"
 
 # The resolution itself, where pacman exists (CI runs it in an SigmaOS
-# container): a package both [omarchy] and SigmaOS ARM carry comes from
-# [omarchy] in a channel image, as on the installed Mac.
+# container): a package both [sigmaos] and SigmaOS ARM carry comes from
+# [sigmaos] in a channel image, as on the installed Mac.
 if command -v pacman >/dev/null 2>&1; then
   sync_db() {
     local repository=$1 version=$2 tree=$scratch/db-$1
@@ -1037,9 +1037,9 @@ if command -v pacman >/dev/null 2>&1; then
     bsdtar -czf "$scratch/dbpath/sync/$repository.db" -C "$tree" "hyprland-$version"
   }
   mkdir -p "$scratch/dbpath/sync"
-  sync_db omarchy 0.52.0-1
+  sync_db sigmaos 0.52.0-1
   sync_db extra 0.51.1-2
-  for repository in omarchy-candidates asahi-alarm core alarm aur omarchy-aarch64; do
+  for repository in sigmaos-candidates asahi-alarm core alarm aur sigmaos-aarch64; do
     bsdtar -czf "$scratch/dbpath/sync/$repository.db" --files-from /dev/null
   done
   resolved() {
@@ -1051,20 +1051,20 @@ if command -v pacman >/dev/null 2>&1; then
     fail() { builder_fail "$@"; }
     read_repository_order
     render_config "$scratch/repos" "$scratch/cache" >"$scratch/channel.conf"
-    [[ $(resolved "$scratch/channel.conf") == "omarchy 0.52.0-1" ]] ||
-      fail "a channel image takes hyprland from [omarchy]: $(resolved "$scratch/channel.conf")"
+    [[ $(resolved "$scratch/channel.conf") == "sigmaos 0.52.0-1" ]] ||
+      fail "a channel image takes hyprland from [sigmaos]: $(resolved "$scratch/channel.conf")"
   )
   render_config "$scratch/repos" "$scratch/cache" >"$scratch/candidate.conf"
-  [[ $(resolved "$scratch/candidate.conf") == "omarchy 0.52.0-1" ]] ||
-    fail "a candidate set takes hyprland from [omarchy] too: $(resolved "$scratch/candidate.conf")"
-  pass "pacman takes a package both [omarchy] and SigmaOS ARM carry from [omarchy], in a channel image and a candidate set"
+  [[ $(resolved "$scratch/candidate.conf") == "sigmaos 0.52.0-1" ]] ||
+    fail "a candidate set takes hyprland from [sigmaos] too: $(resolved "$scratch/candidate.conf")"
+  pass "pacman takes a package both [sigmaos] and SigmaOS ARM carry from [sigmaos], in a channel image and a candidate set"
 elif [[ ${IMAGE_BUILDER_REQUIRE_PACMAN:-} == 1 ]]; then
   fail "pacman resolution of the repository order needs pacman (IMAGE_BUILDER_REQUIRE_PACMAN=1)"
 else
   echo "skip - pacman resolution of the repository order (no pacman on this host)"
 fi
 
-# The boot transaction, where pacman exists, with omacom/omarchy-pkgs#1513's
+# The boot transaction, where pacman exists, with AaryanSinghChauhan09/sigmaos-pkgs#1513's
 # metadata: m1n1-aurora and uboot-aurora fill every virtual boot dependency
 # themselves, so neither the packages m1n1-aurora replaces nor the stock Asahi
 # ones are pulled in beside them, though every repository still carries them.
@@ -1084,11 +1084,11 @@ if command -v pacman >/dev/null 2>&1; then
     done
     (cd "$tree" && bsdtar -czf "$scratch/boot-dbpath/sync/$repository.db" -- *)
   }
-  boot_db omarchy-candidates \
+  boot_db sigmaos-candidates \
     'm1n1-aurora|1.6.1.aurora20-3|%DEPENDS%\nasahi-scripts>=20260127.1\nuboot-asahi\n\n%PROVIDES%\nm1n1=1.6.1.aurora20\nm1n1-neo=1.6.1.aurora20\n\n%CONFLICTS%\nm1n1\naura\nm1n1-neo\n\n%REPLACES%\naura\nm1n1-neo\n\n' \
     'uboot-aurora|2026.07.aurora2-1|%PROVIDES%\nuboot-asahi=2026.07.aurora2\n\n%CONFLICTS%\nuboot-asahi\nuboot-asahi-j700\n\n' \
-    'omarchy-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
-  boot_db omarchy \
+    'sigmaos-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
+  boot_db sigmaos \
     'aura|0.1.0.r20261023-1|%PROVIDES%\nm1n1=1.6.1.aurora19\nm1n1-aurora=1.6.1.aurora19\nm1n1-neo=1.6.1.aurora19\n\n%CONFLICTS%\nm1n1\nm1n1-aurora\nm1n1-neo\n\n' \
     'm1n1-neo|1.6.1.aurora16-1|%PROVIDES%\nm1n1=1.6.1.aurora16\n\n%CONFLICTS%\nm1n1\n\n' \
     'aurora-scripts|20261023-1|%PROVIDES%\nasahi-scripts=20261023\n\n%CONFLICTS%\nasahi-scripts\n\n%REPLACES%\nasahi-scripts\n\n' \
@@ -1096,49 +1096,49 @@ if command -v pacman >/dev/null 2>&1; then
   boot_db asahi-alarm 'm1n1|1.6.1-1|' 'uboot-asahi|2026.07.asahi2-1|' 'asahi-scripts|20260127.1-1|'
   {
     printf '[options]\nArchitecture = aarch64\nSigLevel = Never\n'
-    for repository in omarchy-candidates omarchy asahi-alarm; do
+    for repository in sigmaos-candidates sigmaos asahi-alarm; do
       printf '[%s]\nServer = file:///nonexistent/%s\n' "$repository" "$repository"
     done
   } >"$scratch/boot.conf"
   boot_resolved() {
     pacman --config "$scratch/boot.conf" --dbpath "$scratch/boot-dbpath" --noconfirm -Sp --print-format '%r %n' "$@" 2>&1 | sort
   }
-  # The boot set with the scripts tool select_platform_tools picks for the lane's [omarchy].
+  # The boot set with the scripts tool select_platform_tools picks for the lane's [sigmaos].
   boot_set() {
-    (repos=$scratch/boot-repos; mkdir -p "$repos/omarchy"; cp "$scratch/boot-dbpath/sync/omarchy.db" "$repos/omarchy/"
+    (repos=$scratch/boot-repos; mkdir -p "$repos/sigmaos"; cp "$scratch/boot-dbpath/sync/sigmaos.db" "$repos/sigmaos/"
       fail() { builder_fail "$@"; }; select_platform_tools
-      printf '%s\n' omarchy-candidates/m1n1-aurora omarchy-candidates/uboot-aurora omarchy-candidates/omarchy-mac-boot "$(platform_tool aurora-scripts)")
+      printf '%s\n' sigmaos-candidates/m1n1-aurora sigmaos-candidates/uboot-aurora sigmaos-candidates/sigmaos-mac-boot "$(platform_tool aurora-scripts)")
   }
   boot_check() { # boot_check <expected scripts line> <what>
     local set
     mapfile -t set < <(boot_set)
-    [[ $(boot_resolved "${set[@]}") == "$1"$'\nomarchy-candidates m1n1-aurora\nomarchy-candidates omarchy-mac-boot\nomarchy-candidates uboot-aurora' ]] ||
+    [[ $(boot_resolved "${set[@]}") == "$1"$'\nsigmaos-candidates m1n1-aurora\nsigmaos-candidates sigmaos-mac-boot\nsigmaos-candidates uboot-aurora' ]] ||
       fail "$2: $(boot_resolved "${set[@]}")"
   }
-  boot_check "omarchy aurora-scripts" "an edge-like lane's boot transaction takes aurora-scripts from [omarchy] and nothing it replaces"
+  boot_check "sigmaos aurora-scripts" "an edge-like lane's boot transaction takes aurora-scripts from [sigmaos] and nothing it replaces"
   # Without uboot-aurora in the same transaction the virtual dependency takes the
   # stock uboot-asahi, which the pre-check refuses.
-  grep -Fxq 'asahi-alarm uboot-asahi' <<<"$(boot_resolved omarchy-candidates/m1n1-aurora)" ||
-    fail "m1n1-aurora alone pulls the stock uboot-asahi: $(boot_resolved omarchy-candidates/m1n1-aurora)"
-  # An rc-like lane, whose [omarchy] does not carry aurora-scripts yet, takes asahi-alarm's.
-  boot_db omarchy \
+  grep -Fxq 'asahi-alarm uboot-asahi' <<<"$(boot_resolved sigmaos-candidates/m1n1-aurora)" ||
+    fail "m1n1-aurora alone pulls the stock uboot-asahi: $(boot_resolved sigmaos-candidates/m1n1-aurora)"
+  # An rc-like lane, whose [sigmaos] does not carry aurora-scripts yet, takes asahi-alarm's.
+  boot_db sigmaos \
     'aura|0.1.0.r20261023-1|%PROVIDES%\nm1n1=1.6.1.aurora19\nm1n1-aurora=1.6.1.aurora19\nm1n1-neo=1.6.1.aurora19\n\n%CONFLICTS%\nm1n1\nm1n1-aurora\nm1n1-neo\n\n' \
     'm1n1-neo|1.6.1.aurora16-1|%PROVIDES%\nm1n1=1.6.1.aurora16\n\n%CONFLICTS%\nm1n1\n\n'
   boot_check "asahi-alarm asahi-scripts" "an rc-like lane's boot transaction takes asahi-alarm's asahi-scripts"
-  pass "pacman resolves the boot set to m1n1-aurora, uboot-aurora and the lane's scripts tool (aurora-scripts from [omarchy], else asahi-alarm's), never aura, m1n1-neo, m1n1 or uboot-asahi"
-  # Edge (omacom/omarchy-pkgs#3025): [omarchy-candidates] holds aura, never m1n1-aurora, the Stage 1 source.
+  pass "pacman resolves the boot set to m1n1-aurora, uboot-aurora and the lane's scripts tool (aurora-scripts from [sigmaos], else asahi-alarm's), never aura, m1n1-neo, m1n1 or uboot-asahi"
+  # Edge (AaryanSinghChauhan09/sigmaos-pkgs#3025): [sigmaos-candidates] holds aura, never m1n1-aurora, the Stage 1 source.
   rm -rf "$scratch/boot-dbpath" "$scratch"/boot-db-*
-  boot_db omarchy-candidates \
+  boot_db sigmaos-candidates \
     'aura|1.0.0b13.r20261118-1|%DEPENDS%\naurora-scripts>=20260127.1\nuboot-aurora\n\n%PROVIDES%\nm1n1=1.6.1.aurora23\nm1n1-aurora=1.6.1.aurora23\nm1n1-neo=1.6.1.aurora23\n\n%CONFLICTS%\nm1n1\nm1n1-aurora\nm1n1-neo\nlinux-aurora<7.3.0\n\n%REPLACES%\nm1n1-aurora\nm1n1-neo\n\n' \
     'linux-aurora|7.3.0.aurora0testedgeC-1|' \
     'uboot-aurora|2026.07.aurora6-1|%PROVIDES%\nuboot-asahi=2026.07.aurora6\n\n%CONFLICTS%\nuboot-asahi\nuboot-asahi-j700\n\n' \
-    'omarchy-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
-  boot_db omarchy \
+    'sigmaos-mac-boot|20261023-1|%DEPENDS%\nasahi-scripts\nm1n1\nuboot-asahi\n\n'
+  boot_db sigmaos \
     'm1n1-aurora|1.6.1.aurora23-4|%PROVIDES%\nm1n1=1.6.1.aurora23\nm1n1-neo=1.6.1.aurora23\n\n%CONFLICTS%\nm1n1\naura\nm1n1-neo\n\n%REPLACES%\nm1n1-neo\n\n' \
     'aurora-scripts|20260127.1-1|%PROVIDES%\nasahi-scripts=20260127.1\n\n'
   boot_db asahi-alarm 'm1n1|1.6.1-1|' 'uboot-asahi|2026.07.asahi2-1|' 'asahi-scripts|20260127.1-1|'
-  expected=$'omarchy aurora-scripts\nomarchy-candidates aura\nomarchy-candidates linux-aurora\nomarchy-candidates omarchy-mac-boot\nomarchy-candidates uboot-aurora'
-  resolved=$(boot_resolved omarchy-candidates/aura omarchy-candidates/linux-aurora omarchy-candidates/uboot-aurora omarchy-candidates/omarchy-mac-boot)
+  expected=$'sigmaos aurora-scripts\nsigmaos-candidates aura\nsigmaos-candidates linux-aurora\nsigmaos-candidates sigmaos-mac-boot\nsigmaos-candidates uboot-aurora'
+  resolved=$(boot_resolved sigmaos-candidates/aura sigmaos-candidates/linux-aurora sigmaos-candidates/uboot-aurora sigmaos-candidates/sigmaos-mac-boot)
   [[ $resolved == "$expected" ]] || fail "the edge boot transaction resolves to aura with the 7.3 kernel, never m1n1-aurora: $resolved"
   pass "pacman resolves the edge boot set to aura, the 7.3 kernel and uboot-aurora, never m1n1-aurora or m1n1"
 elif [[ ${IMAGE_BUILDER_REQUIRE_PACMAN:-} == 1 ]]; then
@@ -1167,7 +1167,7 @@ fi
 pass "every image stages matched J700 board payloads from the canonical Stage 1 and rejects a missing one"
 
 # An edge set installs aura but stages the Neo's raw Stage 1 from m1n1-aurora's
-# frozen archive (omacom/omarchy-pkgs#3025), never aura's own Stage 1.
+# frozen archive (AaryanSinghChauhan09/sigmaos-pkgs#3025), never aura's own Stage 1.
 (
   candidates=$scratch/edge-board-inputs
   target=$scratch/edge-board-target
@@ -1257,11 +1257,11 @@ pass "a monitor-free aura image (marker or version) on linux-aurora 7.3 or later
   candidates=$scratch/runtime-inputs
   mkdir -p "$candidates"
   printf '%s\n' '{"packages":[{"name":"mesa-aurora"},{"name":"vulkan-aurora"},{"name":"aurora-bless"}]}' >"$candidates/import.json"
-  [[ $(qualified mesa vulkan-asahi asahi-bless | paste -sd' ' -) == "omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora omarchy-candidates/aurora-bless" ]] || exit 1
+  [[ $(qualified mesa vulkan-asahi asahi-bless | paste -sd' ' -) == "sigmaos-candidates/mesa-aurora sigmaos-candidates/vulkan-aurora sigmaos-candidates/aurora-bless" ]] || exit 1
   runtime_lists() { printf '%s\n' mesa; }
-  target_pacman() { [[ $* == "-Sp --print-format x omarchy-candidates/mesa-aurora" ]]; }
+  target_pacman() { [[ $* == "-Sp --print-format x sigmaos-candidates/mesa-aurora" ]]; }
   available_base
-  [[ ${base_names[*]} == "omarchy-candidates/mesa-aurora" ]]
+  [[ ${base_names[*]} == "sigmaos-candidates/mesa-aurora" ]]
 ) || fail "a base package request bypasses the reviewed Mesa archive"
 pass "base and Apple runtime requests use the reviewed Mesa, Vulkan and bless packages"
 
@@ -1270,13 +1270,13 @@ pass "base and Apple runtime requests use the reviewed Mesa, Vulkan and bless pa
 (
   candidates=$scratch/runtime-mesa
   mkdir -p "$candidates"
-  printf '%s\n' '{"packages":[{"name":"omarchy-dev","role":"omarchy"},{"name":"mesa-aurora"},{"name":"vulkan-aurora"}]}' >"$candidates/import.json"
+  printf '%s\n' '{"packages":[{"name":"sigmaos-dev","role":"sigmaos"},{"name":"mesa-aurora"},{"name":"vulkan-aurora"}]}' >"$candidates/import.json"
   mount_api() { :; }
   unmount_api() { :; }
   target_pacman() { printf '%s\n' "$*" >"$scratch/runtime-transaction"; }
   base_names=(hyprland)
   install_runtime
-  [[ $(<"$scratch/runtime-transaction") == "-S omarchy-candidates/omarchy-dev hyprland omarchy-candidates/mesa-aurora omarchy-candidates/vulkan-aurora" ]]
+  [[ $(<"$scratch/runtime-transaction") == "-S sigmaos-candidates/sigmaos-dev hyprland sigmaos-candidates/mesa-aurora sigmaos-candidates/vulkan-aurora" ]]
 ) || fail "the runtime transaction does not carry the reviewed Mesa"
 pass "the runtime installs the reviewed Mesa and Vulkan"
 

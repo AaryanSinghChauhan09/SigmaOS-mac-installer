@@ -7,7 +7,7 @@ source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)/base-test.sh"
 package=$ROOT
 build_script=$package/Packaging/build-app.sh
 info_plist=$package/Packaging/Info.plist
-icon=$package/Packaging/OmarchyInstaller.icns
+icon=$package/Packaging/SigmaOSInstaller.icns
 icon_pack=$package/Packaging/IconPack-Original-Osaka-Jade
 
 if [[ ! -f $icon || -L $icon ]]; then
@@ -22,17 +22,17 @@ if [[ $(sha256sum "$icon" | awk '{print $1}') != \
 fi
 if [[ $(python3 -c 'import plistlib, sys; print(plistlib.load(open(sys.argv[1], "rb"))["CFBundleIconFile"])' \
   "$info_plist") != \
-  "OmarchyInstaller" ]]; then
-  fail "Info.plist selects the Omarchy app icon"
+  "SigmaOSInstaller" ]]; then
+  fail "Info.plist selects the SigmaOS app icon"
 fi
-if ! grep -Fq '"$script_directory/OmarchyInstaller.icns"' "$build_script"; then
-  fail "app packaging installs the Omarchy app icon"
+if ! grep -Fq '"$script_directory/SigmaOSInstaller.icns"' "$build_script"; then
+  fail "app packaging installs the SigmaOS app icon"
 fi
 if ! cmp -s "$ROOT/icon.png" "$icon_pack/original-icon.png"; then
   fail "icon pack preserves the original project image"
 fi
-if ! cmp -s "$icon" "$icon_pack/OmarchyInstaller.icns"; then
+if ! cmp -s "$icon" "$icon_pack/SigmaOSInstaller.icns"; then
   fail "app packaging uses the approved icon pack"
 fi
 
-pass "installer packaging binds the approved original Omarchy icon"
+pass "installer packaging binds the approved original SigmaOS icon"

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# Assemble an Omarchy Apple Silicon candidate directory (v8 generation) from a
+# Assemble an SigmaOS Apple Silicon candidate directory (v8 generation) from a
 # freshly built OS payload, mirroring the proven v7 candidate layout.
 #
 # This script only *assembles and verifies*. It never generates a catalog,
@@ -10,7 +10,7 @@
 set -uo pipefail
 
 readonly DEFAULT_REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly DEFAULT_REFERENCE_CANDIDATE="/private/tmp/omarchy-mx-mac-candidate-v7.bXXpzZ"
+readonly DEFAULT_REFERENCE_CANDIDATE="/private/tmp/sigmaos-mx-mac-candidate-v7.bXXpzZ"
 readonly APP_PACKAGE_RELATIVE="."
 readonly REFERENCE_SIGNING_TOOL_DIGEST="af52a6f38d110ef2684a0114abe13928b7e9414857a25b07ce16d4807b825f96"
 readonly DEFAULT_APP_VERSION="0.8.0"
@@ -311,8 +311,8 @@ main() {
     "$out/app/build" \
     "$out/app/transfer" \
     "$out/dist" \
-    "$out/evidence/omarchy-mx-mac" \
-    "$out/evidence/omarchy-iso" ||
+    "$out/evidence/sigmaos-mx-mac" \
+    "$out/evidence/sigmaos-iso" ||
     die "cannot create candidate tree at $out"
   chmod 0700 "$out" || die "cannot restrict $out"
   echo "  created"
@@ -364,7 +364,7 @@ main() {
 
   step "Writing CANDIDATE-SUMMARY.md and NEXT-STEPS.md"
   cat >"$out/CANDIDATE-SUMMARY.md" <<SUMMARY
-# Omarchy MX Mac candidate v8 — local assembly summary
+# SigmaOS MX Mac candidate v8 — local assembly summary
 
 This is private local candidate construction evidence. It is **not** M1
 admission, authorization, publication, notarization, deployment, or an
@@ -490,7 +490,7 @@ repository, a log, or an evidence file.
 
 \`\`\`bash
 # 3a. Private, owner-only workspace outside the candidate.
-KEYDIR="\$(mktemp -d /private/tmp/omarchy-v8-signing.XXXXXX)"
+KEYDIR="\$(mktemp -d /private/tmp/sigmaos-v8-signing.XXXXXX)"
 chmod 0700 "\$KEYDIR"
 
 # 3b. Mint the v8 trust root.
@@ -533,11 +533,11 @@ those exact bytes must be what gets published under \`\$TAG\`, forever.
 ## 4. Build the app
 
 \`\`\`bash
-OMARCHY_APP_VERSION=$app_version \\
-OMARCHY_APP_BUILD_NUMBER=$build_number \\
-OMARCHY_APP_SIGNING_IDENTITY="<Developer ID Application SHA-1 fingerprint>" \\
-OMARCHY_TEAM_ID=$team_id \\
-OMARCHY_BUILD_JOBS=10 \\
+SIGMAOS_APP_VERSION=$app_version \\
+SIGMAOS_APP_BUILD_NUMBER=$build_number \\
+SIGMAOS_APP_SIGNING_IDENTITY="<Developer ID Application SHA-1 fingerprint>" \\
+SIGMAOS_TEAM_ID=$team_id \\
+SIGMAOS_BUILD_JOBS=10 \\
 "\$APP/Packaging/build-app.sh" \\
   "\$CANDIDATE/catalog/release" \\
   "\$CANDIDATE/app/build"
@@ -549,14 +549,14 @@ holds duplicate same-name certificates and a name is ambiguous.
 ## 5. Notarize and staple
 
 \`\`\`bash
-OMARCHY_NOTARY_PROFILE=omarchy-notary \\
+SIGMAOS_NOTARY_PROFILE=sigmaos-notary \\
   "\$APP/Packaging/notarize-app.sh" \\
   "\$CANDIDATE/app/build/$INSTALLER_APP_NAME.app"
 \`\`\`
 
 One-time owner setup this needs: a "Developer ID Application" certificate in
 the keychain, and
-\`xcrun notarytool store-credentials omarchy-notary\`.
+\`xcrun notarytool store-credentials sigmaos-notary\`.
 
 ## 6. Package the app for transfer
 
@@ -575,7 +575,7 @@ git push origin "\$TAG"   # the tag must already exist on origin
   --app "\$CANDIDATE/app/transfer/$INSTALLER_FILE_STEM-$app_version.zip" \\
   --tag "\$TAG" \\
   --repo "\$RELEASE_REPO" \\
-  --notes-file /Users/maralc/dev/omarchy/iteration2/release-notes-v8.md
+  --notes-file /Users/maralc/dev/sigmaos/iteration2/release-notes-v8.md
 \`\`\`
 
 Assets are uploaded once and never clobbered. A published asset whose bytes
@@ -621,10 +621,10 @@ NEXTSTEPS
   echo "  4. OWNER: ephemeral-key signing ritual (mint in a 0700 mktemp dir,"
   echo "     sign, write release.json, verify -> catalog_signature=passed,"
   echo "     destroy the key). Section 3 of NEXT-STEPS.md."
-  echo "  5. build: OMARCHY_APP_VERSION=$app_version OMARCHY_APP_BUILD_NUMBER=$build_number \\"
-  echo "       OMARCHY_TEAM_ID=$team_id OMARCHY_APP_SIGNING_IDENTITY=<Developer ID SHA-1> \\"
+  echo "  5. build: SIGMAOS_APP_VERSION=$app_version SIGMAOS_APP_BUILD_NUMBER=$build_number \\"
+  echo "       SIGMAOS_TEAM_ID=$team_id SIGMAOS_APP_SIGNING_IDENTITY=<Developer ID SHA-1> \\"
   echo "       $build_app $out/catalog/release $out/app/build"
-  echo "  6. notarize: OMARCHY_NOTARY_PROFILE=omarchy-notary $notarize_app \\"
+  echo "  6. notarize: SIGMAOS_NOTARY_PROFILE=sigmaos-notary $notarize_app \\"
   echo "       \"$out/app/build/$INSTALLER_APP_NAME.app\""
   echo "  7. ditto -c -k --keepParent the app, then publish-m1-release publish."
   if (( warnings > 0 )); then

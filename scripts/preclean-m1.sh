@@ -10,21 +10,21 @@
 #      the macOS Apple_APFS store carrying the "Macintosh HD" volume group,
 #      the Apple_APFS_Recovery partition, and the Apple_APFS_ISC partition.
 #      Anything ambiguous is a HARD ABORT.
-#   4. Identifies the Omarchy partitions by TYPE and NAME.
+#   4. Identifies the SigmaOS partitions by TYPE and NAME.
 #   5. Prints the complete deletion plan.
-#   6. Only with --confirm: deletes every Omarchy APFS container, then frees
-#      each Omarchy partition BY UUID, then clears the installer's staging/state
+#   6. Only with --confirm: deletes every SigmaOS APFS container, then frees
+#      each SigmaOS partition BY UUID, then clears the installer's staging/state
 #      and removes old installer copies.
 #
-# Multiple Omarchy installs (repeated test installs) are supported: every APFS
-# container holding an "Omarchy" volume, every "EFI - OMARC" ESP, and every
+# Multiple SigmaOS installs (repeated test installs) are supported: every APFS
+# container holding an "SigmaOS" volume, every "EFI - OMARC" ESP, and every
 # Linux filesystem partition is planned. A container that claims to hold both
-# an Omarchy volume and "Macintosh HD" is a HARD ABORT.
+# an SigmaOS volume and "Macintosh HD" is a HARD ABORT.
 #
 # Without --confirm it changes nothing. It never touches Macintosh HD, the
 # Recovery partition, the ISC partition, or any user data.
 #
-# Testing hook: set OMARCHY_PRECLEAN_SSH_SHIM to an executable that receives
+# Testing hook: set SIGMAOS_PRECLEAN_SSH_SHIM to an executable that receives
 # (operation, command) and prints canned output. When it is set, no ssh is run.
 
 set -uo pipefail
@@ -32,13 +32,13 @@ set -uo pipefail
 # shellcheck source=../Packaging/identity.conf
 source "$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../Packaging" && pwd)/identity.conf" || exit 1
 
-readonly DEFAULT_HOST="omarchy-m1-thunderbolt"
+readonly DEFAULT_HOST="sigmaos-m1-thunderbolt"
 readonly EXPECTED_USER="mina"
 readonly EXPECTED_MODEL="MacBookPro18,3"
 readonly EXPECTED_BRIDGE_IP="10.77.0.2"
 readonly EXPECTED_INTERFACE="bridge0"
-readonly OMARCHY_EFI_NAME="EFI - OMARC"
-readonly OMARCHY_VOLUME_NAME="Omarchy"
+readonly SIGMAOS_EFI_NAME="EFI - OMARC"
+readonly SIGMAOS_VOLUME_NAME="SigmaOS"
 readonly MACOS_VOLUME_NAME="Macintosh HD"
 readonly APP_SUPPORT_ID="$INSTALLER_APP_IDENTIFIER"
 readonly APP_BUNDLE_NAME="$INSTALLER_APP_NAME.app"
@@ -69,13 +69,13 @@ Default behaviour is a dry run: the plan is printed and nothing is changed.
 
   --dry-run              explicit no-op mode (the default); refuses --confirm
   --confirm              actually perform the printed plan
-  --host ALIAS           ssh alias for the M1 (default: omarchy-m1-thunderbolt)
+  --host ALIAS           ssh alias for the M1 (default: sigmaos-m1-thunderbolt)
   --skip-partitions      leave the disk alone; only clean staging/state/apps
   --skip-macos-cleanup   only the partitions; leave staging/state/apps alone
   -h, --help             this text
 
 Environment:
-  OMARCHY_PRECLEAN_SSH_SHIM   test hook. When set, this executable is called as
+  SIGMAOS_PRECLEAN_SSH_SHIM   test hook. When set, this executable is called as
                               "$SHIM <operation> <command>" instead of ssh.
 USAGE
   exit 64
@@ -109,8 +109,8 @@ remote() {
   # Detached stdin on both paths: several callers run inside while-read
   # loops, and a remote command that reads stdin silently consumes the
   # remaining loop input (ssh's default behavior).
-  if [[ -n ${OMARCHY_PRECLEAN_SSH_SHIM:-} ]]; then
-    "$OMARCHY_PRECLEAN_SSH_SHIM" "$operation" "$command" </dev/null
+  if [[ -n ${SIGMAOS_PRECLEAN_SSH_SHIM:-} ]]; then
+    "$SIGMAOS_PRECLEAN_SSH_SHIM" "$operation" "$command" </dev/null
     return $?
   fi
   ssh -n -T -o BatchMode=yes "$host" "$command"
@@ -241,7 +241,7 @@ REMOTE
 # ---------------------------------------------------------------------------
 
 verify_local_route() {
-  [[ -z ${OMARCHY_PRECLEAN_SSH_SHIM:-} ]] || return 0
+  [[ -z ${SIGMAOS_PRECLEAN_SSH_SHIM:-} ]] || return 0
   local interface
   interface=$(
     /sbin/route -n get "$EXPECTED_BRIDGE_IP" 2>/dev/null |
@@ -362,27 +362,27 @@ $(awk -F '\t' -v pattern="$PROTECTED_NAME_PATTERN" \
 EOF
 }
 
-identify_omarchy() {
+identify_sigmaos() {
   : >"$work/targets.tsv"
   : >"$work/container.tsv"
 
-  # A container claiming to hold both an Omarchy volume and macOS would make
+  # A container claiming to hold both an SigmaOS volume and macOS would make
   # every later decision unsafe. Refuse outright.
   local conflicted
   conflicted=$(
-    awk -F '\t' -v want="$OMARCHY_VOLUME_NAME" -v macos="$MACOS_VOLUME_NAME" '
+    awk -F '\t' -v want="$SIGMAOS_VOLUME_NAME" -v macos="$MACOS_VOLUME_NAME" '
       index("," $5 ",", "," want ",") > 0 &&
       index("," $5 ",", "," macos ",") > 0 { print $1 }
     ' "$work/containers.tsv"
   )
   [[ -z $conflicted ]] ||
-    die "container $conflicted holds both an '$OMARCHY_VOLUME_NAME' volume and '$MACOS_VOLUME_NAME' — refusing to plan any deletion"
+    die "container $conflicted holds both an '$SIGMAOS_VOLUME_NAME' volume and '$MACOS_VOLUME_NAME' — refusing to plan any deletion"
 
-  # The Omarchy stubs: every APFS container holding an "Omarchy" volume that is
+  # The SigmaOS stubs: every APFS container holding an "SigmaOS" volume that is
   # not the macOS container. Repeated test installs leave one stub each.
   local rows count
   rows=$(
-    awk -F '\t' -v want="$OMARCHY_VOLUME_NAME" -v macos="$MACOS_VOLUME_NAME" '
+    awk -F '\t' -v want="$SIGMAOS_VOLUME_NAME" -v macos="$MACOS_VOLUME_NAME" '
       index("," $5 ",", "," want ",") > 0 &&
       index("," $5 ",", "," macos ",") == 0 { print }
     ' "$work/containers.tsv"
@@ -395,25 +395,25 @@ identify_omarchy() {
       [[ -n $ref ]] || continue
       store_uuid=$(partition_uuid_for_identifier "$store")
       [[ -n $store_uuid ]] ||
-        die "the Omarchy physical store '$store' has no partition UUID in the live table"
-      printf '%s\t%s\n' "$store_uuid" "Omarchy APFS stub store" >>"$work/target-uuids.tsv"
+        die "the SigmaOS physical store '$store' has no partition UUID in the live table"
+      printf '%s\t%s\n' "$store_uuid" "SigmaOS APFS stub store" >>"$work/target-uuids.tsv"
     done <"$work/container.tsv"
-    note "found $count Omarchy APFS container(s)"
+    note "found $count SigmaOS APFS container(s)"
   fi
 
-  # The Omarchy ESP, matched on its distinctive volume name.
+  # The SigmaOS ESP, matched on its distinctive volume name.
   local uuid
   while IFS= read -r uuid; do
     [[ -n $uuid ]] || continue
-    printf '%s\t%s\n' "$uuid" "Omarchy ESP" >>"$work/target-uuids.tsv"
+    printf '%s\t%s\n' "$uuid" "SigmaOS ESP" >>"$work/target-uuids.tsv"
   done <<EOF
-$(awk -F '\t' -v name="$OMARCHY_EFI_NAME" '$3 == name { print $4 }' "$work/partitions.tsv")
+$(awk -F '\t' -v name="$SIGMAOS_EFI_NAME" '$3 == name { print $4 }' "$work/partitions.tsv")
 EOF
 
-  # The Omarchy boot and root partitions.
+  # The SigmaOS boot and root partitions.
   while IFS= read -r uuid; do
     [[ -n $uuid ]] || continue
-    printf '%s\t%s\n' "$uuid" "Omarchy Linux filesystem" >>"$work/target-uuids.tsv"
+    printf '%s\t%s\n' "$uuid" "SigmaOS Linux filesystem" >>"$work/target-uuids.tsv"
   done <<EOF
 $(awk -F '\t' '$2 == "Linux Filesystem" { print $4 }' "$work/partitions.tsv")
 EOF
@@ -481,14 +481,14 @@ print_plan() {
 
   heading "Deletion plan"
   if [[ ! -s $work/targets.tsv ]]; then
-    echo "  No Omarchy partitions found. Nothing to erase."
+    echo "  No SigmaOS partitions found. Nothing to erase."
   else
     local step=1
     if [[ -s $work/container.tsv ]]; then
       local ref cuuid store storeuuid names
       while IFS=$'\t' read -r ref cuuid store storeuuid names; do
         [[ -n $ref ]] || continue
-        echo "  $step. Delete the Omarchy APFS container $ref ($cuuid), physical store $store."
+        echo "  $step. Delete the SigmaOS APFS container $ref ($cuuid), physical store $store."
         step=$((step + 1))
       done <"$work/container.tsv"
     fi
@@ -525,7 +525,7 @@ print_plan() {
 }
 
 erase_partitions() {
-  heading "Erasing Omarchy partitions"
+  heading "Erasing SigmaOS partitions"
   if [[ ! -s $work/targets.tsv ]]; then
     echo "  nothing to do"
     return 0
@@ -631,14 +631,14 @@ main() {
     die "--skip-partitions and --skip-macos-cleanup together leave nothing to do"
   fi
 
-  work=$(mktemp -d "${TMPDIR:-/private/tmp}/omarchy-preclean.XXXXXX") ||
+  work=$(mktemp -d "${TMPDIR:-/private/tmp}/sigmaos-preclean.XXXXXX") ||
     die "cannot create a working directory"
   chmod 0700 "$work"
   trap cleanup EXIT
 
   heading "Preflight"
-  if [[ -n ${OMARCHY_PRECLEAN_SSH_SHIM:-} ]]; then
-    note "SHIM MODE: using $OMARCHY_PRECLEAN_SSH_SHIM instead of ssh"
+  if [[ -n ${SIGMAOS_PRECLEAN_SSH_SHIM:-} ]]; then
+    note "SHIM MODE: using $SIGMAOS_PRECLEAN_SSH_SHIM instead of ssh"
   fi
   verify_local_route
   verify_identity
@@ -652,7 +652,7 @@ main() {
     : >"$work/container.tsv"
     note "partition work skipped (--skip-partitions)"
   else
-    identify_omarchy
+    identify_sigmaos
   fi
   if [[ $skip_macos == "yes" ]]; then
     printf 'absent\t0\t(skipped)\n' >"$work/app-support.tsv"

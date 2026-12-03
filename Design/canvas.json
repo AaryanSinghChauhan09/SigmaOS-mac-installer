@@ -72,7 +72,7 @@
       "x": 0,
       "y": -180,
       "w": 340,
-      "text": "The installer's five-step flow, drawn with the app's own colors, type, and spacing (InstallerTheme.swift).\nDark mode by default \u2014 turn off a screen's Dark switch above it to preview light mode.\nThe Plan screen's disk bar is a working control: drag the divider inside it to resize Omarchy's share (minimum 120 GB).\nFinish ends with Shut Down: the app quits after asking macOS to shut down (dialog shown beside the sheet)."
+      "text": "The installer's five-step flow, drawn with the app's own colors, type, and spacing (InstallerTheme.swift).\nDark mode by default \u2014 turn off a screen's Dark switch above it to preview light mode.\nThe Plan screen's disk bar is a working control: drag the divider inside it to resize SigmaOS's share (minimum 120 GB).\nFinish ends with Shut Down: the app quits after asking macOS to shut down (dialog shown beside the sheet)."
     }
   ],
   "launch": {

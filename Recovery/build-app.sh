@@ -4,8 +4,8 @@ cd "$(dirname "$0")"
 MODE="${1:?preview or recovery}"
 OUT="${2:-build}"
 [[ "$MODE" == "preview" || "$MODE" == "recovery" ]] || exit 2
-export OMARCHY_RECOVERY_BUILD="$MODE"
-APP="$OUT/Omarchy Installer.app"
+export SIGMAOS_RECOVERY_BUILD="$MODE"
+APP="$OUT/SigmaOS Installer.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 mkdir -p "$APP/Contents/Resources/en.lproj"
 cp Resources/en.lproj/InfoPlist.strings "$APP/Contents/Resources/en.lproj/InfoPlist.strings"
@@ -17,11 +17,11 @@ else
   xcrun swift build --package-path "$PWD" --configuration release
 fi
 ./test-all.sh "$OUT/checks"
-cp .build/release/OmarchyRecovery "$APP/Contents/MacOS/OmarchyRecovery"
-[[ "$("$APP/Contents/MacOS/OmarchyRecovery" --build-mode)" == "$MODE" ]]
+cp .build/release/SigmaOSRecovery "$APP/Contents/MacOS/SigmaOSRecovery"
+[[ "$("$APP/Contents/MacOS/SigmaOSRecovery" --build-mode)" == "$MODE" ]]
 # The small Recovery OS may omit frameworks present in a full macOS install.
 # Recovery stubs can omit UI and hashing frameworks present in full macOS.
-dependencies=$(xcrun otool -L "$APP/Contents/MacOS/OmarchyRecovery")
+dependencies=$(xcrun otool -L "$APP/Contents/MacOS/SigmaOSRecovery")
 if [[ $dependencies == *'/SwiftUI.framework/'* ||
       $dependencies == *'/Combine.framework/'* ||
       $dependencies == *'/CryptoKit.framework/'* ||
@@ -48,12 +48,12 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleExecutable</key><string>OmarchyRecovery</string>
-<key>CFBundleIdentifier</key><string>org.aurorasilicon.omarchy.recovery.$MODE</string>
-<key>OmarchyRecoveryBuildMode</key><string>$MODE</string>
-<key>OmarchyRecoveryDataLayout</key><string>external-install-data-v1</string>
-<key>CFBundleName</key><string>Omarchy Installer</string>
-<key>CFBundleDisplayName</key><string>Omarchy Installer</string>
+<key>CFBundleExecutable</key><string>SigmaOSRecovery</string>
+<key>CFBundleIdentifier</key><string>org.aurorasilicon.sigmaos.recovery.$MODE</string>
+<key>SigmaOSRecoveryBuildMode</key><string>$MODE</string>
+<key>SigmaOSRecoveryDataLayout</key><string>external-install-data-v1</string>
+<key>CFBundleName</key><string>SigmaOS Installer</string>
+<key>CFBundleDisplayName</key><string>SigmaOS Installer</string>
 <key>CFBundleDevelopmentRegion</key><string>en</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.1</string>
@@ -66,11 +66,11 @@ codesign --verify --deep --strict "$APP"
 xcrun clang -fobjc-arc -Wall -Wextra -Werror -framework Foundation Tests/BundleLookupCheck.m -o "$OUT/bundle-lookup-check"
 "$OUT/bundle-lookup-check" "$(cd "$APP" && pwd)"
 if [[ "$MODE" == "recovery" ]]; then
-  PYTHONPATH=../Engine/overlay/src python3 - "$APP" "$OUT/omarchy-recovery-app.json" <<'PY'
+  PYTHONPATH=../Engine/overlay/src python3 - "$APP" "$OUT/sigmaos-recovery-app.json" <<'PY'
 import json
 from pathlib import Path
 import sys
-from omarchy_recovery import app_inventory
+from sigmaos_recovery import app_inventory
 Path(sys.argv[2]).write_text(json.dumps(app_inventory(Path(sys.argv[1])), sort_keys=True, indent=2) + "\n")
 PY
 fi

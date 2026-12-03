@@ -141,7 +141,7 @@ for file in "${tracked[@]}"; do
   scanned+=("$file")
 done
 (( ${#scanned[@]} > 100 )) || fail "the repeated-value scan covers the repository" "${#scanned[@]} files"
-python3 - "$ROOT/Engine/overlay/src/omarchy_recovery.py" "$ROOT/Recovery/Resources/en.lproj/InfoPlist.strings" "$INSTALLER_RECOVERY_APP_NAME" "$ROOT/image-builder/builder/recovery_app.py" <<'PYCODE'
+python3 - "$ROOT/Engine/overlay/src/sigmaos_recovery.py" "$ROOT/Recovery/Resources/en.lproj/InfoPlist.strings" "$INSTALLER_RECOVERY_APP_NAME" "$ROOT/image-builder/builder/recovery_app.py" <<'PYCODE'
 import ast
 from pathlib import Path
 import sys
@@ -169,7 +169,7 @@ for value in "${guarded[@]}"; do
   for file in "${scanned[@]}"; do
     if [[ $value == "$INSTALLER_RECOVERY_APP_NAME" ]]; then
       case "$file" in
-        Recovery/*|image-builder/builder/recovery_app.py|Engine/overlay/src/omarchy_recovery.py|Engine/overlay/tests/test_omarchy_asahi.py|Engine/overlay/tests/test_omarchy_recovery.py|Packaging/build-app.sh)
+        Recovery/*|image-builder/builder/recovery_app.py|Engine/overlay/src/sigmaos_recovery.py|Engine/overlay/tests/test_sigmaos_asahi.py|Engine/overlay/tests/test_sigmaos_recovery.py|Packaging/build-app.sh)
           continue ;;
       esac
     fi
@@ -186,13 +186,13 @@ pass "no code, script or test repeats an identity or hosting value, the image pr
 # A different configuration changes what the packaging scripts produce.
 cat >"$test_tmp/identity.conf" <<'CONF'
 INSTALLER_APP_NAME="Identity Probe Installer"
-INSTALLER_HELPER_IDENTIFIER="invalid.omarchy.identity-probe.helper"
+INSTALLER_HELPER_IDENTIFIER="invalid.sigmaos.identity-probe.helper"
 CONF
 cp "$ROOT/Packaging/pkg/scripts/postinstall" "$test_tmp/postinstall"
 if bash "$test_tmp/postinstall" >"$test_tmp/postinstall.log" 2>&1; then
   fail "postinstall fails when the configured daemon plist is absent"
 fi
-grep -Fq "daemon plist is missing: /Library/LaunchDaemons/invalid.omarchy.identity-probe.helper.plist" \
+grep -Fq "daemon plist is missing: /Library/LaunchDaemons/invalid.sigmaos.identity-probe.helper.plist" \
   "$test_tmp/postinstall.log" ||
   fail "postinstall takes the helper label from the identity shipped beside it" "$(cat "$test_tmp/postinstall.log")"
 grep -Fq '"$PKG_DIR/../identity.conf" "$scripts/identity.conf"' "$ROOT/Packaging/pkg/build-pkg.sh" ||
@@ -202,7 +202,7 @@ grep -Fq -- '--scripts "$scripts"' "$ROOT/Packaging/pkg/build-pkg.sh" ||
 
 mkdir -p "$test_tmp/tree/Packaging" "$test_tmp/tree/scripts"
 cp "$ROOT/scripts/make-release-descriptor" "$test_tmp/tree/scripts/"
-sed -e 's/^INSTALLER_HELPER_IDENTIFIER=.*/INSTALLER_HELPER_IDENTIFIER="invalid.omarchy.identity-probe.helper"/' \
+sed -e 's/^INSTALLER_HELPER_IDENTIFIER=.*/INSTALLER_HELPER_IDENTIFIER="invalid.sigmaos.identity-probe.helper"/' \
   -e 's/^INSTALLER_TEAM_ID=.*/INSTALLER_TEAM_ID="PROBE12345"/' \
   "$config" >"$test_tmp/tree/Packaging/identity.conf"
 bash "$test_tmp/tree/scripts/make-release-descriptor" \
@@ -211,9 +211,9 @@ bash "$test_tmp/tree/scripts/make-release-descriptor" \
 python3 - "$test_tmp/probe.json" <<'PY' || fail "make-release-descriptor takes the helper and team from identity.conf"
 import json, sys
 descriptor = json.load(open(sys.argv[1]))
-assert descriptor["helper_mach_service_name"] == "invalid.omarchy.identity-probe.helper"
+assert descriptor["helper_mach_service_name"] == "invalid.sigmaos.identity-probe.helper"
 assert descriptor["helper_code_signing_requirement"].endswith(
-    'identifier "invalid.omarchy.identity-probe.helper" and certificate leaf[subject.OU] = "PROBE12345"'
+    'identifier "invalid.sigmaos.identity-probe.helper" and certificate leaf[subject.OU] = "PROBE12345"'
 )
 PY
 pass "packaging scripts follow a changed identity.conf"

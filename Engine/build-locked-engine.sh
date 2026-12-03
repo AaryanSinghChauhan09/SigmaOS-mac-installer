@@ -13,10 +13,10 @@ mkdir -p "$3"
 output_directory=$(cd "$3" && pwd -P)
 engine_root=$(cd "${BASH_SOURCE[0]%/*}" && pwd -P)
 lock="$engine_root/source-lock.json"
-build_jobs=${OMARCHY_BUILD_JOBS:-10}
+build_jobs=${SIGMAOS_BUILD_JOBS:-10}
 
 if [[ ! $build_jobs =~ ^[1-9][0-9]*$ ]]; then
-  echo "OMARCHY_BUILD_JOBS must be a positive integer" >&2
+  echo "SIGMAOS_BUILD_JOBS must be a positive integer" >&2
   exit 1
 fi
 export CARGO_BUILD_JOBS="$build_jobs"
@@ -94,7 +94,7 @@ done < <(
   jq -r '.build_inputs[] | [.filename, .size_bytes, .sha256] | @tsv' "$lock"
 )
 
-stage=$(mktemp -d /private/tmp/omarchy-locked-engine-build.XXXXXX)
+stage=$(mktemp -d /private/tmp/sigmaos-locked-engine-build.XXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 cp -a "$checkout/." "$stage/"
 git -C "$stage" apply "$engine_root/$(jq -r '.downstream_overlay.patch.path' "$lock")"
@@ -137,8 +137,8 @@ while IFS= read -r filename; do
 done < <(jq -r '.build_inputs[].filename' "$lock")
 
 PYTHONPATH="$stage/src" python3 -m unittest discover \
-  -s "$stage/tests" -p 'test_omarchy_*.py'
-python3 -m py_compile "$stage/src/main.py" "$stage/src"/omarchy_*.py
+  -s "$stage/tests" -p 'test_sigmaos_*.py'
+python3 -m py_compile "$stage/src/main.py" "$stage/src"/sigmaos_*.py
 
 PATH="${cargo%/*}:/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin" \
   "$make_tool" -C "$stage/m1n1" RELEASE=1 CHAINLOADING=1 -j"$build_jobs"

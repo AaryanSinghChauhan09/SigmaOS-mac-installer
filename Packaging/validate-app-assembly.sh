@@ -16,8 +16,8 @@ bash "$root/scripts/make-release-descriptor" \
   --output "$output/release/release.json"
 # shellcheck source=identity.conf
 source "$root/Packaging/identity.conf"
-OMARCHY_APP_VERSION=0.0.0-ci OMARCHY_APP_BUILD_NUMBER=1 OMARCHY_APP_SIGNING_IDENTITY=none \
-  OMARCHY_TEAM_ID="$INSTALLER_TEAM_ID" \
+SIGMAOS_APP_VERSION=0.0.0-ci SIGMAOS_APP_BUILD_NUMBER=1 SIGMAOS_APP_SIGNING_IDENTITY=none \
+  SIGMAOS_TEAM_ID="$INSTALLER_TEAM_ID" \
   bash "$root/Packaging/build-app.sh" "$output/release" "$output/app"
 app="$output/app/$INSTALLER_APP_NAME.app"
 python3 "$root/Packaging/release/release-guard" "$app"

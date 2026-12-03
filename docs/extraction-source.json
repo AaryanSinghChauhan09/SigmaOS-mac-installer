@@ -1,7 +1,7 @@
 {
-  "repository": "https://github.com/maralcbr/omarchy-mx-mac.git",
+  "repository": "https://github.com/maralcbr/sigmaos-mx-mac.git",
   "revision": "4db862da7a0957758c504c5a3e041202019dbabf",
-  "source_directory": "apps/omarchy-apple-installer",
+  "source_directory": "apps/sigmaos-apple-installer",
   "standalone_directory": ".",
   "additional_paths": [
     "LICENSE",

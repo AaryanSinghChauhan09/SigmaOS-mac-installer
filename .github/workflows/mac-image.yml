@@ -1,8 +1,8 @@
 name: Mac image
 
 # Builds the public Apple Silicon image for a lane from its channel as it is
-# now (image-builder channel mode: the pinned omarchy.db of the lane, every
-# package checked against it and the Omarchy package key) with the native
+# now (image-builder channel mode: the pinned sigmaos.db of the lane, every
+# package checked against it and the SigmaOS package key) with the native
 # Recovery app built from this checkout (recovery-app.yml), runs the release
 # guard, and keeps the image, its records and a build provenance attestation as
 # workflow artifacts. It publishes nothing: no release, no catalog, no upload.
@@ -17,7 +17,7 @@ name: Mac image
 # (its handoff needs the app's install configuration on the stub), so the
 # image job pins the app's inventory in the inputs record (--recovery-app),
 # stages it into the ESP (esp/aurora/recovery/) and declares
-# recovery_gui: omarchy-native-v1 in installer_data.json. The builder and
+# recovery_gui: sigmaos-native-v1 in installer_data.json. The builder and
 # mac-image-check refuse a channel image without it.
 #
 # Started by hand, or called by the release pipeline (mac-release-pipeline.yml,
@@ -43,7 +43,7 @@ on:
         default: ''
     outputs:
       name:
-        description: The image name and artifact name, omarchy-mac-edge-<YYYY.MM.DD>-<package set id>-<image id> or omarchy-mac-<X.Y.Z[-rcN]>-r<revision>-<YYYY.MM.DD>-<package set id>
+        description: The image name and artifact name, sigmaos-mac-edge-<YYYY.MM.DD>-<package set id>-<image id> or sigmaos-mac-<X.Y.Z[-rcN]>-r<revision>-<YYYY.MM.DD>-<package set id>
         value: ${{ jobs.build.outputs.name }}
       payload:
         description: The image zip's file name
@@ -83,7 +83,7 @@ jobs:
     name: Native Recovery app
     # The build's own condition: nothing is built for a run that builds no image.
     if: >-
-      github.repository == 'omacom/omarchy-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target' &&
       github.ref == 'refs/heads/main'
@@ -97,7 +97,7 @@ jobs:
     # Namespace's runners are ours: nothing a pull request starts reaches
     # them, and a build starts only from main, as the acceptance of its image.
     if: >-
-      github.repository == 'omacom/omarchy-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target' &&
       github.ref == 'refs/heads/main'
@@ -187,7 +187,7 @@ jobs:
           for check in provenance descriptor; do
             python3 image-builder/bin/mac-image-check "$check" "$LANE" "$WORK/out"
           done
-          jq -e '.os_list[0].recovery_gui == "omarchy-native-v1"' "$WORK/out/installer_data.json" >/dev/null
+          jq -e '.os_list[0].recovery_gui == "sigmaos-native-v1"' "$WORK/out/installer_data.json" >/dev/null
           # Channel packages were verified after install from pacman's cache (builder/channel_set.py verify-installed).
           grep -h '^verified=' "$WORK/out/logs/packages.log"
           echo "signatures in the package cache: $(find "$WORK/cache/pkg" -name '*.sig' | wc -l)"
@@ -215,7 +215,7 @@ jobs:
           mv "$WORK/out/$zip" "$stage/"
           (cd "$stage" && sha256sum "$zip" >"$zip.sha256")
           sha256=$(cut -d' ' -f1 "$stage/$zip.sha256")
-          [[ $zip =~ ^omarchy-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-aarch64-apple-silicon-mac-[a-z]+-os-package\.zip$ &&
+          [[ $zip =~ ^sigmaos-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-aarch64-apple-silicon-mac-[a-z]+-os-package\.zip$ &&
             $zip == *-mac-"$LANE"-os-package.zip && $sha256 =~ ^[0-9a-f]{64}$ ]]
           # An edge name ends in the zip's image id, so each build gets its own
           # release; an rc or stable name is its tag and revision, and a respin takes the next.
@@ -236,7 +236,7 @@ jobs:
             echo '```'
             echo "payload $zip, $(stat -c %s "$stage/$zip") bytes"
             echo "sha256  $sha256"
-            grep -E '^(channel_set|omarchy_db_sha256|release_tag|mac_revision|recovery_app_manifest_sha256|package_set_sha256|built|builder_commit)=' "$stage/IMAGE"
+            grep -E '^(channel_set|sigmaos_db_sha256|release_tag|mac_revision|recovery_app_manifest_sha256|package_set_sha256|built|builder_commit)=' "$stage/IMAGE"
             echo '```'
           } >>"$GITHUB_STEP_SUMMARY"
 

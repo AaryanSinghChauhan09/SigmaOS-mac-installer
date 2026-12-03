@@ -2,12 +2,12 @@
   "os_list": [
     {
       "boot_object": "m1n1.bin",
-      "default_os_name": "Omarchy",
-      "icon": "omarchy-volume.icns",
-      "name": "Omarchy MX Mac",
+      "default_os_name": "SigmaOS",
+      "icon": "sigmaos-volume.icns",
+      "name": "SigmaOS MX Mac",
       "next_object": "m1n1/boot.bin",
-      "omarchy_target": "apple-silicon-full-os",
-      "package": "omarchy-2026.09.25-aarch64-apple-silicon-mac-edge-os-package.zip",
+      "sigmaos_target": "apple-silicon-full-os",
+      "package": "sigmaos-2026.09.25-aarch64-apple-silicon-mac-edge-os-package.zip",
       "partitions": [
         {
           "copy_firmware": true,

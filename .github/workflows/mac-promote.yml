@@ -62,7 +62,7 @@ defaults:
 jobs:
   prepare:
     name: Build the promoted catalog
-    if: ${{ github.repository == 'omacom/omarchy-mac-installer' }}
+    if: ${{ github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

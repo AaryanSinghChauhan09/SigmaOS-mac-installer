@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build a signed + notarized macOS installer package for the Omarchy Apple
+# Build a signed + notarized macOS installer package for the SigmaOS Apple
 # Silicon installer. The package installs the notarized app to /Applications and
 # a system LaunchDaemon to /Library/LaunchDaemons, then loads the daemon in its
 # postinstall — so the recipient enters one admin password (the macOS installer
@@ -40,7 +40,7 @@ done
 }
 [[ -z "$PLIST" || -f "$PLIST" ]] || { echo "build-pkg.sh: --plist is not a file: $PLIST" >&2; exit 64; }
 
-work="$(mktemp -d /tmp/omarchy-pkg.XXXXXX)"
+work="$(mktemp -d /tmp/sigmaos-pkg.XXXXXX)"
 trap 'rm -rf "$work"' EXIT
 root="$work/root"
 mkdir -p "$root/Applications" "$root/Library/LaunchDaemons"
@@ -72,7 +72,7 @@ prog="$(/usr/bin/plutil -extract Program raw -o - "$daemon_plist" 2>/dev/null ||
 # that never comes. The repo template carries a placeholder that build-app.sh
 # replaces in the app's embedded copy; a pkg built from the template itself
 # shipped exactly that failure once, so refuse anything but a real requirement.
-requirement="$(/usr/bin/plutil -extract EnvironmentVariables.OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT raw -o - "$daemon_plist" 2>/dev/null || true)"
+requirement="$(/usr/bin/plutil -extract EnvironmentVariables.SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT raw -o - "$daemon_plist" 2>/dev/null || true)"
 case "$requirement" in
   "" | *REPLACED_DURING_PACKAGING*)
     echo "build-pkg.sh: daemon plist has no client code-signing requirement (got '${requirement:-<missing>}'); use the app's embedded plist, not the repo template" >&2

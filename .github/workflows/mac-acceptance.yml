@@ -1,6 +1,6 @@
 name: Mac image acceptance
 
-# VM acceptance of one image build: the omarchy-mac-pkgs VM harness
+# VM acceptance of one image build: the sigmaos-mac-pkgs VM harness
 # (tools/acceptance/mac-image/run, pinned to HARNESS_COMMIT) boots and
 # installs the exact image zip in KVM guests and the job writes its evidence
 # record (docs/mac-acceptance-evidence.md). The release pipeline
@@ -98,8 +98,8 @@ on:
 permissions: {}
 
 env:
-  HARNESS_REPOSITORY: omacom/omarchy-mac-pkgs
-  # omarchy-mac-pkgs main, 2026-11-22 (the merge of pull request #180). Bump by hand
+  HARNESS_REPOSITORY: AaryanSinghChauhan09/sigmaos-mac-pkgs
+  # sigmaos-mac-pkgs main, 2026-11-22 (the merge of pull request #180). Bump by hand
   # after the harness changes; the evidence record names it.
   HARNESS_COMMIT: 9c6ebe252ff53444c3f5b86a8c7dd5a06d98ce98
 
@@ -110,7 +110,7 @@ defaults:
 jobs:
   guard:
     name: Guard
-    if: github.repository == 'omacom/omarchy-mac-installer'
+    if: github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -188,9 +188,9 @@ jobs:
       RUNNER_LABELS: ${{ needs.guard.outputs.runner }}
       # Run-scoped, short enough for the harness's serial socket path, and
       # removed at the end whatever happened.
-      ROOT: /var/tmp/omarchy-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}
+      ROOT: /var/tmp/sigmaos-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}
       VM_RUN_ID: ${{ github.run_id }}-${{ github.run_attempt }}
-      RECORD: /var/tmp/omarchy-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}/record/acceptance-evidence.json
+      RECORD: /var/tmp/sigmaos-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}/record/acceptance-evidence.json
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         id: checkout
@@ -267,14 +267,14 @@ jobs:
         id: vm
         timeout-minutes: 240
         env:
-          OMARCHY_VM_CPUS: 8
-          OMARCHY_VM_MEMORY_MB: 8192
-          OMARCHY_VM_RUN_ID: ${{ env.VM_RUN_ID }}
-          OMARCHY_VM_IMAGE_STATE_DIR: ${{ env.ROOT }}/state
-          OMARCHY_VM_EVIDENCE_DIR: ${{ env.ROOT }}/evidence
+          SIGMAOS_VM_CPUS: 8
+          SIGMAOS_VM_MEMORY_MB: 8192
+          SIGMAOS_VM_RUN_ID: ${{ env.VM_RUN_ID }}
+          SIGMAOS_VM_IMAGE_STATE_DIR: ${{ env.ROOT }}/state
+          SIGMAOS_VM_EVIDENCE_DIR: ${{ env.ROOT }}/evidence
           # Empty keeps the harness's archive URL; set the repository variable to a
           # mirror while archive.archlinux.org is down. The digest stays pinned.
-          OMARCHY_VM_UEFI_URL: ${{ vars.OMARCHY_VM_UEFI_URL }}
+          SIGMAOS_VM_UEFI_URL: ${{ vars.SIGMAOS_VM_UEFI_URL }}
         run: |
           # The bash shell runs with -e; this step must reach its end.
           set +e -uo pipefail
@@ -373,28 +373,28 @@ jobs:
         run: |
           # The bash shell runs with -e; this step must reach its end.
           set +e -uo pipefail
-          [[ $ROOT =~ ^/var/tmp/omarchy-mac-acceptance/[0-9]+-[0-9]+$ ]] || { echo "::error::unexpected run directory $ROOT"; exit 1; }
+          [[ $ROOT =~ ^/var/tmp/sigmaos-mac-acceptance/[0-9]+-[0-9]+$ ]] || { echo "::error::unexpected run directory $ROOT"; exit 1; }
           if [[ -n ${HARNESS_PID:-} ]] && kill -0 "$HARNESS_PID" 2>/dev/null; then
             kill "$HARNESS_PID" 2>/dev/null
             sleep 10
           fi
           # The bracket keeps the pattern from matching sudo's own command line.
-          pattern="[/]var/tmp/omarchy-mac-acceptance/$VM_RUN_ID/"
+          pattern="[/]var/tmp/sigmaos-mac-acceptance/$VM_RUN_ID/"
           pkill -f -- "$pattern" 2>/dev/null
           sudo -n pkill -f -- "$pattern" 2>/dev/null
           sleep 2
           findmnt -rn -o TARGET | grep -F -- "$ROOT/" | sort -r | while read -r target; do
             sudo -n umount -R -l "$target"
           done
-          sudo -n dmsetup ls --target crypt 2>/dev/null | awk -v prefix="omarchy-vm-$VM_RUN_ID-" 'index($1, prefix) == 1 { print $1 }' |
+          sudo -n dmsetup ls --target crypt 2>/dev/null | awk -v prefix="sigmaos-vm-$VM_RUN_ID-" 'index($1, prefix) == 1 { print $1 }' |
             while read -r mapper; do sudo -n dmsetup remove "$mapper"; done
           losetup -l -n -O NAME,BACK-FILE 2>/dev/null | awk -v root="$ROOT/" 'index($2, root) == 1 { print $1 }' |
             while read -r loop; do sudo -n losetup -d "$loop"; done
           if [[ -n ${HARNESS_PID:-} ]]; then
-            sudo -n rm -f "/run/udev/rules.d/60-omarchy-vm-mac-image-$HARNESS_PID.rules" && sudo -n udevadm control --reload
+            sudo -n rm -f "/run/udev/rules.d/60-sigmaos-vm-mac-image-$HARNESS_PID.rules" && sudo -n udevadm control --reload
           fi
           sudo -n rm -rf -- "$ROOT"
-          rmdir /var/tmp/omarchy-mac-acceptance 2>/dev/null
+          rmdir /var/tmp/sigmaos-mac-acceptance 2>/dev/null
           if [[ -e $ROOT ]]; then
             echo "::error::could not remove $ROOT"
             exit 1

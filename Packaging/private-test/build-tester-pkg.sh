@@ -14,15 +14,15 @@ if [[ $profile == "limine" ]]; then
   package_identifier=$INSTALLER_APP_IDENTIFIER.private-limine-test.pkg
   python3 "$root/Packaging/private-test/prepare-limine-assets.py" --verify-release "$app/Contents/Resources/Release" >/dev/null
 fi
-[[ $(/usr/bin/plutil -extract OmarchyPrivateExactBuild raw -o - "$app/Contents/Info.plist") == "true" ]] || exit 1
+[[ $(/usr/bin/plutil -extract SigmaOSPrivateExactBuild raw -o - "$app/Contents/Info.plist") == "true" ]] || exit 1
 /usr/bin/codesign --verify --deep --strict "$app"
 app_requirement=$(private_code_requirement "$app" "$INSTALLER_APP_IDENTIFIER")
 helper="$app/Contents/Library/LaunchServices/$INSTALLER_HELPER_IDENTIFIER"
 [[ $(/usr/bin/lipo -archs "$helper") == "arm64" ]] || exit 1
-[[ $(/usr/bin/lipo -archs "$app/Contents/MacOS/OmarchyAppleInstallerApp") == "arm64" ]] || exit 1
+[[ $(/usr/bin/lipo -archs "$app/Contents/MacOS/SigmaOSAppleInstallerApp") == "arm64" ]] || exit 1
 helper_requirement=$(private_code_requirement "$helper" "$INSTALLER_HELPER_IDENTIFIER")
 [[ $(/usr/bin/plutil -extract helper_code_signing_requirement raw -o - "$app/Contents/Resources/Release/release.json") == "$helper_requirement" ]] || exit 1
-[[ $(/usr/bin/plutil -extract EnvironmentVariables.OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT raw -o - "$app/Contents/Library/LaunchDaemons/$INSTALLER_HELPER_IDENTIFIER.plist") == "never" ]] || exit 1
+[[ $(/usr/bin/plutil -extract EnvironmentVariables.SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT raw -o - "$app/Contents/Library/LaunchDaemons/$INSTALLER_HELPER_IDENTIFIER.plist") == "never" ]] || exit 1
 /usr/bin/codesign --verify --strict -R="$app_requirement" "$app"
 /usr/bin/codesign --verify --strict -R="$helper_requirement" "$helper"
 version=$(/usr/bin/plutil -extract CFBundleShortVersionString raw -o - "$app/Contents/Info.plist")
@@ -42,7 +42,7 @@ with open(sys.argv[1], 'wb') as output:
         'Program': '/Library/PrivilegedHelperTools/' + sys.argv[3],
         'MachServices': {sys.argv[3]: True},
         'UserName': 'root',
-        'EnvironmentVariables': {'OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT': sys.argv[2]},
+        'EnvironmentVariables': {'SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT': sys.argv[2]},
     }, output)
 PY
 /bin/bash "$root/Packaging/private-test/render-identity.sh" "$root/Packaging/private-test/scripts/preinstall" "$work/scripts/preinstall"

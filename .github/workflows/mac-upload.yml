@@ -4,7 +4,7 @@ name: Mac image upload
 # chosen by `host`: `github-release` (the default for now), a draft prerelease
 # on this repository named after the image with the zip in parts under 2 GiB,
 # or `r2`, the whole zip under v1/releases/<image>/ in the R2 bucket served at
-# mac.omarchy.org. Both sit behind the scripts/mac-upload.py destination
+# mac.sigmaos.org. Both sit behind the scripts/mac-upload.py destination
 # interface. A published path is never
 # overwritten (identical re-uploads are a no-op) and every file is downloaded
 # back and checked after upload. See docs/mac-upload.md.
@@ -31,7 +31,7 @@ on:
   workflow_call:
     inputs:
       image-artifact:
-        description: Name of the image build's artifact, which is the image name (omarchy-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>)
+        description: Name of the image build's artifact, which is the image name (sigmaos-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>)
         type: string
         required: true
       image-sha256:
@@ -143,7 +143,7 @@ jobs:
   upload:
     name: ${{ inputs.dry-run && 'Upload (dry run)' || 'Upload' }}
     if: >-
-      github.repository == 'omacom/omarchy-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target'
     # On Namespace, which holds the image in its artifact storage.
@@ -174,7 +174,7 @@ jobs:
       PART_BYTES: ${{ inputs.part-bytes }}
       DRY_RUN: ${{ inputs.dry-run }}
       HOST: ${{ inputs.host }}
-      R2_BUCKET: ${{ vars.R2_BUCKET || 'omarchy-mac' }}
+      R2_BUCKET: ${{ vars.R2_BUCKET || 'sigmaos-mac' }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:

@@ -13,12 +13,12 @@ source "$(cd "$(dirname "$0")" && pwd -P)/identity.conf"
   || fail "usage: notarize-app.sh '/absolute/path/$INSTALLER_APP_NAME.app'"
 
 app_path="$1"
-notary_profile="${OMARCHY_NOTARY_PROFILE:-}"
+notary_profile="${SIGMAOS_NOTARY_PROFILE:-}"
 
 [[ $app_path == /* && -d $app_path && ! -L $app_path ]] \
   || fail "application must be an absolute path to a real bundle"
 [[ -n $notary_profile ]] \
-  || fail "OMARCHY_NOTARY_PROFILE is required"
+  || fail "SIGMAOS_NOTARY_PROFILE is required"
 [[ $app_path == *.app ]] \
   || fail "application path must end in .app"
 
@@ -29,7 +29,7 @@ signing_details="$(codesign -d --verbose=4 "$app_path" 2>&1)"
 [[ $signing_details != *"TeamIdentifier=not set"* ]] \
   || fail "application has no signing team"
 
-archive_root="$(mktemp -d /private/tmp/omarchy-notary.XXXXXX)"
+archive_root="$(mktemp -d /private/tmp/sigmaos-notary.XXXXXX)"
 trap 'rm -rf "$archive_root"' EXIT
 archive_path="$archive_root/$INSTALLER_FILE_STEM.zip"
 
