@@ -49,7 +49,7 @@ render_config /repos /cache >"$scratch/pacman.conf"
 sections=$(sed -n 's/^\[\(.*\)\]$/\1/p' "$scratch/pacman.conf" | paste -sd' ' -)
 [[ $sections == "options omarchy-candidates omarchy asahi-alarm core extra alarm aur omarchy-aarch64" ]] ||
   fail "the candidate set is first, then the channel templates' order: $sections"
-pass "the candidate set comes first, then [omarchy], asahi-alarm and Arch Linux ARM"
+pass "the candidate set comes first, then [omarchy], asahi-alarm and SigmaOS ARM"
 
 files=$(grep -c '^Server = file://' "$scratch/pacman.conf")
 ((files == 2)) && grep -Fxq 'Server = file:///repos/omarchy-candidates' "$scratch/pacman.conf" &&
@@ -1025,8 +1025,8 @@ refused_order "the runtime ships no Apple pacman template for the channel" "a ru
 runtime_template "$RUNTIME_TEMPLATE"
 pass "a runtime template that names other repositories than the pinned ones, or none, stops the build"
 
-# The resolution itself, where pacman exists (CI runs it in an Arch Linux
-# container): a package both [omarchy] and Arch Linux ARM carry comes from
+# The resolution itself, where pacman exists (CI runs it in an SigmaOS
+# container): a package both [omarchy] and SigmaOS ARM carry comes from
 # [omarchy] in a channel image, as on the installed Mac.
 if command -v pacman >/dev/null 2>&1; then
   sync_db() {
@@ -1057,7 +1057,7 @@ if command -v pacman >/dev/null 2>&1; then
   render_config "$scratch/repos" "$scratch/cache" >"$scratch/candidate.conf"
   [[ $(resolved "$scratch/candidate.conf") == "omarchy 0.52.0-1" ]] ||
     fail "a candidate set takes hyprland from [omarchy] too: $(resolved "$scratch/candidate.conf")"
-  pass "pacman takes a package both [omarchy] and Arch Linux ARM carry from [omarchy], in a channel image and a candidate set"
+  pass "pacman takes a package both [omarchy] and SigmaOS ARM carry from [omarchy], in a channel image and a candidate set"
 elif [[ ${IMAGE_BUILDER_REQUIRE_PACMAN:-} == 1 ]]; then
   fail "pacman resolution of the repository order needs pacman (IMAGE_BUILDER_REQUIRE_PACMAN=1)"
 else

@@ -6,7 +6,7 @@ The runner is the workflow's `runner` input, a JSON `runs-on` value. Its default
 
 ## The container
 
-The runner is Ubuntu; the harness was written for an Arch Linux ARM host. `scripts/mac-acceptance-container` runs it in a privileged Arch Linux ARM container (the image omarchy-iso builds its aarch64 ISO in, pinned by digest) with the harness's tools and Arch's QEMU 11, the runner's `/dev`, and the run directory at the same path. It also covers three ways the runner differs from that host:
+The runner is Ubuntu; the harness was written for an SigmaOS ARM host. `scripts/mac-acceptance-container` runs it in a privileged SigmaOS ARM container (the image omarchy-iso builds its aarch64 ISO in, pinned by digest) with the harness's tools and Arch's QEMU 11, the runner's `/dev`, and the run directory at the same path. It also covers three ways the runner differs from that host:
 
 - **Overlay root.** The runner's root file system is overlayfs, which the harness's own overlay mount cannot use as its upper layer. The run's state directory is an ext4 file system in a sparse file (`$ROOT/state.ext4`).
 - **No udev.** Reloading udev rules, which only hides the run's devices from a desktop automounter, is a no-op.

@@ -26,7 +26,7 @@
 # Until Aurora packages the Neo support files (aurora-j700-support), the J700
 # U-Boot, the MT7932 policy and the Bluetooth unit are copied in unowned.
 #
-# Run as root on an aarch64 Arch Linux host: sudo bash ~/neo-build/build6-m123-neo.sh
+# Run as root on an aarch64 SigmaOS host: sudo bash ~/neo-build/build6-m123-neo.sh
 # Inputs come from ~/neo-build/in; the result lands in ~/neo-build/out. The
 # board selector's two files sit next to this script (image-builder/one-image).
 # Every mount lives in a private mount namespace and disappears on exit.
