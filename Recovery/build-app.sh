@@ -49,7 +49,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>OmarchyRecovery</string>
-<key>CFBundleIdentifier</key><string>org.aurorasilicon.omarchy.recovery.$MODE</string>
+<key>CFBundleIdentifier</key><string>org.aurorasilicon.sigmaos.recovery.$MODE</string>
 <key>OmarchyRecoveryBuildMode</key><string>$MODE</string>
 <key>OmarchyRecoveryDataLayout</key><string>external-install-data-v1</string>
 <key>CFBundleName</key><string>Omarchy Installer</string>

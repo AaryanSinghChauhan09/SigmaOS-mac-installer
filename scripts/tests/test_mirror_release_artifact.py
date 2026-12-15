@@ -21,7 +21,7 @@ spec.loader.exec_module(mirror)
 
 DATA = b"engine archive bytes"
 SHA = hashlib.sha256(DATA).hexdigest()
-REPO = "AaryanSinghChauhan09/sigmaos-mac-installer"
+REPO = "AaryanSinghChauhan09/SigmaOS-mac-installer"
 
 
 def artifact() -> mirror.Artifact:

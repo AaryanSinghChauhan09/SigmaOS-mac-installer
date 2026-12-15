@@ -83,7 +83,7 @@ jobs:
     name: Native Recovery app
     # The build's own condition: nothing is built for a run that builds no image.
     if: >-
-      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target' &&
       github.ref == 'refs/heads/main'
@@ -97,7 +97,7 @@ jobs:
     # Namespace's runners are ours: nothing a pull request starts reaches
     # them, and a build starts only from main, as the acceptance of its image.
     if: >-
-      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target' &&
       github.ref == 'refs/heads/main'

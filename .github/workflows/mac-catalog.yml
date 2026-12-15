@@ -133,7 +133,7 @@ jobs:
     name: Gate and build the catalog
     # Only this repository's runs (a caller elsewhere would check out its own
     # code); sign and publish need this job.
-    if: ${{ github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' }}
+    if: ${{ github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:

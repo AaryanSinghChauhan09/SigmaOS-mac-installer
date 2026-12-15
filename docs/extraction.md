@@ -1,6 +1,6 @@
 # Installer extraction
 
-[AaryanSinghChauhan09/sigmaos-mac-installer](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer) contains the standalone development source extracted from [maralcbr/omarchy-mx-mac at 4db862da7a0957758c504c5a3e041202019dbabf](https://github.com/maralcbr/omarchy-mx-mac/tree/4db862da7a0957758c504c5a3e041202019dbabf/apps/sigmaos-apple-installer). Publishing this source enables collaboration; it does not qualify an installation release.
+[AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) contains the standalone development source extracted from [maralcbr/omarchy-mx-mac at 4db862da7a0957758c504c5a3e041202019dbabf](https://github.com/maralcbr/omarchy-mx-mac/tree/4db862da7a0957758c504c5a3e041202019dbabf/apps/sigmaos-apple-installer). Publishing this source enables collaboration; it does not qualify an installation release.
 
 ## Provenance
 

@@ -25,7 +25,7 @@ Callers grant `contents: write`, `actions: read` and `attestations: read`.
 4. Lists the destination before writing anything. A file already there with the same bytes is skipped, so an identical re-upload (or a resumed one) is a no-op; a file with different bytes, or a file this upload doesn't have, refuses the whole upload.
 5. Uploads the missing files, downloads every file back and checks its sha256.
 
-The stopgap destination is a draft prerelease on AaryanSinghChauhan09/sigmaos-mac-installer, named and tagged after the image, never marked latest. Once it is published the job never adds to it. Only the zip is attested by the image build; the records beside it are trusted as part of the same artifact.
+The stopgap destination is a draft prerelease on AaryanSinghChauhan09/SigmaOS-mac-installer, named and tagged after the image, never marked latest. Once it is published the job never adds to it. Only the zip is attested by the image build; the records beside it are trusted as part of the same artifact.
 
 The image id in the name keeps releases one build each. Before it, the name carried only the package set id, so a rebuild of the same packages on the same UTC day (a builder fix, say) was named like the published release and its upload was refused at the first part with different bytes. Now the same bytes always go to the same release, and new bytes to a new one.
 
@@ -50,7 +50,7 @@ The release is `dryrun-<image>-<run id>-<attempt>`. The job runs every step abov
 
 | `host` | Where | Image | Public |
 |---|---|---|---|
-| `github-release` | a draft prerelease on AaryanSinghChauhan09/sigmaos-mac-installer named after the image | `.partNN` files under 2 GiB | once `make-public` publishes the draft |
+| `github-release` | a draft prerelease on AaryanSinghChauhan09/SigmaOS-mac-installer named after the image | `.partNN` files under 2 GiB | once `make-public` publishes the draft |
 | `r2` | `v1/releases/<image>/` in the `sigmaos-mac` bucket (`vars.R2_BUCKET` overrides the name) | whole, one PUT of at most 5 GiB | as soon as it is written, at `https://mac.sigmaos.org/v1/releases/<image>/` |
 
 On R2 every file is written with `If-None-Match: *`, so R2 itself refuses to replace one, and with `Cache-Control: public, max-age=31536000, immutable`. Files are read back through the S3 API, and `SHA256SUMS` must also come back byte for byte from `mac.sigmaos.org`, or the upload fails: that is the URL the catalog pins. `make-public` does nothing on R2. `catalog-inputs` gives `mac.sigmaos.org` URLs.

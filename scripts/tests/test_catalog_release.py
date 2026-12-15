@@ -955,7 +955,7 @@ else:
         self.assertNotIn("R2_", sign_job)
         self.assertIn("secrets.CATALOG_SIGNING_KEY", sign_job)
         self.assertIn("contents: read", sign_job)
-        self.assertIn("github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'", sign_job)
+        self.assertIn("github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer'", sign_job)
         self.assertIn("github.ref == 'refs/heads/main'", sign_job)
         # Each gate runs only for its own channels, before the key is read.
         gate_step = sign_job.split("Check the catalog")[1].split("- name: Sign")[0]
@@ -1480,7 +1480,7 @@ class ReadBackTests(unittest.TestCase):
             return Response(b"catalog")
         original, release.open_url = release.open_url, recording_open
         self.addCleanup(setattr, release, "open_url", original)
-        host = release.GitHubReleaseHost("AaryanSinghChauhan09/sigmaos-mac-installer")
+        host = release.GitHubReleaseHost("AaryanSinghChauhan09/SigmaOS-mac-installer")
         self.assertEqual(host.fetch("edge", timeout=release.READBACK_TIMEOUT), b"catalog")
         self.assertEqual(sent, [(host.describe("edge"), release.READBACK_TIMEOUT, release.NO_CACHE)])
         self.assertEqual(release.NO_CACHE["Cache-Control"], "no-cache")

@@ -89,7 +89,7 @@ def app_release(version: str = "2.3.9", **changes) -> dict:
         "tag_name": f"v{version}",
         "draft": False,
         "prerelease": True,
-        "html_url": f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/tag/v{version}",
+        "html_url": f"https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/tag/v{version}",
         "assets": [
             {"name": dmg, "digest": f"sha256:{DMG_SHA}", "size": 25_000_000},
             {"name": f"{dmg}.sha256", "digest": f"sha256:{'d' * 64}", "size": 98},
@@ -103,7 +103,7 @@ def engine_release(version: str = ENGINE, **changes) -> dict:
         "tag_name": f"engine-{version}",
         "draft": False,
         "prerelease": True,
-        "html_url": f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/tag/engine-{version}",
+        "html_url": f"https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/tag/engine-{version}",
         "assets": [{"name": ARCHIVE["filename"], "digest": f"sha256:{ARCHIVE['sha256']}",
                     "size": ARCHIVE["size_bytes"]}],
     }

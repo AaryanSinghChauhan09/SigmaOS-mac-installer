@@ -1,12 +1,12 @@
 # Mac catalog release
 
-`.github/workflows/mac-catalog.yml` signs and publishes a channel catalog that pins one uploaded image, its engine and its `installer_data.json` by digest. It is a reusable workflow (`workflow_call`) for the edge publish trigger and can be run by hand (`workflow_dispatch`). It writes `edge` from an edge image, `rc` from an rc-lane image (built from the RC channel for a release tag and named from it, `sigmaos-mac-4.5.0-rc2-r1-<date>-<package set id>`) and `stable` from a stable-lane image (built for a final tag, `sigmaos-mac-4.5.0-r2-<date>-<package set id>`); each needs passing VM evidence for the payload's sha256. An rc or stable name carries no image id, so catalog-rc and catalog-stable are also tied to the image itself: the evidence must record that image (`image`), the payload must be its zip for the lane (`sigmaos-<date>-aarch64-apple-silicon-mac-<channel>-os-package.zip`, the name's date), and the payload, its parts and `installer_data.json` must sit in that image's own release. `prepare` and the signing job's `check-evidence` both refuse anything else, such as an edge payload and its evidence under an rc name. Stable catalogs come from this workflow too: the release pipeline calls it with `channel: stable` for a final tag (stable r2 was first signed that way in [run 41969347232](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/41969347232), 2026-11-05), and a `workflow_dispatch` with `channel=stable` re-signs a published stable image with new pins ([run 44647538695](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/44647538695) moved stable r2 to engine `v0.9.2-omarchy.20261106.0f73bea79639` on 2026-11-20). `.github/workflows/mac-promote.yml` (see [Promotion](#promotion-parked), parked) can also write rc and stable, by re-signing another channel's catalog. Both sign through `.github/workflows/mac-catalog-sign.yml`, the only workflow that reads the catalog key.
+`.github/workflows/mac-catalog.yml` signs and publishes a channel catalog that pins one uploaded image, its engine and its `installer_data.json` by digest. It is a reusable workflow (`workflow_call`) for the edge publish trigger and can be run by hand (`workflow_dispatch`). It writes `edge` from an edge image, `rc` from an rc-lane image (built from the RC channel for a release tag and named from it, `sigmaos-mac-4.5.0-rc2-r1-<date>-<package set id>`) and `stable` from a stable-lane image (built for a final tag, `sigmaos-mac-4.5.0-r2-<date>-<package set id>`); each needs passing VM evidence for the payload's sha256. An rc or stable name carries no image id, so catalog-rc and catalog-stable are also tied to the image itself: the evidence must record that image (`image`), the payload must be its zip for the lane (`sigmaos-<date>-aarch64-apple-silicon-mac-<channel>-os-package.zip`, the name's date), and the payload, its parts and `installer_data.json` must sit in that image's own release. `prepare` and the signing job's `check-evidence` both refuse anything else, such as an edge payload and its evidence under an rc name. Stable catalogs come from this workflow too: the release pipeline calls it with `channel: stable` for a final tag (stable r2 was first signed that way in [run 41969347232](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/actions/runs/41969347232), 2026-11-05), and a `workflow_dispatch` with `channel=stable` re-signs a published stable image with new pins ([run 44647538695](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/actions/runs/44647538695) moved stable r2 to engine `v0.9.2-omarchy.20261106.0f73bea79639` on 2026-11-20). `.github/workflows/mac-promote.yml` (see [Promotion](#promotion-parked), parked) can also write rc and stable, by re-signing another channel's catalog. Both sign through `.github/workflows/mac-catalog-sign.yml`, the only workflow that reads the catalog key.
 
 ## The Omacom catalog key
 
 - Ed25519, the format `scripts/catalog-signing.swift generate` writes: 32 raw private-key bytes; the public half is the 32 raw bytes of `Release/trust-root.ed25519.pub`.
 - Public key fingerprint (pinned in `Release/release.json`): `sha256:bb914ffba2a74d05fd8d57013999376654ff9d7489929c76996a7f7716f27ea3`.
-- The private key is the secret `CATALOG_SIGNING_KEY` (base64 of the 32 bytes) of the `catalog-release` environment of AaryanSinghChauhan09/sigmaos-mac-installer. The environment deploys from `main` only, needs the owner's approval for every run, and administrators cannot bypass it.
+- The private key is the secret `CATALOG_SIGNING_KEY` (base64 of the 32 bytes) of the `catalog-release` environment of AaryanSinghChauhan09/SigmaOS-mac-installer. The environment deploys from `main` only, needs the owner's approval for every run, and administrators cannot bypass it.
 - The owner keeps a backup: the same base64 text as the Keychain generic password `omacom-catalog-signing-key` (account `sigmaos`) on the owner's Mac, copied into 1Password. `catalog-signing.swift sign-keychain omacom-catalog-signing-key ...` signs with it locally (break glass); Keychain asks the owner first.
 - No other copy exists. Rotating the key means a new trust root, a new `release.json` and a new app build: apps already shipped keep trusting only the old key.
 
@@ -24,11 +24,11 @@
 
 ## Callers
 
-Only workflows of AaryanSinghChauhan09/sigmaos-mac-installer may call it (the `prepare` job runs only there and `catalog_release.py` refuses another `GITHUB_REPOSITORY`: a caller elsewhere would check out its own code with its own token). Call with `secrets: inherit`: GitHub requires the caller to pass even an environment secret, which otherwise resolves to empty and the signer refuses. The caller must grant `contents: write`. A pipeline in another repository dispatches this workflow instead.
+Only workflows of AaryanSinghChauhan09/SigmaOS-mac-installer may call it (the `prepare` job runs only there and `catalog_release.py` refuses another `GITHUB_REPOSITORY`: a caller elsewhere would check out its own code with its own token). Call with `secrets: inherit`: GitHub requires the caller to pass even an environment secret, which otherwise resolves to empty and the signer refuses. The caller must grant `contents: write`. A pipeline in another repository dispatches this workflow instead.
 
 ## Inputs
 
-All JSON inputs are strict: unknown keys are refused. Digests are 64 lowercase hex characters without a prefix. Every URL is https, without query, fragment or escapes, ends with its `fileName`, and lies under an immutable release location: `https://mac.sigmaos.org/v1/releases/` or `.../v1/engine/`, or an asset of a release of AaryanSinghChauhan09/sigmaos-mac-installer whose tag does not start with `catalog-`.
+All JSON inputs are strict: unknown keys are refused. Digests are 64 lowercase hex characters without a prefix. Every URL is https, without query, fragment or escapes, ends with its `fileName`, and lies under an immutable release location: `https://mac.sigmaos.org/v1/releases/` or `.../v1/engine/`, or an asset of a release of AaryanSinghChauhan09/SigmaOS-mac-installer whose tag does not start with `catalog-`.
 
 - `image`: `sigmaos-mac-<channel>-<YYYY.MM.DD>-<12 hex package set id>-<12 hex image id>`, the name `mac-image-check name` gives, whose image id must be the first 12 hex digits of `payload`'s `sha256`. A name without the image id, the format of images built before it was added (their releases and the catalogs pinning them are live), is still accepted. It becomes every model's `evidenceRevision`.
 - `payload` (ticket 07's upload output for the image zip): `{"url", "fileName", "sizeBytes", "sha256", "parts"?}`. `parts` (2 to 16, for a host with a file size limit) is a list of `{"url", "fileName", "sizeBytes", "sha256"}` in order; their sizes sum to `sizeBytes` and their bytes join into `sha256`. The whole-file `url` is informational when parts are given.
@@ -84,7 +84,7 @@ A rollback or a deliberate hold keeps another engine only when the owner names i
 
 | Lane | Engine kept | Catalog (as observed 2026-11-20) | Owner | Since | Reason | Effect |
 | --- | --- | --- | --- | --- | --- | --- |
-| rc | `v0.9.2-omarchy.20261022.31425f17fb9b`, `sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5` (the lock pins `v0.9.2-omarchy.20261106.0f73bea79639`, `sha256:a60855716be5cea4f2113a368f784a5fe55a7034602f48fac8bb6e79f796fd7a`) | `catalog-rc.signed.json` sequence 1793801884 (2026-11-04T14:18:04Z), catalog sha256 `12e3bb17c93ca86d4eba4e4b842c6464cf80b7605f3651b921b613e5455bc8b5`; image `sigmaos-mac-4.5.0-rc-r1-2026.11.04-f1738add15fc`; `installer.latestVersion` 2.3.14 | maralcbr | 2026-11-20 | Owner decision; stable carries the fix | rc installs can still fail at "Writing boot files" with "native Recovery app differs from its engine manifest", the failure reported in [#213](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/issues/213) and fixed in engine 20261106 |
+| rc | `v0.9.2-omarchy.20261022.31425f17fb9b`, `sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5` (the lock pins `v0.9.2-omarchy.20261106.0f73bea79639`, `sha256:a60855716be5cea4f2113a368f784a5fe55a7034602f48fac8bb6e79f796fd7a`) | `catalog-rc.signed.json` sequence 1793801884 (2026-11-04T14:18:04Z), catalog sha256 `12e3bb17c93ca86d4eba4e4b842c6464cf80b7605f3651b921b613e5455bc8b5`; image `sigmaos-mac-4.5.0-rc-r1-2026.11.04-f1738add15fc`; `installer.latestVersion` 2.3.14 | maralcbr | 2026-11-20 | Owner decision; stable carries the fix | rc installs can still fail at "Writing boot files" with "native Recovery app differs from its engine manifest", the failure reported in [#213](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/issues/213) and fixed in engine 20261106 |
 
 While the rc hold stands, any rc re-sign that keeps this engine must pass `allow-engine-digest=sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5`; one on the locked engine passes no input and ends the hold once published and read back.
 
@@ -97,7 +97,7 @@ Known gap: `main`'s lock can move after the owner approves a run, and the run st
 After the workflow is on `main`:
 
 ```bash
-gh workflow run mac-catalog.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f dry-run=true \
+gh workflow run mac-catalog.yml -R AaryanSinghChauhan09/SigmaOS-mac-installer -f dry-run=true \
   -f image=... -f payload='{...}' -f engine='{...}' -f installer-data='{...}' -f evidence='{...}'
 ```
 
@@ -105,7 +105,7 @@ The `sign` job waits for the owner's approval in the run page, in a dry run too:
 
 ## Release checklist
 
-Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or in an app release reaches users only once their channel's catalog pins it. Installer 2.3.16 shipped with the AppleDouble fix for "native Recovery app differs from its engine manifest" (engine `v0.9.2-omarchy.20261106.0f73bea79639`), while catalog-stable kept pinning `v0.9.2-omarchy.20261022.31425f17fb9b` until it was re-signed on 2026-11-20 ([#213](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/issues/213)).
+Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or in an app release reaches users only once their channel's catalog pins it. Installer 2.3.16 shipped with the AppleDouble fix for "native Recovery app differs from its engine manifest" (engine `v0.9.2-omarchy.20261106.0f73bea79639`), while catalog-stable kept pinning `v0.9.2-omarchy.20261022.31425f17fb9b` until it was re-signed on 2026-11-20 ([#213](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/issues/213)).
 
 - [ ] Every engine pin bump in `Engine/source-lock.json` ([Engine versions](engine-versions.md)) re-signs every channel, edge, rc and stable, each with `mac-catalog.yml` and that channel's own image.
 - [ ] A lane that stays on the older engine is recorded in the pull request that bumps the pin: which lane, which engine it keeps, and why.
@@ -113,7 +113,7 @@ Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or i
 
   ```bash
   for c in edge rc stable; do
-    curl -fsSL "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/catalog-$c/catalog-$c.signed.json" |
+    curl -fsSL "https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/download/catalog-$c/catalog-$c.signed.json" |
       jq -r --arg c "$c" '.catalog | @base64d | fromjson | "\($c) app \(.installer.latestVersion) engine \([.models[].engineVersion] | unique | join(","))"'
   done
   ```
@@ -138,9 +138,9 @@ The `promote` environment deploys from `main` only and needs the owner's approva
 
 ```bash
 # Dry run (the default): note source_catalog_sha256 in the prepare summary.
-gh workflow run mac-promote.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f channel=rc -f source=edge
+gh workflow run mac-promote.yml -R AaryanSinghChauhan09/SigmaOS-mac-installer -f channel=rc -f source=edge
 # Real promotion, once unparked:
-gh workflow run mac-promote.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f channel=rc -f source=edge \
+gh workflow run mac-promote.yml -R AaryanSinghChauhan09/SigmaOS-mac-installer -f channel=rc -f source=edge \
   -f dry-run=false -f confirm=promote-rc -f source-sha256=<source_catalog_sha256>
 ```
 

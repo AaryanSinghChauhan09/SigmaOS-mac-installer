@@ -178,16 +178,16 @@
     let partitions: [RemovalRecordedPartition]?
     let receipt: SHA256Digest?
 
-    /// Engines named `…sigmaos.YYYYMMDD.<hash>` from this date record every
+    /// Engines named `…omarchy.YYYYMMDD.<hash>` from this date record every
     /// partition; only journals of earlier engines may fall back to the extent.
     static let firstReceiptEngineDate = "20261106"
 
     var predatesPartitionReceipts: Bool {
       guard
         let match = engineVersion.range(
-          of: #"-sigmaos\.[0-9]{8}\.[0-9a-f]{12}\z"#, options: .regularExpression)
+          of: #"-omarchy\.[0-9]{8}\.[0-9a-f]{12}\z"#, options: .regularExpression)
       else { return true }
-      let date = String(engineVersion[match].dropFirst("-sigmaos.".count).prefix(8))
+      let date = String(engineVersion[match].dropFirst("-omarchy.".count).prefix(8))
       return date < Self.firstReceiptEngineDate
     }
 

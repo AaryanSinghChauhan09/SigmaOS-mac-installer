@@ -345,7 +345,7 @@ class UploadTests(unittest.TestCase):
                 self.assertRefused("not an image name", upload.check_inputs, **{**good, "image": image})
 
     def test_only_this_repositorys_main_branch_runs_are_trusted(self):
-        repository = "AaryanSinghChauhan09/sigmaos-mac-installer"
+        repository = "AaryanSinghChauhan09/SigmaOS-mac-installer"
         run = {"id": 7, "repository": {"full_name": repository}, "head_repository": {"full_name": repository},
                "head_branch": "main", "event": "workflow_dispatch", "conclusion": "success"}
         upload.check_run(run, repository, "image")
@@ -393,7 +393,7 @@ class CatalogInputTests(unittest.TestCase):
     run_publish = UploadTests.run_publish
     assertRefused = UploadTests.assertRefused
 
-    BASE = "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/{}/"
+    BASE = "https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/download/{}/"
 
     def report(self, part_bytes=PART):
         destination = self.destination(part_bytes=part_bytes)
@@ -439,7 +439,7 @@ class FakeGitHub(upload.GitHubReleaseDestination):
     """The GitHub destination over canned API answers, no network."""
 
     def __init__(self, releases: list[dict], assets: list[dict] | None = None) -> None:
-        super().__init__("AaryanSinghChauhan09/sigmaos-mac-installer", "sigmaos-mac-edge-2026.10.14-0123456789ab", "token")
+        super().__init__("AaryanSinghChauhan09/SigmaOS-mac-installer", "sigmaos-mac-edge-2026.10.14-0123456789ab", "token")
         self.releases = releases
         self.assets = assets or []
         self.calls: list[tuple[str, str]] = []
@@ -542,7 +542,7 @@ class MakePublicTests(unittest.TestCase):
         self.assertEqual(github.patched, {"draft": False, "prerelease": True, "make_latest": "false"})
         self.assertEqual(github.tag, self.COMMIT)
         self.assertEqual(github.download_base(),
-                         f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/{self.TAG}/")
+                         f"https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/download/{self.TAG}/")
 
     def test_publishing_again_changes_nothing(self):
         github = PublishingGitHub(self.release(draft=False), self.COMMIT)

@@ -32,7 +32,7 @@ permissions: {}
 jobs:
   mirror:
     name: Mirror the ${{ inputs.artifact }}
-    if: github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' && github.ref == 'refs/heads/main'
+    if: github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     environment: publish

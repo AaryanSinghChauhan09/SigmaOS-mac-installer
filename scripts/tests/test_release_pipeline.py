@@ -33,7 +33,7 @@ CONFIG = ROOT / ".github" / "mac-release-pipeline.json"
 SHA = "a" * 64
 # The image name for SHA: lane, date, package set id and image id.
 IMAGE_NAME = f"sigmaos-mac-edge-2026.10.14-0123456789ab-{SHA[:12]}"
-RUN_URL = "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/1"
+RUN_URL = "https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/actions/runs/1"
 
 
 def load(name: str, path: Path):
@@ -326,7 +326,7 @@ class Secrets(unittest.TestCase):
         mirror = text(WORKFLOWS / "mac-mirror.yml")
         self.assertEqual(triggers(WORKFLOWS / "mac-mirror.yml"), {"workflow_dispatch"})
         job = jobs(WORKFLOWS / "mac-mirror.yml")["mirror"]
-        self.assertEqual(field(job, "if"), "github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' && github.ref == 'refs/heads/main'")
+        self.assertEqual(field(job, "if"), "github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' && github.ref == 'refs/heads/main'")
         self.assertEqual(field(job, "environment"), "publish")
         self.assertEqual(field(job, "runs-on"), "ubuntu-24.04")
         self.assertIn("\npermissions: {}\n", mirror)
@@ -453,14 +453,14 @@ class AcceptanceJobs(unittest.TestCase):
         self.assertTrue(hosted(self.jobs["guard"]))
         self.assertTrue(hosted(self.jobs["attest"]))
         self.assertEqual(runs_on(self.jobs["acceptance"]), "${{ fromJSON(needs.guard.outputs.runner) }}")
-        self.assertEqual(field(self.jobs["guard"], "if"), "github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'")
+        self.assertEqual(field(self.jobs["guard"], "if"), "github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer'")
 
     def test_every_job_off_github_hosted_runners_refuses_pull_requests(self):
         # Namespace's runners are ours. A job on one either waits for a
         # GitHub-hosted guard (acceptance's, which also checks its inputs and
         # picks the runner) or carries the same refusal in its own condition,
         # which GitHub evaluates before the job reaches a runner.
-        refusal = ("github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'",
+        refusal = ("github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer'",
                    "github.event_name != 'pull_request'", "github.event_name != 'pull_request_target'")
         for workflow in sorted(WORKFLOWS.glob("*.yml")):
             for job, body in jobs(workflow).items():

@@ -34,7 +34,7 @@ jobs:
     name: Make a fake image
     # Namespace's runners are ours: nothing a pull request starts reaches them.
     if: >-
-      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target'
     # The upload reads the image from Namespace's artifact storage, which only

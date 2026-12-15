@@ -2,7 +2,7 @@
 
 > Historical design notes for the split developer images. The release builder now makes one Aurora image for every Mac ([image-builder/README.md](../image-builder/README.md#hardware-scope)).
 
-Pre-release `neo-preview-dev5-20261011` ships two developer images built from the same Aurora 2026.10.11.14 kernel: one for M1, M2 and M3 Macs (`build5-m123.sh`) and one for the MacBook Neo (`apple,j700`, T8140, `build5-neo.sh`). Two images mean two builds, two 3.7 GB downloads, two catalog groups and two qualification runs for every kernel bump. This note records how one image replaces both. It condenses the spec and tickets kept in `.scratch/one-image-m123-neo/` in the AaryanSinghChauhan09/sigmaos-mac-installer working tree (local files; tickets are named by number below, under `.scratch/one-image-m123-neo/issues/`).
+Pre-release `neo-preview-dev5-20261011` ships two developer images built from the same Aurora 2026.10.11.14 kernel: one for M1, M2 and M3 Macs (`build5-m123.sh`) and one for the MacBook Neo (`apple,j700`, T8140, `build5-neo.sh`). Two images mean two builds, two 3.7 GB downloads, two catalog groups and two qualification runs for every kernel bump. This note records how one image replaces both. It condenses the spec and tickets kept in `.scratch/one-image-m123-neo/` in the AaryanSinghChauhan09/SigmaOS-mac-installer working tree (local files; tickets are named by number below, under `.scratch/one-image-m123-neo/issues/`).
 
 Status: design and source prototype. Nothing here has been built on pancake, installed on a Mac, signed or published. `apple,j614s` and every M4 or later Mac stay refused.
 

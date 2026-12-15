@@ -143,7 +143,7 @@ jobs:
   upload:
     name: ${{ inputs.dry-run && 'Upload (dry run)' || 'Upload' }}
     if: >-
-      github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' &&
+      github.repository == 'AaryanSinghChauhan09/SigmaOS-mac-installer' &&
       github.event_name != 'pull_request' &&
       github.event_name != 'pull_request_target'
     # On Namespace, which holds the image in its artifact storage.

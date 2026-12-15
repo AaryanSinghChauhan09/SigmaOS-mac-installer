@@ -4,7 +4,7 @@ Validated source candidate: `ebe76e695f4a1c68f30b25d152f8394027b792a0`, on `code
 
 After `main` began checking every locked engine input against `Engine/source-lock.json`, the engine overlay changes and their Python tests were moved from this PR to the `codex/engine-hardening` branch, to ship with a rebuilt engine. The Python counts below include those tests; the Swift results are unaffected.
 
-The specification was Marcelo's review submitted 2026-09-29 at 01:47:55 UTC and Scott's review submitted at 03:37:55 UTC, including Scott's inline comments, on [PR 29](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/pull/29). GitHub still reported the same reviews and head after local validation.
+The specification was Marcelo's review submitted 2026-09-29 at 01:47:55 UTC and Scott's review submitted at 03:37:55 UTC, including Scott's inline comments, on [PR 29](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/pull/29). GitHub still reported the same reviews and head after local validation.
 
 ## Implemented changes
 
