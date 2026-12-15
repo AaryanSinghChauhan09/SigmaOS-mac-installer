@@ -8,7 +8,7 @@
   /// Locates the engine bundled inside the app.
   ///
   /// This copy exists only to inspect the Mac before anything is downloaded,
-  /// which is what lets the app refuse a Mac that already runs Omarchy without
+  /// which is what lets the app refuse a Mac that already runs SigmaOS without
   /// touching the network. The engine that plans and performs an install comes
   /// from the signed catalog instead, so the two versions are deliberately
   /// allowed to differ. The bundled v0.9.2 engine recognizes M3 devices without
@@ -47,7 +47,7 @@
       resourceDirectory: URL?
     ) throws -> PinnedAsahiEngineArchive {
       var candidates = [URL]()
-      if let override = environment["OMARCHY_VALIDATION_ENGINE_ARCHIVE"],
+      if let override = environment["SIGMAOS_VALIDATION_ENGINE_ARCHIVE"],
         !override.isEmpty
       {
         candidates.append(URL(fileURLWithPath: override))
@@ -69,7 +69,7 @@
       candidates.append(
         currentDirectory
           .appendingPathComponent("apps", isDirectory: true)
-          .appendingPathComponent("omarchy-apple-installer", isDirectory: true)
+          .appendingPathComponent("sigmaos-apple-installer", isDirectory: true)
           .appendingPathComponent("Engine", isDirectory: true)
           .appendingPathComponent("artifacts", isDirectory: true)
           .appendingPathComponent(Self.fileName)

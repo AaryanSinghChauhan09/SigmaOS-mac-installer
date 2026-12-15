@@ -44,7 +44,7 @@ private final class InstallerApplicationDelegate: NSObject, NSApplicationDelegat
   func applicationDidFinishLaunching(_ notification: Notification) {
     // The install ends with a shutdown the app itself requests. macOS would
     // otherwise treat it as an app open at shutdown and bring it back at the
-    // next login, so someone rebooting from Omarchy into macOS met the
+    // next login, so someone rebooting from SigmaOS into macOS met the
     // installer again. Opt out for good.
     NSApp.disableRelaunchOnLogin()
 
@@ -208,7 +208,7 @@ struct OmarchyAppleInstallerApp: App {
         }
       #endif
       CommandMenu("Installation") {
-        Button("Remove Omarchy…") { showsRemoval = true }
+        Button("Remove SigmaOS…") { showsRemoval = true }
           .disabled(removalNeedsReview || showsRemoval || liveSession?.canOpenRemoval != true)
         if liveSession?.recoveryAccountDeferred == true {
           Button(

@@ -34,7 +34,7 @@ dry runs); `github-release:OWNER/REPO` is a draft prerelease on GitHub;
 `r2:BUCKET` is Cloudflare R2 over its S3 API, `v1/releases/<image>/`
 (scratch: `dryrun/<release>/`), credentials from R2_ENDPOINT,
 R2_ACCESS_KEY_ID and R2_SECRET_ACCESS_KEY, served at R2_PUBLIC_BASE
-(default https://mac.omarchy.org).
+(default https://mac.sigmaos.org).
 
 Usage:
   mac-upload.py check-inputs --image NAME --sha256 HEX [--dry-run]
@@ -84,12 +84,12 @@ LISTING_ATTEMPTS = 6
 # digits of the zip's sha256. The image id makes each build's release its own:
 # a rebuild on the same packages and day never lands in a published release,
 # and the same bytes always go to the same one.
-IMAGE_NAME = re.compile(r"^omarchy-mac-(edge|rc|stable)-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}-([0-9a-f]{12})$")
+IMAGE_NAME = re.compile(r"^sigmaos-mac-(edge|rc|stable)-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}-([0-9a-f]{12})$")
 # An rc or stable image is named from its release tag and Mac revision instead
 # (mac-image-check name): no image id, so the destination's immutability
 # keeps a rebuild out of a published release, and a respin takes a new revision.
 RELEASE_IMAGE_NAME = re.compile(
-    r"^omarchy-mac-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc(?:[1-9]\d*)?)?-r[1-9]\d{0,2}-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}$")
+    r"^sigmaos-mac-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc(?:[1-9]\d*)?)?-r[1-9]\d{0,2}-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}$")
 SHA256_HEX = re.compile(r"^[0-9a-f]{64}$")
 COMMIT = re.compile(r"^[0-9a-f]{40}$")
 RUN_ID = re.compile(r"^[1-9][0-9]{0,19}$")
@@ -146,8 +146,8 @@ def check_inputs(image: str, sha256: str, dry_run: bool, run_ids: list[str], par
     name = IMAGE_NAME.fullmatch(image)
     release = RELEASE_IMAGE_NAME.fullmatch(image) is not None
     require(name is not None or release,
-            f"{image!r} is not an image name (omarchy-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>,"
-            " or omarchy-mac-<X.Y.Z[-rc[N]]>-r<revision>-<YYYY.MM.DD>-<package set id>)")
+            f"{image!r} is not an image name (sigmaos-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>,"
+            " or sigmaos-mac-<X.Y.Z[-rc[N]]>-r<revision>-<YYYY.MM.DD>-<package set id>)")
     require(SHA256_HEX.fullmatch(sha256) is not None, "the expected image sha256 must be 64 lowercase hex digits")
     if not release:
         require(name.group(2) == sha256[:12], f"{image} names image id {name.group(2)}, not the zip's sha256 {sha256}")
@@ -515,7 +515,7 @@ class R2Destination:
     part_bytes = None
 
     def __init__(self, bucket: str, release: str, *, endpoint: str, access_key: str, secret_key: str,
-                 public_base: str = "https://mac.omarchy.org") -> None:
+                 public_base: str = "https://mac.sigmaos.org") -> None:
         try:
             self.endpoint = r2_s3.Endpoint.parse(bucket, endpoint, access_key, secret_key)
         except r2_s3.R2Error as error:
@@ -607,7 +607,7 @@ class R2Destination:
                 time.sleep(attempt)
             sink = HashSink()
             try:
-                request = urllib.request.Request(url, headers={"User-Agent": "omarchy-mac-upload", "Cache-Control": "no-cache"})
+                request = urllib.request.Request(url, headers={"User-Agent": "sigmaos-mac-upload", "Cache-Control": "no-cache"})
                 with urllib.request.urlopen(request, timeout=120) as response:
                     while block := response.read(READ_BLOCK_BYTES):
                         sink.write(block)
@@ -653,7 +653,7 @@ def open_destination(spec: str, release: str, *, target: str = "", notes: str = 
         return R2Destination(
             value, release, endpoint=os.environ.get("R2_ENDPOINT", ""),
             access_key=os.environ.get("R2_ACCESS_KEY_ID", ""), secret_key=os.environ.get("R2_SECRET_ACCESS_KEY", ""),
-            public_base=os.environ.get("R2_PUBLIC_BASE", "") or "https://mac.omarchy.org")
+            public_base=os.environ.get("R2_PUBLIC_BASE", "") or "https://mac.sigmaos.org")
     raise Refusal(f"unknown destination {spec!r}; use dir:PATH, github-release:OWNER/REPO or r2:BUCKET")
 
 

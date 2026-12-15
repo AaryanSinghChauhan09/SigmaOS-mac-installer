@@ -24,7 +24,7 @@ This is how the x86 side publishes a released ISO: once, next to its checksum,
 never replaced. The GitHub release stays: catalogs already signed pin it.
 
 Credentials: R2_ENDPOINT, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, and the
-bucket from R2_BUCKET (default omarchy-mac); GH_TOKEN reads the release.
+bucket from R2_BUCKET (default sigmaos-mac); GH_TOKEN reads the release.
 """
 from __future__ import annotations
 
@@ -155,7 +155,7 @@ def release_asset(artifact: Artifact, repo: str, token: str) -> dict:
 def download(url: str, target: Path, artifact: Artifact) -> None:
     value = hashlib.sha256()
     size = 0
-    request = urllib.request.Request(url, headers={"User-Agent": "omarchy-mac-mirror"})
+    request = urllib.request.Request(url, headers={"User-Agent": "sigmaos-mac-mirror"})
     with urllib.request.urlopen(request, timeout=600) as response, target.open("wb") as stream:
         while block := response.read(READ_BLOCK_BYTES):
             value.update(block)
@@ -215,7 +215,7 @@ def check_served(url: str, artifact: Artifact) -> None:
             time.sleep(delay)
         value = hashlib.sha256()
         try:
-            request = urllib.request.Request(url, headers={"User-Agent": "omarchy-mac-mirror"})
+            request = urllib.request.Request(url, headers={"User-Agent": "sigmaos-mac-mirror"})
             with urllib.request.urlopen(request, timeout=120) as response:
                 while block := response.read(READ_BLOCK_BYTES):
                     value.update(block)
@@ -252,7 +252,7 @@ def main(argv: list[str]) -> int:
     try:
         catalog_release.check_repository()
         try:
-            endpoint = r2_s3.Endpoint.parse(os.environ.get("R2_BUCKET", "") or "omarchy-mac", os.environ.get("R2_ENDPOINT", ""),
+            endpoint = r2_s3.Endpoint.parse(os.environ.get("R2_BUCKET", "") or "sigmaos-mac", os.environ.get("R2_ENDPOINT", ""),
                                             os.environ.get("R2_ACCESS_KEY_ID", ""), os.environ.get("R2_SECRET_ACCESS_KEY", ""))
         except r2_s3.R2Error as error:
             raise Refusal(str(error)) from None

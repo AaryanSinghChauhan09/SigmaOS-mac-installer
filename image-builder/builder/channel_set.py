@@ -1,31 +1,31 @@
 #!/usr/bin/env python3
-"""Resolve and freeze an Apple Silicon package set from a pinned Omarchy channel database.
+"""Resolve and freeze an Apple Silicon package set from a pinned SigmaOS channel database.
 
-Channel mode builds a public image from what an Omarchy channel serves, instead
+Channel mode builds a public image from what an SigmaOS channel serves, instead
 of from a hand-signed candidate set. The set is the runtime and boot packages
 the trust policy names, read from a snapshot of the channel's repository
-database (omarchy.db) whose sha256 the inputs record pinned when it was
+database (sigmaos.db) whose sha256 the inputs record pinned when it was
 resolved. Each archive must be the one that database lists (file name, size,
 sha256, name, version and architecture) and carry a detached signature by the
-Omarchy package signing key. Trust comes only from the "channel" section of
+SigmaOS package signing key. Trust comes only from the "channel" section of
 candidate-trust/policy.json and the key file it pins by sha256 and fingerprint;
-the candidate test key is never accepted here, and the Omarchy key is never
+the candidate test key is never accepted here, and the SigmaOS key is never
 accepted for a candidate set.
 
 A lane (edge, rc or stable) is the channel an image is built from. The
 policy's channel section names one entry per enabled lane, and each entry maps
 the lane's runtime roles to the packages that fill them. Edge is the default
-and takes the -dev runtime; rc takes the clean omarchy and omarchy-settings of
+and takes the -dev runtime; rc takes the clean sigmaos and sigmaos-settings of
 its release. Any other lane is refused by name. A lane's inputs follow the x86
-install contract: OMARCHY_MIRROR (the lane's channel on the Omarchy server),
-OMARCHY_RUNTIME_PACKAGE and OMARCHY_SETTINGS_PACKAGE (what fills omarchy and
-omarchy-settings) and OMARCHY_IMAGE_REF: edge itself, or the release tag
-(omacom/omarchy's, v4.5.0-rc2) an rc build is for. That runtime's version must
-be the tag's (omarchy 4.5.0rc2 for v4.5.0-rc2).
+install contract: SIGMAOS_MIRROR (the lane's channel on the SigmaOS server),
+SIGMAOS_RUNTIME_PACKAGE and SIGMAOS_SETTINGS_PACKAGE (what fills sigmaos and
+sigmaos-settings) and SIGMAOS_IMAGE_REF: edge itself, or the release tag
+(AaryanSinghChauhan09/sigmaos's, v4.5.0-rc2) an rc build is for. That runtime's version must
+be the tag's (sigmaos 4.5.0rc2 for v4.5.0-rc2).
 
 The channel's runtime may be named apart from its role: edge serves the
-desktop as omarchy-dev and omarchy-settings-dev, which provide (and conflict
-with) omarchy and omarchy-settings. The fill package must provide its role.
+desktop as sigmaos-dev and sigmaos-settings-dev, which provide (and conflict
+with) sigmaos and sigmaos-settings. The fill package must provide its role.
 
 The frozen set has candidate_set.py's layout (import.json beside the archives
 and their signatures, read-only), so the builder installs and inspects it the
@@ -138,10 +138,10 @@ def lane_inputs(lane, release_tag=None, trust=TRUST):
     _, channel = load_policy(trust, lane)
     release_version(lane, release_tag)
     return {
-        'OMARCHY_MIRROR': lane,
-        'OMARCHY_RUNTIME_PACKAGE': channel['runtime_packages']['omarchy'],
-        'OMARCHY_SETTINGS_PACKAGE': channel['runtime_packages']['omarchy-settings'],
-        'OMARCHY_IMAGE_REF': release_tag or lane,
+        'SIGMAOS_MIRROR': lane,
+        'SIGMAOS_RUNTIME_PACKAGE': channel['runtime_packages']['sigmaos'],
+        'SIGMAOS_SETTINGS_PACKAGE': channel['runtime_packages']['sigmaos-settings'],
+        'SIGMAOS_IMAGE_REF': release_tag or lane,
     }
 
 
@@ -219,7 +219,7 @@ def resolve(entries, policy, channel):
     return chosen
 
 
-# The kernel from which edge boots through aura (omacom/omarchy-pkgs#3025): aura
+# The kernel from which edge boots through aura (AaryanSinghChauhan09/sigmaos-pkgs#3025): aura
 # needs it and conflicts with every older one, and m1n1-aurora with it is not
 # qualified for edge images. Until this builder installs aura, an edge image never
 # pairs the two; it stops instead, and the last edge image keeps serving installs.
@@ -253,7 +253,7 @@ def refuse_untested_boot_pair(chosen, lane):
     require(series is not None and series < kernel_series(AURA_KERNEL),
             f'edge pairs linux-aurora {kernel} with m1n1-aurora; m1n1-aurora is not qualified for edge '
             f'images with linux-aurora {AURA_KERNEL} or newer (that kernel boots through aura, '
-            'omacom/omarchy-pkgs#3025)')
+            'AaryanSinghChauhan09/sigmaos-pkgs#3025)')
 
 
 def manifest(chosen, lane, database_sha256, channel):
@@ -312,7 +312,7 @@ def snapshot(database, database_sha256, lane, packages, destination, trust=TRUST
     refuse_untested_boot_pair(chosen, lane)
     for role, _, entry in chosen:
         version = entry['VERSION'][0]
-        require(release is None or role not in ('omarchy', 'omarchy-settings')
+        require(release is None or role not in ('sigmaos', 'sigmaos-settings')
                 or re.sub(r'^[0-9]+:', '', version).rsplit('-', 1)[0] == release,
                 f"{entry['NAME'][0]} {version} is not the release {release_tag}")
     record = manifest(chosen, lane, database_sha256, channel)
@@ -344,14 +344,14 @@ def snapshot(database, database_sha256, lane, packages, destination, trust=TRUST
     candidate_set.verify_payloads(payloads, policy, channel['boot_loader'])
     names = {role: entry['NAME'][0] for role, _, entry in chosen}
     versions = {role: entry['VERSION'][0] for role, _, entry in chosen}
-    require(versions['omarchy'] == versions['omarchy-settings'], 'mixed desktop versions')
-    settings = names['omarchy-settings']
+    require(versions['sigmaos'] == versions['sigmaos-settings'], 'mixed desktop versions')
+    settings = names['sigmaos-settings']
     require(any(re.split(r'[<>=]', d, maxsplit=1)[0] == settings
-                and d in (settings, f"{settings}={versions['omarchy-settings']}",
-                          f"{settings}={versions['omarchy-settings'].rsplit('-', 1)[0]}")
-                for d in fields_of['omarchy'].get('depend', [])), 'the runtime does not depend on its settings package')
-    _, apple = candidate_set.apple_list(destination / next(e['FILENAME'][0] for r, _, e in chosen if r == 'omarchy'))
-    require({'omarchy-mac', 'omarchy-mac-boot'} <= {line.strip() for line in apple.splitlines()},
+                and d in (settings, f"{settings}={versions['sigmaos-settings']}",
+                          f"{settings}={versions['sigmaos-settings'].rsplit('-', 1)[0]}")
+                for d in fields_of['sigmaos'].get('depend', [])), 'the runtime does not depend on its settings package')
+    _, apple = candidate_set.apple_list(destination / next(e['FILENAME'][0] for r, _, e in chosen if r == 'sigmaos'))
+    require({'sigmaos-mac', 'sigmaos-mac-boot'} <= {line.strip() for line in apple.splitlines()},
             'the Apple package list lacks the add-on or boot package')
     packages_record = [{'name': p['name'], 'version': p['version'], 'filename': p['filename'], 'sha256': p['sha256'],
                         'group': p['group'], 'origin': 'channel',
@@ -361,7 +361,7 @@ def snapshot(database, database_sha256, lane, packages, destination, trust=TRUST
     summary = {
         'schema': 1,
         'kind': 'channel',
-        'set': f'omarchy-{lane}-{database_sha256[:12]}',
+        'set': f'sigmaos-{lane}-{database_sha256[:12]}',
         'candidate_only': False,
         'channel': lane,
         'source_commit': None,

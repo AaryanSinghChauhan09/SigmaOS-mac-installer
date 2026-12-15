@@ -6,7 +6,7 @@
     func testRequiresAllThreeFieldsAndMatchingPasswords() {
       var input = RecoveryAccountDraft()
       XCTAssertFalse(input.isValid)
-      input.username = "omarchy-owner"
+      input.username = "sigmaos-owner"
       input.password = "a-test-password"
       XCTAssertFalse(input.isValid)
       input.confirmation = "a-different-password"
@@ -15,7 +15,7 @@
       input.confirmation = input.password
       XCTAssertTrue(input.isValid)
       input.clearPasswords()
-      XCTAssertEqual(input.username, "omarchy-owner")
+      XCTAssertEqual(input.username, "sigmaos-owner")
       XCTAssertTrue(input.password.isEmpty)
       XCTAssertTrue(input.confirmation.isEmpty)
       XCTAssertFalse(input.isValid)
@@ -25,7 +25,7 @@
       var input = RecoveryAccountDraft()
       input.password = "a-test-password"
       input.confirmation = input.password
-      for name in ["a", "omarchy-owner", "owner_2", String(repeating: "a", count: 31)] {
+      for name in ["a", "sigmaos-owner", "owner_2", String(repeating: "a", count: 31)] {
         input.username = name
         XCTAssertTrue(input.isValid)
       }

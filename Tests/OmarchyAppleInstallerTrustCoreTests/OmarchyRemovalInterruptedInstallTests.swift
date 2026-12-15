@@ -140,7 +140,7 @@
     }
 
     let refusal =
-      "Found the installation “Omarchy” (disk0s3, disk0s4, disk0s5, disk0s6), but %@. It can’t be confirmed as one installation, so nothing was changed."
+      "Found the installation “SigmaOS” (disk0s3, disk0s4, disk0s5, disk0s6), but %@. It can’t be confirmed as one installation, so nothing was changed."
 
     func assertRefusal(
       _ disk: FakeRemovalDisk, _ reason: String, file: StaticString = #filePath, line: UInt = #line

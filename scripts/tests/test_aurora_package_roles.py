@@ -39,7 +39,7 @@ class AuroraPackageRolesTests(unittest.TestCase):
         import json
         policy = json.loads((ROOT / "image-builder/builder/candidate-trust/policy.json").read_text())
         self.assertEqual(set(policy["support_packages"]), {
-            "aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd", "omarchy-aurora-firmware",
+            "aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd", "sigmaos-aurora-firmware",
             "mesa-aurora", "vulkan-aurora", "aurora-bless",
         })
         self.assertNotIn("hardware_profiles", policy)

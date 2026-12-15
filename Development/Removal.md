@@ -1,6 +1,6 @@
-# Removing an existing Omarchy installation
+# Removing an existing SigmaOS installation
 
-Use **Installation → Remove Omarchy…** while no installation or download is running. The app says what removal will do and asks for a macOS administrator account and password; that password and the **Remove Omarchy** button are the confirmation. There is no Return-key shortcut for the destructive button. The helper still requires the ticket's phrase (`delete omarchy installation and data`, or `return free space to macos`), which the app sends with the ticket, so older helpers keep working.
+Use **Installation → Remove SigmaOS…** while no installation or download is running. The app says what removal will do and asks for a macOS administrator account and password; that password and the **Remove SigmaOS** button are the confirmation. There is no Return-key shortcut for the destructive button. The helper still requires the ticket's phrase (`delete sigmaos installation and data`, or `return free space to macos`), which the app sends with the ticket, so older helpers keep working.
 
 Removal uses the signed privileged helper directly. It does not download an OS,
 engine, IPSW or catalog. The helper owns a five-minute, single-use plan; the client
@@ -9,12 +9,12 @@ no disk mutation. Credentials are not written to the removal journal.
 
 ## Supported layout
 
-The booted internal macOS physical store must precede one complete Omarchy group:
-Apple APFS startup container (at most 4 GiB, exactly Omarchy System/Data and
+The booted internal macOS physical store must precede one complete SigmaOS group:
+Apple APFS startup container (at most 4 GiB, exactly SigmaOS System/Data and
 Preboot/Recovery volumes, plus at most one ungrouped Update volume that Software
-Update adds), Omarchy EFI, Linux boot, Linux root. The four removal
+Update adds), SigmaOS EFI, Linux boot, Linux root. The four removal
 partitions must be contiguous. Apple ISC must precede macOS and Apple Recovery
-must follow Omarchy. Gaps immediately before and after Omarchy are reclaimed too.
+must follow SigmaOS. Gaps immediately before and after SigmaOS are reclaimed too.
 
 Unknown partitions, multiple or partial installations, external boot, multiple
 APFS physical stores and mismatched names/types/UUIDs are refused. No Mac model
@@ -64,7 +64,7 @@ and next phase are written atomically, and the file and containing directory are
 synchronized before each mutation. A journal not marked `complete` prevents new
 installation/removal requests, including after a helper restart. Never delete or
 mark that journal complete merely to bypass the block: reconcile its approved
-UUIDs with the actual disk layout first. A failed resize can leave all Omarchy
+UUIDs with the actual disk layout first. A failed resize can leave all SigmaOS
 partitions removed with the space still unallocated. Do not replay deletion.
 
 Connection loss locks the app's further disk actions; it does not claim that the

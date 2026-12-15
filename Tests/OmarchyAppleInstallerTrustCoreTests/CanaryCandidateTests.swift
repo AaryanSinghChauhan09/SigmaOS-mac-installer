@@ -169,7 +169,7 @@ final class CanaryCandidateTests: XCTestCase {
   func testThinBundleWriterStagesOnlyDeclaredSmallArtifacts() throws {
     let signer = Curve25519.Signing.PrivateKey()
     let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-      "omarchy-canary-writer-\(UUID().uuidString.lowercased())",
+      "sigmaos-canary-writer-\(UUID().uuidString.lowercased())",
       isDirectory: true
     )
     let sources = root.appendingPathComponent("sources", isDirectory: true)
@@ -346,7 +346,7 @@ final class CanaryCandidateTests: XCTestCase {
       completed: true,
       digest: payloadDigest,
       sizeBytes: 3_627_206_118,
-      path: "/var/cache/omarchy/cas/sha256/\(String(payloadDigest.dropFirst(7)))",
+      path: "/var/cache/sigmaos/cas/sha256/\(String(payloadDigest.dropFirst(7)))",
       ownerID: 0,
       mode: 0o400,
       verifiedAt: now.addingTimeInterval(-60),

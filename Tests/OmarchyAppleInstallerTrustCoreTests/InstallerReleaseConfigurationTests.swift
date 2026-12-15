@@ -18,11 +18,11 @@
 
       XCTAssertEqual(
         configuration.catalogURL(for: .stable).absoluteString,
-        "https://releases.omarchy.example/channels/stable/catalog.signed.json"
+        "https://releases.sigmaos.example/channels/stable/catalog.signed.json"
       )
       XCTAssertEqual(
         configuration.catalogURL(for: .rc).absoluteString,
-        "https://releases.omarchy.example/channels/rc/catalog.signed.json"
+        "https://releases.sigmaos.example/channels/rc/catalog.signed.json"
       )
       XCTAssertEqual(configuration.defaultChannel, .stable)
       XCTAssertEqual(configuration.trustRoot.fingerprint, fingerprint)
@@ -39,14 +39,14 @@
         trustRootPublicKey: key
       )
 
-      // Omarchy's channels in menu order. The retired rc-aurora lane is no
+      // SigmaOS's channels in menu order. The retired rc-aurora lane is no
       // channel, and dev is a developer choice made after installation.
       XCTAssertNil(ReleaseChannel(rawValue: "rc-aurora"))
       XCTAssertNil(ReleaseChannel(rawValue: "dev"))
       XCTAssertEqual(ReleaseChannel.allCases, [.stable, .rc, .edge])
       XCTAssertEqual(
         configuration.catalogURL(for: .edge).absoluteString,
-        "https://releases.omarchy.example/channels/edge/catalog.signed.json"
+        "https://releases.sigmaos.example/channels/edge/catalog.signed.json"
       )
     }
 
@@ -61,7 +61,7 @@
     func testADescriptorNamingTheDevChannelFailsClosed() throws {
       try assertDescriptorRejected { value in
         var channels = value["channels"] as! [String: Any]
-        channels["dev"] = ["catalog_url": "https://releases.omarchy.example/d.json"]
+        channels["dev"] = ["catalog_url": "https://releases.sigmaos.example/d.json"]
         value["channels"] = channels
       }
     }
@@ -91,7 +91,7 @@
       let key = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation
       let twoChannel = Data(
         """
-        {"schema_version":2,"default_channel":"stable","channels":{"stable":{"catalog_url":"https://releases.omarchy.example/channels/stable/catalog.signed.json"},"rc":{"catalog_url":"https://releases.omarchy.example/channels/rc/catalog.signed.json"}},"trust_root_fingerprint":"\(digest(key))","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
+        {"schema_version":2,"default_channel":"stable","channels":{"stable":{"catalog_url":"https://releases.sigmaos.example/channels/stable/catalog.signed.json"},"rc":{"catalog_url":"https://releases.sigmaos.example/channels/rc/catalog.signed.json"}},"trust_root_fingerprint":"\(digest(key))","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
         """.utf8
       )
 
@@ -112,7 +112,7 @@
       let key = Curve25519.Signing.PrivateKey().publicKey.rawRepresentation
       let legacy = Data(
         """
-        {"schema_version":1,"catalog_url":"https://releases.omarchy.example/apple/catalog.json","catalog_signature_url":"https://releases.omarchy.example/apple/catalog.json.sig","trust_root_fingerprint":"\(digest(key))","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
+        {"schema_version":1,"catalog_url":"https://releases.sigmaos.example/apple/catalog.json","catalog_signature_url":"https://releases.sigmaos.example/apple/catalog.json.sig","trust_root_fingerprint":"\(digest(key))","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
         """.utf8
       )
 
@@ -132,7 +132,7 @@
     func testDescriptorsMissingAChannelFailClosed() throws {
       try assertDescriptorRejected { value in
         value["channels"] = [
-          "stable": ["catalog_url": "https://releases.omarchy.example/s.json"]
+          "stable": ["catalog_url": "https://releases.sigmaos.example/s.json"]
         ]
       }
     }
@@ -141,7 +141,7 @@
       try assertDescriptorRejected { value in
         var channels = value["channels"] as! [String: Any]
         channels["nightly"] = [
-          "catalog_url": "https://releases.omarchy.example/n.json"
+          "catalog_url": "https://releases.sigmaos.example/n.json"
         ]
         value["channels"] = channels
       }
@@ -151,8 +151,8 @@
       try assertDescriptorRejected { value in
         var channels = value["channels"] as! [String: Any]
         channels["rc"] = [
-          "catalog_url": "https://releases.omarchy.example/b.json",
-          "catalog_signature_url": "https://releases.omarchy.example/b.sig",
+          "catalog_url": "https://releases.sigmaos.example/b.json",
+          "catalog_signature_url": "https://releases.sigmaos.example/b.sig",
         ]
         value["channels"] = channels
       }
@@ -171,11 +171,11 @@
           with: descriptor(fingerprint: digest(key))
         ) as? [String: Any]
       )
-      let shared = "https://releases.omarchy.example/channels/stable/catalog.signed.json"
+      let shared = "https://releases.sigmaos.example/channels/stable/catalog.signed.json"
       value["channels"] = [
         "stable": ["catalog_url": shared],
         "rc": ["catalog_url": shared],
-        "edge": ["catalog_url": "https://releases.omarchy.example/e.json"],
+        "edge": ["catalog_url": "https://releases.sigmaos.example/e.json"],
       ]
       let altered = try JSONSerialization.data(withJSONObject: value)
 
@@ -200,9 +200,9 @@
         ) as? [String: Any]
       )
       value["channels"] = [
-        "stable": ["catalog_url": "http://releases.omarchy.example/s.json"],
-        "rc": ["catalog_url": "https://releases.omarchy.example/b.json"],
-        "edge": ["catalog_url": "https://releases.omarchy.example/e.json"],
+        "stable": ["catalog_url": "http://releases.sigmaos.example/s.json"],
+        "rc": ["catalog_url": "https://releases.sigmaos.example/b.json"],
+        "edge": ["catalog_url": "https://releases.sigmaos.example/e.json"],
       ]
       let altered = try JSONSerialization.data(withJSONObject: value)
 
@@ -481,7 +481,7 @@
         options: .withoutOverwriting
       )
       let external = root.deletingLastPathComponent().appendingPathComponent(
-        "omarchy-external-key-\(UUID().uuidString.lowercased())"
+        "sigmaos-external-key-\(UUID().uuidString.lowercased())"
       )
       defer { try? FileManager.default.removeItem(at: external) }
       try key.write(to: external, options: .withoutOverwriting)
@@ -552,7 +552,7 @@
     private func descriptor(fingerprint: String) -> Data {
       Data(
         """
-        {"schema_version":3,"default_channel":"stable","channels":{"stable":{"catalog_url":"https://releases.omarchy.example/channels/stable/catalog.signed.json"},"rc":{"catalog_url":"https://releases.omarchy.example/channels/rc/catalog.signed.json"},"edge":{"catalog_url":"https://releases.omarchy.example/channels/edge/catalog.signed.json"}},"trust_root_fingerprint":"\(fingerprint)","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
+        {"schema_version":3,"default_channel":"stable","channels":{"stable":{"catalog_url":"https://releases.sigmaos.example/channels/stable/catalog.signed.json"},"rc":{"catalog_url":"https://releases.sigmaos.example/channels/rc/catalog.signed.json"},"edge":{"catalog_url":"https://releases.sigmaos.example/channels/edge/catalog.signed.json"}},"trust_root_fingerprint":"\(fingerprint)","helper_mach_service_name":"\(helper)","helper_code_signing_requirement":"identifier \\"\(helper)\\""}
         """.utf8
       )
     }
@@ -584,7 +584,7 @@
 
     private func makeDirectory() throws -> URL {
       let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-release-config-\(UUID().uuidString.lowercased())",
+        "sigmaos-release-config-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
       try FileManager.default.createDirectory(

@@ -4,7 +4,7 @@ Validated source candidate: `ebe76e695f4a1c68f30b25d152f8394027b792a0`, on `code
 
 After `main` began checking every locked engine input against `Engine/source-lock.json`, the engine overlay changes and their Python tests were moved from this PR to the `codex/engine-hardening` branch, to ship with a rebuilt engine. The Python counts below include those tests; the Swift results are unaffected.
 
-The specification was Marcelo's review submitted 2026-09-29 at 01:47:55 UTC and Scott's review submitted at 03:37:55 UTC, including Scott's inline comments, on [PR 29](https://github.com/omacom/omarchy-mac-installer/pull/29). GitHub still reported the same reviews and head after local validation.
+The specification was Marcelo's review submitted 2026-09-29 at 01:47:55 UTC and Scott's review submitted at 03:37:55 UTC, including Scott's inline comments, on [PR 29](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/pull/29). GitHub still reported the same reviews and head after local validation.
 
 ## Implemented changes
 
@@ -29,11 +29,11 @@ Host: arm64 macOS 27.0 (`26A428`), Xcode 27.0 (`27A266a`), Swift 6.4, Python 3.1
 | Python compilation, shell syntax, Git whitespace | Passed |
 | Working tree at source qualification | Clean |
 
-Both configurations skipped `PrivateM3CatalogTests.testActualDraftThroughSealedCatalogTrustPath` because `OMARCHY_PRIVATE_CATALOG` was not supplied. Read-only live host inspection passed. Release compilation emitted three inherited weak-capture warnings at `PayloadPrefetch.swift:177,676` and `InstallerSession.swift:739`; the warning-bearing code was not changed by this response.
+Both configurations skipped `PrivateM3CatalogTests.testActualDraftThroughSealedCatalogTrustPath` because `SIGMAOS_PRIVATE_CATALOG` was not supplied. Read-only live host inspection passed. Release compilation emitted three inherited weak-capture warnings at `PayloadPrefetch.swift:177,676` and `InstallerSession.swift:739`; the warning-bearing code was not changed by this response.
 
 Focused regressions failed before their corresponding fixes for helper wording, prepared-target diagnostics, and the session verification/quit boundary. The real manifest test is a compatibility characterization, not a reproduced defect. Ordinary initial installation already requires a verified payload, so delayed payload-wait coverage is defensive; it does not prove that Scott's multi-gigabyte wait is reachable from the current normal install screen.
 
-The standalone repository does not contain the parent Omarchy repository's `bin/omarchy` command router; those parent-repository checks are inapplicable. No image-builder source changed, and its separate full suite was not repeated.
+The standalone repository does not contain the parent SigmaOS repository's `bin/sigmaos` command router; those parent-repository checks are inapplicable. No image-builder source changed, and its separate full suite was not repeated.
 
 ## Native simulation
 
@@ -43,7 +43,7 @@ The initial review bundle had incorrect executable metadata, causing UI attachme
 
 - During slow simulated helper execution, Command-Q and Command-W left the running session intact and the close control was unavailable.
 - The terminal mismatch card displayed the explanation of prior preparation and journal-preservation guidance with no clipping or overlap in the inspected window.
-- Expanding Last verified steps displayed Started preparing disk space and Disk space reserved for Omarchy, along with the copy-installation-record control. No fresh-install or Recovery retry button was offered.
+- Expanding Last verified steps displayed Started preparing disk space and Disk space reserved for SigmaOS, along with the copy-installation-record control. No fresh-install or Recovery retry button was offered.
 - The close control returned after failure. Command-W terminated the simulation. The UI tool's subsequent state read automatically relaunched the disposable executable without its simulation arguments; it immediately rejected installation because the validation engine was absent. That exact process was stopped and the bundle's simulation-only launcher restored. No helper registration or disk operation occurred.
 
 The pending payload wait is covered through the session's controllable test environment; the native simulation does not model that prefetch lifecycle. Native VoiceOver, all window sizes, and physical installation were not qualified by this review.

@@ -482,12 +482,12 @@
     ) throws -> AssetPreparationFixture {
       let engine = Data("engine archive".utf8)
       let metadata = Data(metadataContent.utf8)
-      let payload = Data("omarchy payload".utf8)
+      let payload = Data("sigmaos payload".utf8)
       let repairManifest = Data("{\"operation\":\"repair-installed-system\"}".utf8)
       var artifacts = [
         URL(string: "https://downloads.example.com/engine.tar.gz")!: engine,
         URL(string: "https://downloads.example.com/installer-data.json")!: metadata,
-        URL(string: "https://downloads.example.com/omarchy.img.zst")!: payload,
+        URL(string: "https://downloads.example.com/sigmaos.img.zst")!: payload,
       ]
       artifacts[
         URL(string: "https://downloads.example.com/repair.json")!
@@ -541,9 +541,9 @@
         ])!,
         defaultChannel: .stable,
         trustRoot: trustRoot,
-        helperMachServiceName: "com.omarchy.apple-installer.helper",
+        helperMachServiceName: "com.sigmaos.apple-installer.helper",
         helperCodeSigningRequirement:
-          #"identifier "com.omarchy.apple-installer.helper""#
+          #"identifier "com.sigmaos.apple-installer.helper""#
       )
 
       return AssetPreparationFixture(
@@ -596,7 +596,7 @@
       let delivery =
         schemaVersion >= 2
         ? """
-        \(engineVersion),"engineArtifact":{"sourceURL":"https://downloads.example.com/engine.tar.gz","fileName":"engine.tar.gz","sizeBytes":\(engine.count)},"metadataArtifact":{"sourceURL":"https://downloads.example.com/installer-data.json","fileName":"installer-data.json","sizeBytes":\(metadata.count)},"payloadArtifact":{"sourceURL":"https://downloads.example.com/omarchy.img.zst","fileName":"omarchy.img.zst","sizeBytes":\(payload.count)}\(repairDelivery)
+        \(engineVersion),"engineArtifact":{"sourceURL":"https://downloads.example.com/engine.tar.gz","fileName":"engine.tar.gz","sizeBytes":\(engine.count)},"metadataArtifact":{"sourceURL":"https://downloads.example.com/installer-data.json","fileName":"installer-data.json","sizeBytes":\(metadata.count)},"payloadArtifact":{"sourceURL":"https://downloads.example.com/sigmaos.img.zst","fileName":"sigmaos.img.zst","sizeBytes":\(payload.count)}\(repairDelivery)
         """
         : ""
       let installer =
@@ -644,7 +644,7 @@
 
     private func temporaryDirectory() -> URL {
       FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-asset-preparer-\(UUID().uuidString.lowercased())",
+        "sigmaos-asset-preparer-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
     }
@@ -673,7 +673,7 @@
       defer { concurrentDownloads -= 1 }
       try await Task.sleep(for: .milliseconds(20))
       let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-catalog-download-\(UUID().uuidString.lowercased())"
+        "sigmaos-catalog-download-\(UUID().uuidString.lowercased())"
       )
       try data.write(to: fileURL, options: .withoutOverwriting)
       return fileURL

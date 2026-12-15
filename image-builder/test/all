@@ -12,7 +12,7 @@ fi
 
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$root"
-tests_temp=$(mktemp -d "${TMPDIR:-/tmp}/omarchy-image-builder-tests.XXXXXX")
+tests_temp=$(mktemp -d "${TMPDIR:-/tmp}/sigmaos-image-builder-tests.XXXXXX")
 trap 'rm -rf -- "$tests_temp"' EXIT
 export TMPDIR=$tests_temp
 export PYTHONPYCACHEPREFIX=$tests_temp/pycache

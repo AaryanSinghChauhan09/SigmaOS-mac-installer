@@ -754,7 +754,7 @@ public struct CanaryPayloadCacheVerifier: Sendable {
     }
     guard let expectedDigest = SHA256Digest(rawValue: expected.digest),
       receipt.path
-        == "/var/cache/omarchy/cas/sha256/\(expectedDigest.hexadecimal)",
+        == "/var/cache/sigmaos/cas/sha256/\(expectedDigest.hexadecimal)",
       receipt.ownerID == 0,
       receipt.mode == 0o400
     else {

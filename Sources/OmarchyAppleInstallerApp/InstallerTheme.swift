@@ -1,15 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// Design tokens for the approved installer look: Try Omarchy's monospaced
-/// type and buttons on omarchy.org's Tokyo Night colours (blue accent), with
+/// Design tokens for the approved installer look: Try SigmaOS's monospaced
+/// type and buttons on sigmaos.org's Tokyo Night colours (blue accent), with
 /// light and dark palettes that follow the system appearance.
 enum OmarchyTheme {
   // MARK: Palette
 
-  // Dark palette: omarchy.org's Tokyo Night tokens (background night/storm,
+  // Dark palette: sigmaos.org's Tokyo Night tokens (background night/storm,
   // foreground lavender, blue accent, red and yellow from the same scheme).
-  // Secondary text is the accent, slightly muted like Try Omarchy's but kept
+  // Secondary text is the accent, slightly muted like Try SigmaOS's but kept
   // at 4.5:1 or better for its small sizes. Light palette: the Tokyo Night
   // "Day" counterparts, darkened where small text needs the contrast.
   static let window = dynamic(light: 0xE1_E2E7, dark: 0x1A_1B26)
@@ -24,7 +24,7 @@ enum OmarchyTheme {
   static let danger = dynamic(light: 0xF5_2A65, dark: 0xF7_768E)
   static let caution = dynamic(light: 0x8C_6C3E, dark: 0xE0_AF68)
 
-  /// The disk divider handle: a firm blue that reads on the pale Omarchy
+  /// The disk divider handle: a firm blue that reads on the pale SigmaOS
   /// segment in both appearances.
   static let handle = dynamic(light: 0x1F_5FD6, dark: 0x3D_74E8)
 
@@ -50,11 +50,11 @@ enum OmarchyTheme {
 
   // MARK: Type
 
-  // Try Omarchy's scale, all in the system monospaced face. Views pick a role
+  // Try SigmaOS's scale, all in the system monospaced face. Views pick a role
   // and never set their own point size.
   static let title = mono(22, .bold)
   static let heading = mono(13, .bold)
-  /// Try Omarchy's subtitle line ("OMARCHY  ·  APPLE SILICON"): short facts
+  /// Try SigmaOS's subtitle line ("OMARCHY  ·  APPLE SILICON"): short facts
   /// drawn uppercase in the accent colour.
   static let eyebrow = mono(10, .semibold)
   static let body = mono(11)
@@ -82,7 +82,7 @@ enum OmarchyTheme {
 
 extension View {
   /// Small secondary help text that may wrap onto several lines.
-  func omarchyHelpText() -> some View {
+  func sigmaosHelpText() -> some View {
     font(OmarchyTheme.detail)
       .foregroundStyle(OmarchyTheme.secondaryText)
       .lineSpacing(OmarchyTheme.helpLineSpacing)

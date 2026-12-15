@@ -31,7 +31,7 @@
         guard case .admitted(let record) = catalog.admission(for: model) else {
           return XCTFail("\(model) must be admitted")
         }
-        XCTAssertEqual(record.evidenceRevision, "omarchy-mac-edge-2026.10.14-0123456789ab")
+        XCTAssertEqual(record.evidenceRevision, "sigmaos-mac-edge-2026.10.14-0123456789ab")
         XCTAssertEqual(record.payloadDigest, record.delivery?.payload.expectedDigest)
         XCTAssertEqual(record.delivery?.payload.parts.count, 2)
       }

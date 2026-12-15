@@ -9,9 +9,9 @@
     /// never hang: that is the whole point of pinging before submitting.
     func testPingFailsFastForAMissingService() async throws {
       let submitter = try AuthenticatedEngineXPCSubmitter(
-        machServiceName: "com.omarchy.apple-installer.test.absent",
+        machServiceName: "com.sigmaos.apple-installer.test.absent",
         helperCodeSigningRequirement:
-          #"identifier "com.omarchy.apple-installer.helper""#
+          #"identifier "com.sigmaos.apple-installer.helper""#
       )
       let started = Date()
       do {
@@ -30,9 +30,9 @@
     /// version instead of hanging or throwing.
     func testHelperVersionIsNilForAMissingService() async throws {
       let submitter = try AuthenticatedEngineXPCSubmitter(
-        machServiceName: "com.omarchy.apple-installer.test.absent",
+        machServiceName: "com.sigmaos.apple-installer.test.absent",
         helperCodeSigningRequirement:
-          #"identifier "com.omarchy.apple-installer.helper""#
+          #"identifier "com.sigmaos.apple-installer.helper""#
       )
       let started = Date()
       let version = await submitter.helperVersion(timeout: .seconds(2))
@@ -44,9 +44,9 @@
     /// like a reply lost after sending, which would hold the person in review.
     func testARemovalThatCannotBeSentIsNotSubmitted() async throws {
       let submitter = try AuthenticatedEngineXPCSubmitter(
-        machServiceName: "com.omarchy.apple-installer.test.absent",
+        machServiceName: "com.sigmaos.apple-installer.test.absent",
         helperCodeSigningRequirement:
-          #"identifier "com.omarchy.apple-installer.helper""#
+          #"identifier "com.sigmaos.apple-installer.helper""#
       )
       do {
         _ = try await submitter.removal()
@@ -59,9 +59,9 @@
     func testValidServiceAndRequirementAreAcceptedWithoutRegistration() throws {
       XCTAssertNoThrow(
         try AuthenticatedEngineXPCSubmitter(
-          machServiceName: "com.omarchy.apple-installer.helper",
+          machServiceName: "com.sigmaos.apple-installer.helper",
           helperCodeSigningRequirement:
-            #"identifier "com.omarchy.apple-installer.helper""#
+            #"identifier "com.sigmaos.apple-installer.helper""#
         )
       )
     }
@@ -71,7 +71,7 @@
         try AuthenticatedEngineXPCSubmitter(
           machServiceName: "../helper",
           helperCodeSigningRequirement:
-            #"identifier "com.omarchy.apple-installer.helper""#
+            #"identifier "com.sigmaos.apple-installer.helper""#
         )
       ) {
         XCTAssertEqual(
@@ -84,7 +84,7 @@
     func testMalformedRequirementIsRejectedBeforeXPCUse() {
       XCTAssertThrowsError(
         try AuthenticatedEngineXPCSubmitter(
-          machServiceName: "com.omarchy.apple-installer.helper",
+          machServiceName: "com.sigmaos.apple-installer.helper",
           helperCodeSigningRequirement: "("
         )
       ) {

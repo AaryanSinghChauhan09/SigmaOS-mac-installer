@@ -39,15 +39,15 @@
   }
 
   /// The code identity the helper holds the native Recovery template to
-  /// before staging it. An explicit `OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT`
+  /// before staging it. An explicit `SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT`
   /// (the template's exact cdhash, which the signing scripts write into the
   /// package's daemon plist) wins and must have that form. An SMJobBless
   /// helper runs from the job embedded in its binary, which is linked before
   /// the template is signed and carries only the client requirement, so a
   /// client pinned to a Developer ID team holds the template to that team.
   enum RecoveryTemplateIdentity {
-    static let requirementEnvironmentVariable = "OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT"
-    static let identifier = "org.aurorasilicon.omarchy.recovery.recovery"
+    static let requirementEnvironmentVariable = "SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT"
+    static let identifier = "org.aurorasilicon.sigmaos.recovery.recovery"
 
     static func developerIDRequirement(team: String) -> String {
       "anchor apple generic and identifier \"\(identifier)\""
@@ -86,7 +86,7 @@
     {
       guard (info["APFSVolumeGroupID"] as? String)?.uppercased() == target.groupUUID else {
         throw AccountSetupFailure(
-          "Omarchy is not the selected startup disk. Select Omarchy in Startup Disk, then try Shut Down again."
+          "SigmaOS is not the selected startup disk. Select SigmaOS in Startup Disk, then try Shut Down again."
         )
       }
     }
@@ -247,7 +247,7 @@
       try RecoveryInstallData.migrateLegacy(
         system: system, appName: InstallerProductIdentity.recoveryAppBundleName, target: target)
       let scratch = system.appendingPathComponent(
-        ".omarchy-recovery-update-\(UUID().uuidString)", isDirectory: true)
+        ".sigmaos-recovery-update-\(UUID().uuidString)", isDirectory: true)
       try fm.createDirectory(
         at: scratch, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
       defer { try? fm.removeItem(at: scratch) }

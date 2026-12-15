@@ -5,5 +5,5 @@ Engine/artifacts/*.tar.gz
 dist/
 build/
 __pycache__/
-Design/omarchy-installer-app.html
+Design/sigmaos-installer-app.html
 Design/from-live-*/

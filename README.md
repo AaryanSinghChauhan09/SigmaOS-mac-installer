@@ -2,7 +2,7 @@
 
 > Forked from [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) (MIT). See `SIGMAOS_FORK.md`.
 
-A macOS app that installs [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) on an Apple Silicon Mac, next to macOS. The app is named **SigmaOS Installer** and uses the `org.sigmaos.installer` identifiers (`Packaging/identity.conf`). It was extracted from [maralcbr/sigmaos-mx-mac](https://github.com/maralcbr/sigmaos-mx-mac) into [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer); the Git history and attribution are preserved (see [extraction provenance](docs/extraction.md)).
+A macOS app that installs [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) on an Apple Silicon Mac, next to macOS. The app is named **SigmaOS Installer** and uses the `org.sigmaos.installer` identifiers (`Packaging/identity.conf`). It was extracted from [maralcbr/omarchy-mx-mac](https://github.com/maralcbr/omarchy-mx-mac) into [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer); the Git history and attribution are preserved (see [extraction provenance](docs/extraction.md)).
 
 Status: every published installer release is a GitHub pre-release; the current notarized app is [SigmaOS Installer 2.3.16](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/tag/v2.3.16); newer ones appear on the [releases page](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases). Since installer 2.3.14 the app opens on the stable channel by default, which offers SigmaOS 4.5. See [Release channels](#release-channels).
 
@@ -19,7 +19,7 @@ Installing SigmaOS changes the partition layout of your Mac's internal disk and 
 - [Troubleshooting and bug reports](#troubleshooting-and-bug-reports)
 - [Contributing](#contributing)
 - [Related repositories and where to ask](#related-repositories-and-where-to-ask)
-- [Upgrading from a `com.sigmaos.mx` preview](#upgrading-from-a-comsigmaosmx-preview)
+- [Upgrading from a `com.omarchy.mx` preview](#upgrading-from-a-comsigmaosmx-preview)
 - [Source layout](#source-layout)
 - [Apple restore inputs](#apple-restore-inputs)
 - [License](#license)
@@ -212,20 +212,20 @@ Further reading:
 
 Questions and help: the community [Discord](https://discord.gg/KNQRk7dMzy) (the homepage of AaryanSinghChauhan09/SigmaOS-mac). Bugs and feature requests: [issues on this repository](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/issues); for a package or Linux-side problem, use the issues of [sigmaos-mac-pkgs](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-pkgs/issues) or [sigmaos](https://github.com/AaryanSinghChauhan09/SigmaOS/issues).
 
-## Upgrading from a `com.sigmaos.mx` preview
+## Upgrading from a `com.omarchy.mx` preview
 
-Earlier preview and lab builds used `com.sigmaos.mx.installer`. The new app has the same name, so it replaces the old one in `/Applications`, but it installs its own helper and never touches the old helper, state or a copy still named SigmaOS MX Mac Installer: the old helper stays registered (and listed under Login Items in System Settings), and an install or removal record the old app left is not seen by the new one. Finish or clean up any interrupted install or removal with the old app before switching. The package removes a copy left under the old name, SigmaOS MX Mac Installer, only when it already carries the new identifiers. To remove what the old app left:
+Earlier preview and lab builds used `com.omarchy.mx.installer`. The new app has the same name, so it replaces the old one in `/Applications`, but it installs its own helper and never touches the old helper, state or a copy still named SigmaOS MX Mac Installer: the old helper stays registered (and listed under Login Items in System Settings), and an install or removal record the old app left is not seen by the new one. Finish or clean up any interrupted install or removal with the old app before switching. The package removes a copy left under the old name, SigmaOS MX Mac Installer, only when it already carries the new identifiers. To remove what the old app left:
 
 ```sh
-sudo launchctl bootout system/com.sigmaos.mx.installer.helper
-sudo rm -f /Library/LaunchDaemons/com.sigmaos.mx.installer.helper.plist /Library/PrivilegedHelperTools/com.sigmaos.mx.installer.helper
-sudo rm -rf /var/db/com.sigmaos.mx.installer /var/db/com.sigmaos.mx.installer.aside
+sudo launchctl bootout system/com.omarchy.mx.installer.helper
+sudo rm -f /Library/LaunchDaemons/com.omarchy.mx.installer.helper.plist /Library/PrivilegedHelperTools/com.omarchy.mx.installer.helper
+sudo rm -rf /var/db/com.omarchy.mx.installer /var/db/com.omarchy.mx.installer.aside
 sudo rm -rf "/Applications/SigmaOS MX Mac Installer.app"
-rm -rf ~/Library/Application\ Support/com.sigmaos.mx.installer* ~/Library/Caches/com.sigmaos.mx.installer
-defaults delete com.sigmaos.mx.installer 2>/dev/null
+rm -rf ~/Library/Application\ Support/com.omarchy.mx.installer* ~/Library/Caches/com.omarchy.mx.installer
+defaults delete com.omarchy.mx.installer 2>/dev/null
 ```
 
-The Application Support line also frees any image the old app downloaded. A Mac that ran the old installer package can also drop its receipt with `sudo pkgutil --forget com.sigmaos.mx.installer.pkg`.
+The Application Support line also frees any image the old app downloaded. A Mac that ran the old installer package can also drop its receipt with `sudo pkgutil --forget com.omarchy.mx.installer.pkg`.
 
 ## Source layout
 
@@ -246,7 +246,7 @@ The Application Support line also frees any image the old app downloaded. A Mac 
 
 Firmware preparation needs HTTPS access to Apple's restore-image CDN (`updates.cdn-apple.com`) and, for AEA-encrypted inputs, Apple's public release-key service (`wkms-public.apple.com` or `fcs-keys-pub-prod.cdn-apple.com`). An offline Linux image bundle does not remove that Apple-input dependency. The helper requests only the admitted FCS key URL from the archive metadata; it sends no installation credentials. Range extraction checks the recipe, response extent, ciphertext authentication and resulting file hashes before publishing any firmware.
 
-The helper is built from the [Swift source in this repository](Engine/RestoreImage/README.md), ported from Eryk Wieliczko's MIT implementation. Its recorded source hashes, toolchain, two-build comparison and binary digest are checked alongside the engine source lock. It ships in the app at `Contents/Helpers/sigmaos-restore-image`, signed by the app's release signing (Developer ID, hardened runtime, secure timestamp, no entitlements), not inside the engine archive. The privileged helper passes an install's engine a root-only copy whose signature satisfies the app team's requirement, and the engine refuses to run an install without one. The helper requires macOS 14 or newer; the installer app already requires macOS 15 or newer.
+The helper is built from the [Swift source in this repository](Engine/RestoreImage/README.md), ported from Eryk Wieliczko's MIT implementation. Its recorded source hashes, toolchain, two-build comparison and binary digest are checked alongside the engine source lock. It ships in the app at `Contents/Helpers/omarchy-restore-image`, signed by the app's release signing (Developer ID, hardened runtime, secure timestamp, no entitlements), not inside the engine archive. The privileged helper passes an install's engine a root-only copy whose signature satisfies the app team's requirement, and the engine refuses to run an install without one. The helper requires macOS 14 or newer; the installer app already requires macOS 15 or newer.
 
 ## License
 

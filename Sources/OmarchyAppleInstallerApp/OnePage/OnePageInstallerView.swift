@@ -15,8 +15,8 @@ struct OnePageInstallerView: View {
   /// The last host seen, so the header stays on the page through the phases
   /// that no longer carry it.
   @State private var host: HostDisplay?
-  /// The size the owner chose for Omarchy, kept through installation so the
-  /// header names it instead of the most Omarchy could take.
+  /// The size the owner chose for SigmaOS, kept through installation so the
+  /// header names it instead of the most SigmaOS could take.
   @State private var chosenOmarchyBytes: UInt64?
   @State private var contentHeight: CGFloat = 400
   /// Set while the native Recovery handoff is prepared before shutdown, and
@@ -212,7 +212,7 @@ struct OnePageInstallerView: View {
         onSizeChosen: { bytes in
           chosenOmarchyBytes = bytes
           session.setAcknowledged(false)
-          Task { await session.replan(omarchyBytes: bytes) }
+          Task { await session.replan(sigmaosBytes: bytes) }
         },
         onEditingChange: { session.setSizeEditing($0) }
       )
@@ -276,12 +276,12 @@ struct OnePageInstallerView: View {
 
     case .unsupported:
       Button(PlainLanguage.checkAgain) { Task { await recheck() } }
-        .omarchySecondaryButton()
+        .sigmaosSecondaryButton()
         .disabled(session.isBusy)
 
     case .welcome:
       Button(PlainLanguage.checkContinue) { Task { await session.continueToPlan() } }
-        .omarchyPrimaryButton()
+        .sigmaosPrimaryButton()
         .disabled(session.isBusy)
         .keyboardShortcut(.defaultAction)
 
@@ -292,14 +292,14 @@ struct OnePageInstallerView: View {
             shutdownFailure = nil
             session.cancelRecoveryAccountSetup()
           }
-          .omarchySecondaryButton()
+          .sigmaosSecondaryButton()
           .disabled(preparingShutdown)
           .keyboardShortcut(.cancelAction)
         }
         shutDownButton
       } else {
         Button(PlainLanguage.closeInstaller) { NSApplication.shared.terminate(nil) }
-          .omarchyPrimaryButton()
+          .sigmaosPrimaryButton()
           .keyboardShortcut(.defaultAction)
       }
 
@@ -312,16 +312,16 @@ struct OnePageInstallerView: View {
           session.presentInstallCredentials()
         }
       }
-      .omarchyPrimaryButton()
+      .sigmaosPrimaryButton()
       .disabled(session.planInstallHold != nil)
       .keyboardShortcut(.defaultAction)
 
     case .awaitingInstall:
       Button("Change size") { session.editPlan() }
-        .omarchySecondaryButton()
+        .sigmaosSecondaryButton()
         .disabled(!session.canEditPlan)
       Button(PlainLanguage.planInstall) { session.presentInstallCredentials() }
-        .omarchyPrimaryButton()
+        .sigmaosPrimaryButton()
         .disabled(!session.canStartInstallation)
         .keyboardShortcut(.defaultAction)
 
@@ -335,23 +335,23 @@ struct OnePageInstallerView: View {
 
     case .done:
       Button("Close") { NSApplication.shared.terminate(nil) }
-        .omarchySecondaryButton()
+        .sigmaosSecondaryButton()
 
     case .failed(let failure):
       if session.canInspect {
         Button("Check again") { Task { await recheck() } }
-          .omarchySecondaryButton()
+          .sigmaosSecondaryButton()
       }
       if failure.retryRecoveryAvailable {
         Button(PlainLanguage.retry) { showsRecoveryRetryConfirmation = true }
-          .omarchyPrimaryButton()
+          .sigmaosPrimaryButton()
           .disabled(!session.canRetryRecoveryAuthorization)
           .keyboardShortcut(.defaultAction)
       } else if failure.replanAvailable {
         Button(PlainLanguage.replanAction) {
           Task { await session.replanAfterEngineRefusal() }
         }
-        .omarchyPrimaryButton()
+        .sigmaosPrimaryButton()
         .disabled(session.isBusy)
         .keyboardShortcut(.defaultAction)
       } else if let url = failure.actionURL, let title = failure.actionTitle {
@@ -359,7 +359,7 @@ struct OnePageInstallerView: View {
           if !session.isSimulation { NSWorkspace.shared.open(url) }
         }
         .disabled(session.isSimulation)
-        .omarchyPrimaryButton()
+        .sigmaosPrimaryButton()
         .keyboardShortcut(.defaultAction)
       }
     }
@@ -414,7 +414,7 @@ struct OnePageInstallerView: View {
           .font(OmarchyTheme.body)
           if session.canOpenRemoval && !session.canRetryRecoveryAuthorization {
             Text(
-              "To start over, choose Installation → Remove Omarchy… to remove what this installation left on the disk, then install again. Retrying without removing it won’t work."
+              "To start over, choose Installation → Remove SigmaOS… to remove what this installation left on the disk, then install again. Retrying without removing it won’t work."
             )
             .font(OmarchyTheme.body)
           }
@@ -447,7 +447,7 @@ struct OnePageInstallerView: View {
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, 2)
       Text(
-        "If you’d like to remove Omarchy and return its space to macOS, select Installation → Remove Omarchy from the menu bar."
+        "If you’d like to remove SigmaOS and return its space to macOS, select Installation → Remove SigmaOS from the menu bar."
       )
       .font(OmarchyTheme.body)
       .foregroundStyle(OmarchyTheme.secondaryText)
@@ -458,7 +458,7 @@ struct OnePageInstallerView: View {
             ? PlainLanguage.recoveryAccountStartedNote : PlainLanguage.recoveryAccountDeferredNote,
           systemImage: "info.circle"
         )
-        .omarchyHelpText()
+        .sigmaosHelpText()
         .fixedSize(horizontal: false, vertical: true)
         .padding(.top, 4)
       }
@@ -491,11 +491,11 @@ struct OnePageInstallerView: View {
     .padding(.top, 4)
   }
 
-  /// Every build but the private plain-install test encrypts the Omarchy
+  /// Every build but the private plain-install test encrypts the SigmaOS
   /// disk. There is nothing to choose, only the password to keep safe.
   private var encryptionNote: some View {
     Text(PlainLanguage.encryptionNote)
-      .omarchyHelpText()
+      .sigmaosHelpText()
       .padding(.horizontal, 4)
   }
 
@@ -511,7 +511,7 @@ struct OnePageInstallerView: View {
       Image(systemName: "lock.shield")
         .foregroundStyle(OmarchyTheme.caution)
       Text(PlainLanguage.helperNotInstalled)
-        .omarchyHelpText()
+        .sigmaosHelpText()
       Spacer(minLength: 0)
     }
     .padding(.horizontal, 4)
@@ -542,7 +542,7 @@ struct OnePageInstallerView: View {
   /// confirmation left, Return doesn't press it; only a click does.
   private var shutDownButton: some View {
     Button(PlainLanguage.recoveryShutDown) { shutDown() }
-      .omarchyPrimaryButton()
+      .sigmaosPrimaryButton()
       .disabled(preparingShutdown)
   }
 
@@ -625,7 +625,7 @@ struct OnePageInstallerView: View {
 
   private var approvedSize: String? {
     guard case .awaitingInstall(let plan, _, _) = session.phase else { return nil }
-    return PlainLanguage.bytes(plan.omarchyBytes)
+    return PlainLanguage.bytes(plan.sigmaosBytes)
   }
 
   private var credentialSheetBinding: Binding<Bool> {
@@ -655,9 +655,9 @@ struct OnePageInstallerView: View {
       chosenOmarchyBytes = nil
     case .planReview(let plan, _) where chosenOmarchyBytes != nil:
       // The engine may round a chosen size; name the size it planned.
-      chosenOmarchyBytes = plan.omarchyBytes
+      chosenOmarchyBytes = plan.sigmaosBytes
     case .awaitingInstall(let plan, _, _):
-      chosenOmarchyBytes = plan.omarchyBytes
+      chosenOmarchyBytes = plan.sigmaosBytes
     default:
       break
     }
@@ -686,7 +686,7 @@ private struct PrefetchStrip: View {
           }
           if case .failed(let reason) = state {
             Text(reason)
-              .omarchyHelpText()
+              .sigmaosHelpText()
               .textSelection(.enabled)
             if let onRetry {
               Button(PlainLanguage.prefetchRetry, action: onRetry)
@@ -819,13 +819,13 @@ private struct DiskSplitPanel: View {
               .font(OmarchyTheme.heading)
               .foregroundStyle(OmarchyTheme.accent)
             Spacer(minLength: 8)
-            Text("Omarchy")
+            Text("SigmaOS")
               .font(OmarchyTheme.heading)
               .foregroundStyle(OmarchyTheme.accent)
           }
           DiskBar(
             macOSBytes: plan.macOSBytes(for: displayedOmarchyBytes),
-            omarchyBytes: displayedOmarchyBytes,
+            sigmaosBytes: displayedOmarchyBytes,
             unallocatedBytes: plan.unallocatedBytes(for: displayedOmarchyBytes),
             macOSSpaceCaution: plan.macOSSpaceCaution(for: displayedOmarchyBytes),
             onAdjustOmarchyFraction: editable ? { adjust($0) } : nil,
@@ -836,12 +836,12 @@ private struct DiskSplitPanel: View {
           if editable {
             VStack(alignment: .leading, spacing: 6) {
               HStack(spacing: 8) {
-                Text("Space for Omarchy").font(OmarchyTheme.body)
+                Text("Space for SigmaOS").font(OmarchyTheme.body)
                 TextField(
                   "Size",
                   text: Binding(
                     get: {
-                      sizeInput.isEditing ? sizeInput.text : sizeInput.display(plan.omarchyBytes)
+                      sizeInput.isEditing ? sizeInput.text : sizeInput.display(plan.sigmaosBytes)
                     },
                     set: { value in
                       beginSizeEdit()
@@ -857,7 +857,7 @@ private struct DiskSplitPanel: View {
                   beginSizeEdit()
                   sizeFocused = true
                 }
-                .accessibilityLabel("Omarchy size in gigabytes")
+                .accessibilityLabel("SigmaOS size in gigabytes")
                 .onSubmit(applySize)
                 .onExitCommand(perform: cancelSize)
                 Text("GB").font(OmarchyTheme.detail)
@@ -893,7 +893,7 @@ private struct DiskSplitPanel: View {
             Text(
               "\(PlainLanguage.bytes(plan.unallocatedBytes(for: displayedOmarchyBytes))) remains unallocated. macOS keeps its current size."
             )
-            .omarchyHelpText()
+            .sigmaosHelpText()
           }
           if isBusy {
             // A released divider re-plans through the engine, which takes a
@@ -913,14 +913,14 @@ private struct DiskSplitPanel: View {
         Text(caution).font(OmarchyTheme.body).foregroundStyle(OmarchyTheme.caution)
       }
     }
-    .onChange(of: plan.omarchyBytes) { _, _ in
+    .onChange(of: plan.sigmaosBytes) { _, _ in
       exploredOmarchyGB = nil
     }
   }
 
   private var displayedOmarchyBytes: UInt64 {
     guard let exploredOmarchyGB else {
-      return plan.omarchyBytes
+      return plan.sigmaosBytes
     }
     return UInt64(exploredOmarchyGB * 1_000_000_000)
   }
@@ -928,7 +928,7 @@ private struct DiskSplitPanel: View {
   private func beginSizeEdit() {
     guard !isBusy && editable else { return }
     sizeInput.begin(
-      bytes: plan.omarchyBytes, minimum: plan.minimumBytes, maximum: plan.maximumBytes)
+      bytes: plan.sigmaosBytes, minimum: plan.minimumBytes, maximum: plan.maximumBytes)
     onEditingChange(true)
   }
 
@@ -936,7 +936,7 @@ private struct DiskSplitPanel: View {
     guard !isBusy, let chosen = sizeInput.apply() else { return }
     sizeFocused = false
     onEditingChange(false)
-    if chosen != plan.omarchyBytes { onSizeChosen(chosen) }
+    if chosen != plan.sigmaosBytes { onSizeChosen(chosen) }
   }
 
   private func cancelSize() {
@@ -955,7 +955,7 @@ private struct DiskSplitPanel: View {
     adjust(fraction)
     let rounded = (Double(displayedOmarchyBytes) / 1_000_000_000).rounded() * 1_000_000_000
     let chosen = min(plan.maximumBytes, max(plan.minimumBytes, UInt64(rounded)))
-    if chosen != plan.omarchyBytes {
+    if chosen != plan.sigmaosBytes {
       onSizeChosen(chosen)
     } else {
       exploredOmarchyGB = nil
@@ -1006,7 +1006,7 @@ private struct InstallPanel: View {
         }
         if progress.degraded {
           Text(PlainLanguage.installDegraded)
-            .omarchyHelpText()
+            .sigmaosHelpText()
         }
       }
       .padding(.vertical, 4)

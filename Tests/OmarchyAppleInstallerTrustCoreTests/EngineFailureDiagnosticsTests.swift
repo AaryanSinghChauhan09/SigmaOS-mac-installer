@@ -299,7 +299,7 @@
 
     private func temporaryDirectory() throws -> URL {
       let url = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-engine-diagnostics-\(UUID().uuidString.lowercased())", isDirectory: true)
+        "sigmaos-engine-diagnostics-\(UUID().uuidString.lowercased())", isDirectory: true)
       try FileManager.default.createDirectory(
         at: url, withIntermediateDirectories: false, attributes: [.posixPermissions: 0o700])
       return url

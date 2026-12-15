@@ -1,5 +1,5 @@
 # The Node.js build owner provisioning unpacks offline from
-# /var/lib/omarchy/provisioning/packages. size and sha256 are nodejs.org's own
+# /var/lib/sigmaos/provisioning/packages. size and sha256 are nodejs.org's own
 # (dist/v<version>/SHASUMS256.txt); bump all four lines together.
 version=26.8.1
 url=https://nodejs.org/dist/v26.8.1/node-v26.8.1-linux-arm64.tar.gz

@@ -5,7 +5,7 @@ inspect it against the candidate set it was built from.
 payload     the zip and its installer_data.json: what the engine checks
             (omarchy_asahi.py _validate_full_os_package), the declared sizes,
             the fixed UUIDs, labels and ESP volume id, Limine in the U-Boot
-            slot booting its UKI, and an empty esp/omarchy/ directory.
+            slot booting its UKI, and an empty esp/sigmaos/ directory.
             test/test_engine_contract.py holds this copy of the contract to
             the engine's, from this repository.
 image       root.img, boot.img and the ESP tree: filesystems, UUIDs, the five
@@ -23,17 +23,17 @@ descriptor  a build directory whose IMAGE names the lane, platform, builder
             beside it.
 name        a public build directory (descriptor, from a channel set): prints
             the image's name,
-            omarchy-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>, the
+            sigmaos-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>, the
             date its inputs were resolved (the payload's date), the first 12
             hex digits of IMAGE's package_set_sha256 and the first 12 hex
             digits of the payload zip's sha256. An rc image is named from its
             release tag and Mac revision instead,
-            omarchy-mac-<tag without v>-r<revision>-<YYYY.MM.DD>-<package set id>;
+            sigmaos-mac-<tag without v>-r<revision>-<YYYY.MM.DD>-<package set id>;
             its sha256 stays its identity, and a respin takes a new revision.
 
 An rc build's records name its release tag and Mac revision (release_tag=,
 mac_revision=, from its inputs record), and its image carries the install
-receipt (/var/lib/omarchy/install-receipt) that names them and the image; an
+receipt (/var/lib/sigmaos/install-receipt) that names them and the image; an
 edge build names neither and carries none.
 
 A channel build (its inputs record names channel_set=, builder/channel_set.py)
@@ -88,20 +88,20 @@ REQUIRED_MEMBERS = {
     "esp/m1n1/boot.bin",
     "esp/EFI/BOOT/BOOTAA64.EFI",
     "esp/limine.conf",
-    f"esp/EFI/Linux/omarchy_{KERNEL}.efi",
+    f"esp/EFI/Linux/sigmaos_{KERNEL}.efi",
     ICON,
 }
 # A lab image's payload says so in its name (-lab-), so it never passes for a release payload.
 PAYLOAD_NAME = re.compile(
-    r"^omarchy-\d{4}\.\d{2}\.\d{2}-aarch64-apple-silicon-mac-(edge|rc|stable)(-lab)?-os-package\.zip$"
+    r"^sigmaos-\d{4}\.\d{2}\.\d{2}-aarch64-apple-silicon-mac-(edge|rc|stable)(-lab)?-os-package\.zip$"
 )
 LANES = ("edge", "rc", "stable")
 PROFILES = ("release", "lab")
 # The only lane a lab image may be built for.
 LAB_LANE = "edge"
 IMAGE_LINKS = {
-    "etc/systemd/system/multi-user.target.wants/omarchy-vendor-firmware.service":
-        "/etc/systemd/system/omarchy-vendor-firmware.service",
+    "etc/systemd/system/multi-user.target.wants/sigmaos-vendor-firmware.service":
+        "/etc/systemd/system/sigmaos-vendor-firmware.service",
     "etc/systemd/system/multi-user.target.wants/NetworkManager.service":
         "/usr/lib/systemd/system/NetworkManager.service",
     "etc/systemd/system/sysinit.target.wants/systemd-resolved.service":
@@ -113,11 +113,11 @@ SYSTEM_USERS = {"nobody", "nfsnobody"}
 IMAGE_PACKAGES = (
     "base", "sudo", "mkinitcpio", "aurora-scripts", "aurora-fwextract", "btrfs-progs",
     "archlinuxarm-keyring", "asahi-alarm-keyring", "networkmanager", "iwd", "curl", "gnupg", "jq", "gum",
-    "omarchy", "omarchy-settings", "omarchy-mac", "omarchy-mac-boot",
+    "sigmaos", "sigmaos-settings", "sigmaos-mac", "sigmaos-mac-boot",
     "linux-aurora", "linux-aurora-headers", "m1n1-aurora", "uboot-asahi",
     "limine", "limine-mkinitcpio-hook", "limine-snapper-sync",
 )
-# The names an image built before omarchy-pkgs imported asahi-alarm's tools
+# The names an image built before sigmaos-pkgs imported asahi-alarm's tools
 # carries for them.
 LEGACY_IMAGE_PACKAGES = {"aurora-scripts": "asahi-scripts", "aurora-fwextract": "asahi-fwextract"}
 NODE_PIN = ROOT / "builder/node.pin"
@@ -153,7 +153,7 @@ def require(condition: bool, message: str) -> None:
 
 
 def expected_metadata(package: str, native_recovery: bool = False) -> dict:
-    """The one Omarchy target every Mac installs: no board restriction (the
+    """The one SigmaOS target every Mac installs: no board restriction (the
     catalog and the engine refuse the Macs it does not support), and every
     Mac's OS firmware, of which the engine's per-device table picks each
     Mac's."""
@@ -162,9 +162,9 @@ def expected_metadata(package: str, native_recovery: bool = False) -> dict:
             {
                 **({"recovery_gui": "omarchy-native-v1"} if native_recovery else {}),
                 "boot_object": "m1n1.bin",
-                "default_os_name": "Omarchy",
+                "default_os_name": "SigmaOS",
                 "icon": ICON,
-                "name": "Omarchy",
+                "name": "SigmaOS",
                 "next_object": "m1n1/boot.bin",
                 "omarchy_target": "apple-silicon-full-os",
                 "package": package,
@@ -333,8 +333,8 @@ def check_payload(lane: str, package: Path, installer_data: Path, profile: str =
         required = set(REQUIRED_MEMBERS) | {"esp/aurora/stage1-j700.bin", "esp/m1n1/boot-j700.bin"}
         missing = sorted(required - set(members))
         require(not missing, "missing members: " + ", ".join(missing))
-        require("esp/omarchy" in directories, "missing members: esp/omarchy/")
-        require(not any(name.startswith("esp/omarchy/") for name in members), "the image carries install.conf")
+        require("esp/sigmaos" in directories, "missing members: esp/sigmaos/")
+        require(not any(name.startswith("esp/sigmaos/") for name in members), "the image carries install.conf")
         require(".builder" not in {PurePosixPath(n).name for n in members}, "the ESP keeps the builder marker")
         for member in required:
             require(members[member].file_size > 0, f"{member} is empty")
@@ -363,13 +363,13 @@ def check_payload(lane: str, package: Path, installer_data: Path, profile: str =
             "esp/EFI/BOOT/BOOTAA64.EFI": 16 << 20,
             "esp/limine.conf": 64 << 10,
             # Enough of the UKI's PE header to tell the machine type.
-            f"esp/EFI/Linux/omarchy_{KERNEL}.efi": 4 << 10,
+            f"esp/EFI/Linux/sigmaos_{KERNEL}.efi": 4 << 10,
         }
         digests = {}
         captured = {}
         for member, info in members.items():
             digests[member], captured[member] = read_member(archive, info, keep.get(member, 0))
-    require(digests[ICON] == ICON_SHA256, f"{ICON} is not the Omarchy volume icon")
+    require(digests[ICON] == ICON_SHA256, f"{ICON} is not the SigmaOS volume icon")
     check_boot_superblock(captured["boot.img"], "boot.img")
     check_plaintext_root(captured["root.img"], "root.img")
     efi = captured["esp/EFI/BOOT/BOOTAA64.EFI"]
@@ -377,11 +377,11 @@ def check_payload(lane: str, package: Path, installer_data: Path, profile: str =
     # The Mac boots Limine, which loads the UKI named in esp/limine.conf.
     require(b"Limine" in efi, "BOOTAA64.EFI is not Limine")
     menu = captured["esp/limine.conf"].decode("utf-8", "replace")
-    require("interface_branding: Omarchy Bootloader" in menu, "esp/limine.conf is not the Omarchy menu")
-    require(f"path: boot():/EFI/Linux/omarchy_{KERNEL}.efi" in menu, f"esp/limine.conf does not boot the {KERNEL} UKI")
+    require("interface_branding: SigmaOS Bootloader" in menu, "esp/limine.conf is not the SigmaOS menu")
+    require(f"path: boot():/EFI/Linux/sigmaos_{KERNEL}.efi" in menu, f"esp/limine.conf does not boot the {KERNEL} UKI")
     require("machine-id=" not in menu, "esp/limine.conf carries the builder's machine identity")
-    uki = captured[f"esp/EFI/Linux/omarchy_{KERNEL}.efi"]
-    require(pe_machine_is_aarch64(uki), f"omarchy_{KERNEL}.efi is not an AArch64 PE image")
+    uki = captured[f"esp/EFI/Linux/sigmaos_{KERNEL}.efi"]
+    require(pe_machine_is_aarch64(uki), f"sigmaos_{KERNEL}.efi is not an AArch64 PE image")
     return digests
 
 
@@ -427,17 +427,17 @@ def check_boot(root: Path) -> None:
     except limine.ContractError as error:
         raise CheckError(f"the Limine command line: {error}") from None
     esp = boot / "efi"
-    for name in ("EFI/BOOT/BOOTAA64.EFI", "m1n1/boot.bin", "limine.conf", f"EFI/Linux/omarchy_{KERNEL}.efi"):
+    for name in ("EFI/BOOT/BOOTAA64.EFI", "m1n1/boot.bin", "limine.conf", f"EFI/Linux/sigmaos_{KERNEL}.efi"):
         require((esp / name).is_file() and (esp / name).stat().st_size > 0, f"the ESP has no {name}")
     require(not (esp / ".builder").exists(), "the ESP keeps the builder marker")
-    omarchy = esp / "omarchy"
-    require(omarchy.is_dir() and not omarchy.is_symlink(), "/boot/efi/omarchy does not exist")
-    leftovers = sorted(p.name for p in omarchy.iterdir())
-    require(not leftovers, f"/boot/efi/omarchy is not empty: {leftovers}")
-    boot_omarchy = boot / "omarchy"
-    require(boot_omarchy.is_dir() and not boot_omarchy.is_symlink(), "/boot/omarchy does not exist")
+    sigmaos = esp / "sigmaos"
+    require(sigmaos.is_dir() and not sigmaos.is_symlink(), "/boot/efi/sigmaos does not exist")
+    leftovers = sorted(p.name for p in sigmaos.iterdir())
+    require(not leftovers, f"/boot/efi/sigmaos is not empty: {leftovers}")
+    boot_omarchy = boot / "sigmaos"
+    require(boot_omarchy.is_dir() and not boot_omarchy.is_symlink(), "/boot/sigmaos does not exist")
     leftovers = sorted(p.name for p in boot_omarchy.iterdir())
-    require(not leftovers, f"/boot/omarchy is not empty: {leftovers}")
+    require(not leftovers, f"/boot/sigmaos is not empty: {leftovers}")
 
 
 def check_fstab(root: Path) -> None:
@@ -497,7 +497,7 @@ def load_node_pin() -> tuple[str, int, str]:
 
 def check_provisioning(root: Path) -> None:
     filename, size, sha256 = load_node_pin()
-    tarball = root / "var/lib/omarchy/provisioning/packages" / filename
+    tarball = root / "var/lib/sigmaos/provisioning/packages" / filename
     require(tarball.is_file() and not tarball.is_symlink(), "Node.js is not staged")
     digest = file_sha256(tarball)
     require(tarball.stat().st_size == size and digest == sha256, "the staged Node.js does not match its pin")
@@ -505,13 +505,13 @@ def check_provisioning(root: Path) -> None:
 
 
 def check_pristine(root: Path) -> None:
-    require(not (root / "var/lib/omarchy/mac-first-boot/install.conf").exists(), "the image carries install.conf")
-    require(not (root / "boot/efi/omarchy/install.conf").exists(), "the image carries install.conf")
+    require(not (root / "var/lib/sigmaos/mac-first-boot/install.conf").exists(), "the image carries install.conf")
+    require(not (root / "boot/efi/sigmaos/install.conf").exists(), "the image carries install.conf")
     machine_id = root / "etc/machine-id"
     require(machine_id.is_file() and machine_id.stat().st_size == 0, "/etc/machine-id is not empty")
     journal = root / "var/log/journal"
     require(not journal.exists() or (journal.is_dir() and not any(journal.iterdir())), "the image has a journal")
-    require(not (root / "boot/omarchy/encrypt.state").exists(), "the image carries encrypt.state")
+    require(not (root / "boot/sigmaos/encrypt.state").exists(), "the image carries encrypt.state")
 
 
 def pacman_repositories(config: Path) -> list[str]:
@@ -540,7 +540,7 @@ def check_sync_databases(root: Path) -> None:
 
 def runtime_providers(candidates: Path | None) -> dict[str, str]:
     """The roles a set's runtime fills under another name (a channel set's
-    omarchy-dev fills omarchy), from its import.json."""
+    sigmaos-dev fills sigmaos), from its import.json."""
     if candidates is None:
         return {}
     summary = json.loads((Path(candidates) / "import.json").read_text())
@@ -552,7 +552,7 @@ def runtime_providers(candidates: Path | None) -> dict[str, str]:
         require(any(p["name"] == stage2 and p["group"] == "boot" for p in summary["packages"]),
                 f"the set's boot loader {stage2} is not among its boot packages")
         providers["m1n1-aurora"] = stage2
-    for name in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd", "omarchy-aurora-firmware"):
+    for name in ("aurora-audio", "alsa-ucm-conf-aurora", "speakerguardd", "sigmaos-aurora-firmware"):
         require(any(p["name"] == name and p["group"] == "support" for p in summary["packages"]),
                 "Aurora support package is missing: " + name)
         providers[name] = name
@@ -568,9 +568,9 @@ def missing_image_packages(packages: set[str], providers: dict[str, str] | None 
 def check_state(root: Path, providers: dict[str, str] | None = None) -> None:
     check_provisioning(root)
     check_pristine(root)
-    first_boot = root / "etc/systemd/system/multi-user.target.wants/omarchy-first-boot.service"
+    first_boot = root / "etc/systemd/system/multi-user.target.wants/sigmaos-first-boot.service"
     require(not first_boot.exists() and not first_boot.is_symlink(),
-            "omarchy-first-boot.service is enabled on a finished image")
+            "sigmaos-first-boot.service is enabled on a finished image")
     for link, destination in IMAGE_LINKS.items():
         path = root / link
         require(path.is_symlink() and os.readlink(path) == destination, f"{link} is not the preset's enable link")
@@ -580,7 +580,7 @@ def check_state(root: Path, providers: dict[str, str] | None = None) -> None:
     require(not (root / "var/lib/systemd/random-seed").exists(), "the image keeps a random seed")
     require(not list((root / "etc/ssh").glob("ssh_host_*")) if (root / "etc/ssh").is_dir() else True,
             "the image keeps SSH host keys")
-    require((root / "etc/hostname").read_text() == "omarchy\n", "the hostname is not omarchy")
+    require((root / "etc/hostname").read_text() == "sigmaos\n", "the hostname is not sigmaos")
     resolv = root / "etc/resolv.conf"
     require(resolv.is_symlink() and os.readlink(resolv) == "../run/systemd/resolve/stub-resolv.conf",
             "resolv.conf is not the resolved stub")
@@ -632,7 +632,7 @@ def check_initramfs_lab_access(root: Path) -> None:
     lab = _module("lab_access")
     limine = _module("apple_limine")
     try:
-        initrd = limine.pe_sections(root / f"boot/efi/EFI/Linux/omarchy_{KERNEL}.efi").get(".initrd") or b""
+        initrd = limine.pe_sections(root / f"boot/efi/EFI/Linux/sigmaos_{KERNEL}.efi").get(".initrd") or b""
         chunks = limine.initramfs_archives(initrd)
         members = [member for chunk in chunks for member in limine._bsdtar(chunk, "-t").decode(errors="replace").splitlines()]
         contents = b"".join(limine._bsdtar(chunk, "-xO") for chunk in chunks)
@@ -823,7 +823,7 @@ def check_provenance(lane: str, directory: Path) -> None:
     require(candidates, "PROVENANCE names no candidate set")
     for name, (_, version, filename, sha256) in candidates.items():
         record = installed.get(name)
-        require(record is not None and record[2] == version and record[3] == "omarchy-candidates"
+        require(record is not None and record[2] == version and record[3] == "sigmaos-candidates"
                 and record[4] == filename and record[5] == sha256,
                 f"PROVENANCE does not install the set's {name} from the candidate set")
     # A Stage 1 source (an edge set's m1n1-aurora beside aura) is carried for its raw Stage 1 alone.
@@ -858,11 +858,11 @@ def check_provenance(lane: str, directory: Path) -> None:
     if channel:
         # The -dev runtime ships no source revision; the channel database and its archives name it.
         require(report.get("set_kind") == "channel"
-                and [report.get("database_sha256")] == fields.get("input.omarchy_db_sha256")
+                and [report.get("database_sha256")] == fields.get("input.sigmaos_db_sha256")
                 and [report.get("set")] == fields.get("input.channel_set"),
                 "INSPECTION did not inspect the channel set PROVENANCE names")
     else:
-        require(sources.get("omarchy") == fields.get("input.candidate_source_commit", [None])[0],
+        require(sources.get("sigmaos") == fields.get("input.candidate_source_commit", [None])[0],
                 "PROVENANCE's runtime is not from the set's source commit")
     profile = check_recorded_profile(lane, fields, "PROVENANCE")
     if channel:
@@ -919,7 +919,7 @@ def check_image_target_record(report: dict, fields: dict[str, list[str]], profil
     """The provenance the image's target manifest carries, as INSPECTION read it, is this build's."""
     target = report.get("image_target")
     require(isinstance(target, dict), "INSPECTION does not record the image target's provenance")
-    set_fields = ((("channel_set", "input.channel_set"), ("channel_db_sha256", "input.omarchy_db_sha256")) if channel
+    set_fields = ((("channel_set", "input.channel_set"), ("channel_db_sha256", "input.sigmaos_db_sha256")) if channel
                   else (("candidate_set", "input.candidate_set"), ("candidate_source_commit", "input.candidate_source_commit")))
     for key, field in (*set_fields, ("builder_commit", "builder_commit"), ("builder_tree_clean", "builder_tree_clean")):
         require(target.get(key) is not None and [target[key]] == fields.get(field),
@@ -951,9 +951,9 @@ def check_recorded_profile(lane: str, fields: dict[str, list[str]], where: str) 
 
 
 IMAGE_INPUTS = ("candidate_set", "candidate_source_commit", "candidate_signer", "candidate_receipt_sha256",
-                "candidate_manifest_sha256", "omarchy_channel")
-CHANNEL_IMAGE_INPUTS = ("channel_set", "channel_signer", "channel_manifest_sha256", "omarchy_channel",
-                        "omarchy_db_sha256")
+                "candidate_manifest_sha256", "sigmaos_channel")
+CHANNEL_IMAGE_INPUTS = ("channel_set", "channel_signer", "channel_manifest_sha256", "sigmaos_channel",
+                        "sigmaos_db_sha256")
 # What a release lane's IMAGE and inputs record add: the release it builds.
 RELEASE_INPUTS = ("release_tag", "mac_revision")
 
@@ -981,7 +981,7 @@ def check_descriptor(lane: str, directory: Path) -> None:
     for key in image_inputs:
         require(input_fields.get(key) == fields[key], f"IMAGE {key} does not match the inputs record")
         require(provenance_fields.get(f"input.{key}") == fields[key], f"IMAGE {key} does not match PROVENANCE")
-    require(fields["omarchy_channel"] == [lane], "IMAGE's lane is not its channel")
+    require(fields["sigmaos_channel"] == [lane], "IMAGE's lane is not its channel")
     digest = file_sha256(inputs)
     require(fields["input_digest"] == [digest], "IMAGE input_digest does not match the inputs record")
     require(provenance_fields.get("inputs_sha256") == [digest], "IMAGE input_digest does not match PROVENANCE")
@@ -1028,20 +1028,20 @@ def check_descriptor(lane: str, directory: Path) -> None:
 # hold the name to the zip's sha256.
 PACKAGE_SET_ID_LENGTH = 12
 IMAGE_ID_LENGTH = 12
-IMAGE_NAME = re.compile(r"^omarchy-mac-(edge|rc|stable)-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}-[0-9a-f]{12}$")
+IMAGE_NAME = re.compile(r"^sigmaos-mac-(edge|rc|stable)-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}-[0-9a-f]{12}$")
 RELEASE_IMAGE_NAME = re.compile(
-    r"^omarchy-mac-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc(?:[1-9]\d*)?)?-r[1-9]\d{0,2}"
+    r"^sigmaos-mac-(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-rc(?:[1-9]\d*)?)?-r[1-9]\d{0,2}"
     r"-\d{4}\.\d{2}\.\d{2}-[0-9a-f]{12}$")
 
 
 def payload_date(payload: Path) -> str:
-    return re.match(r"^omarchy-(\d{4}\.\d{2}\.\d{2})-", payload.name).group(1)
+    return re.match(r"^sigmaos-(\d{4}\.\d{2}\.\d{2})-", payload.name).group(1)
 
 
 def release_image_name(lane: str, tag: str, revision: str, date: str, package_set_sha256: str) -> str:
     """A release lane's image name: its tag without the v, its Mac revision, its date and package set id."""
     label = _module("channel_set").release_image_label(lane, tag)
-    return f"omarchy-mac-{label}-r{revision}-{date}-{package_set_sha256[:PACKAGE_SET_ID_LENGTH]}"
+    return f"sigmaos-mac-{label}-r{revision}-{date}-{package_set_sha256[:PACKAGE_SET_ID_LENGTH]}"
 
 
 def image_name(lane: str, directory: Path) -> str:
@@ -1058,7 +1058,7 @@ def image_name(lane: str, directory: Path) -> str:
         require(RELEASE_IMAGE_NAME.fullmatch(name) is not None, f"{name} is not a release image name")
         return name
     image_id = file_sha256(payload)[:IMAGE_ID_LENGTH]
-    name = f"omarchy-mac-{lane}-{date}-{digest[:PACKAGE_SET_ID_LENGTH]}-{image_id}"
+    name = f"sigmaos-mac-{lane}-{date}-{digest[:PACKAGE_SET_ID_LENGTH]}-{image_id}"
     require(IMAGE_NAME.fullmatch(name) is not None, f"{name} is not an image name")
     return name
 

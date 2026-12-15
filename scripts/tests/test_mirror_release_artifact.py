@@ -21,7 +21,7 @@ spec.loader.exec_module(mirror)
 
 DATA = b"engine archive bytes"
 SHA = hashlib.sha256(DATA).hexdigest()
-REPO = "omacom/omarchy-mac-installer"
+REPO = "AaryanSinghChauhan09/sigmaos-mac-installer"
 
 
 def artifact() -> mirror.Artifact:
@@ -30,7 +30,7 @@ def artifact() -> mirror.Artifact:
 
 
 class FakeEndpoint:
-    bucket = "omarchy-mac"
+    bucket = "sigmaos-mac"
 
     def __init__(self, store: dict):
         self.store = store

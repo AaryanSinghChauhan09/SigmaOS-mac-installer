@@ -149,13 +149,13 @@ class CandidateSetTest(unittest.TestCase):
                     if package["source"].get("commit") == fixtures.SOURCE:
                         package["source"]["repository"] = repository
             return edit
-        for repository in ("omacom/omarchy", "omacom/omarchy-mac"):
+        for repository in ("AaryanSinghChauhan09/sigmaos", "AaryanSinghChauhan09/sigmaos-mac"):
             with self.subTest(repository=repository):
                 directory = self.work / repository.replace("/", "-")
                 receipt = fixtures.make_set(directory, self.signer, manifest_edit=name_source(repository))
                 c.snapshot(directory, self.work / (directory.name + "-out"), receipt, fixtures.SOURCE, None, self.signer.trust)
         directory = self.work / "elsewhere"
-        receipt = fixtures.make_set(directory, self.signer, manifest_edit=name_source("someone/omarchy"))
+        receipt = fixtures.make_set(directory, self.signer, manifest_edit=name_source("someone/sigmaos"))
         with self.assertRaisesRegex(ValueError, "wrong build manifest"):
             c.snapshot(directory, self.work / "elsewhere-out", receipt, fixtures.SOURCE, None, self.signer.trust)
 
@@ -182,18 +182,18 @@ class CandidateSetTest(unittest.TestCase):
 
     def test_closure_and_channel_packages(self):
         contents = fixtures.default_contents()
-        contents["omarchy-mac-boot"]["usr/share/omarchy-mac/boot-source-revision"] = ("d" * 40 + "\n").encode()
-        versions = {"hyprland": "0.56.2-3", "omarchy-keyring": "20251027-1", "asdcontrol": "1:0.6.0-2"}
+        contents["sigmaos-mac-boot"]["usr/share/sigmaos-mac/boot-source-revision"] = ("d" * 40 + "\n").encode()
+        versions = {"hyprland": "0.56.2-3", "sigmaos-keyring": "20251027-1", "asdcontrol": "1:0.6.0-2"}
         directory, receipt = self.variant(
             versions=versions, contents=contents, names=[*fixtures.VERSIONS, *versions],
-            channel=("omarchy-mac-boot", "linux-aurora", "linux-aurora-headers"), arches={"omarchy-keyring": "any"})
+            channel=("sigmaos-mac-boot", "linux-aurora", "linux-aurora-headers"), arches={"sigmaos-keyring": "any"})
         summary = self.verify(directory, receipt)
         packages = {p["name"]: p for p in summary["packages"]}
         self.assertEqual(len(packages), 19)
         self.assertTrue(summary["candidate_only"])
         self.assertEqual({n: p["origin"] for n, p in packages.items() if p["group"] == "runtime"},
-                         {"omarchy": "commit", "omarchy-settings": "commit", "omarchy-mac": "commit",
-                          "omarchy-mac-boot": "channel " + "d" * 40})
+                         {"sigmaos": "commit", "sigmaos-settings": "commit", "sigmaos-mac": "commit",
+                          "sigmaos-mac-boot": "channel " + "d" * 40})
         self.assertEqual(packages["linux-aurora"]["origin"], "channel")
         self.assertEqual(packages["uboot-aurora"]["origin"], "pull-request")
         self.assertEqual({n for n, p in packages.items() if p["group"] == "closure"}, set(versions))
@@ -205,7 +205,7 @@ class CandidateSetTest(unittest.TestCase):
 
         closure = [*fixtures.VERSIONS, "hyprland"]
         cases = (
-            ("closure from a commit", dict(manifest_edit=point("hyprland", {"repository": "omacom/omarchy-pkgs",
+            ("closure from a commit", dict(manifest_edit=point("hyprland", {"repository": "AaryanSinghChauhan09/sigmaos-pkgs",
                                                                            "commit": "e" * 40})),
              "unknown closure package source: hyprland"),
             ("closure from another file", dict(manifest_edit=point(
@@ -215,7 +215,7 @@ class CandidateSetTest(unittest.TestCase):
                 fixtures.channel_source("hyprland-0.56.2-3-aarch64.pkg.tar.xz"),
                 url="https://example.invalid/edge/aarch64/hyprland-0.56.2-3-aarch64.pkg.tar.xz"))),
              "unknown closure package source: hyprland"),
-            ("runtime from a channel", dict(channel=("omarchy-mac",)), "mixed package sources: omarchy-mac"),
+            ("runtime from a channel", dict(channel=("sigmaos-mac",)), "mixed package sources: sigmaos-mac"),
             ("boot package any-arch", dict(arches={"uboot-aurora": "any"}), "package metadata mismatch: uboot-aurora"),
         )
         for name, change, pattern in cases:
@@ -238,7 +238,7 @@ class CandidateSetTest(unittest.TestCase):
 
     def test_version_below_a_minimum(self):
         # m1n1-aurora 1.6.1.aurora1 is the aurora-silicon build without the m1n1-aurora Stage 1.
-        for name, low in (("limine-mkinitcpio-hook", "1.38.0-1.1"), ("omarchy-mac-boot", "20260921-9"),
+        for name, low in (("limine-mkinitcpio-hook", "1.38.0-1.1"), ("sigmaos-mac-boot", "20260921-9"),
                           ("m1n1-aurora", "1.6.1.aurora1-3")):
             with self.subTest(name=name):
                 directory = self.work / name
@@ -249,36 +249,36 @@ class CandidateSetTest(unittest.TestCase):
 
     def test_file_with_two_owners(self):
         contents = fixtures.default_contents()
-        contents["omarchy-mac"]["usr/lib/asahi-boot/m1n1.bin"] = b"another m1n1"
+        contents["sigmaos-mac"]["usr/lib/asahi-boot/m1n1.bin"] = b"another m1n1"
         directory, receipt = self.variant(contents=contents)
         with self.assertRaisesRegex(ValueError, "ownership conflict"):
             self.verify(directory, receipt)
 
     def test_boot_payload_in_the_wrong_package(self):
         contents = fixtures.default_contents()
-        contents["omarchy-mac"]["usr/lib/omarchy/initcpio/omarchy-mac-encrypt"] = \
-            contents["omarchy-mac-boot"].pop("usr/lib/omarchy/initcpio/omarchy-mac-encrypt")
+        contents["sigmaos-mac"]["usr/lib/sigmaos/initcpio/sigmaos-mac-encrypt"] = \
+            contents["sigmaos-mac-boot"].pop("usr/lib/sigmaos/initcpio/sigmaos-mac-encrypt")
         directory, receipt = self.variant(contents=contents)
-        with self.assertRaisesRegex(ValueError, "is not in omarchy-mac-boot"):
+        with self.assertRaisesRegex(ValueError, "is not in sigmaos-mac-boot"):
             self.verify(directory, receipt)
 
     def test_runtime_package_from_another_commit(self):
         contents = fixtures.default_contents()
-        contents["omarchy-mac"]["usr/share/omarchy-mac/source-revision"] = ("c" * 40 + "\n").encode()
+        contents["sigmaos-mac"]["usr/share/sigmaos-mac/source-revision"] = ("c" * 40 + "\n").encode()
         directory, receipt = self.variant(contents=contents)
         with self.assertRaisesRegex(ValueError, "mixed package sources"):
             self.verify(directory, receipt)
 
     def platform_set(self, label, declared, revisions=None, sources=None, channel=(),
-                     repository="omacom/omarchy-mac-pkgs"):
-        """A set whose omarchy-mac and omarchy-mac-boot were built from their own
+                     repository="AaryanSinghChauhan09/sigmaos-mac-pkgs"):
+        """A set whose sigmaos-mac and sigmaos-mac-boot were built from their own
         commits of REPOSITORY: REVISIONS in the archives, SOURCES in the
         manifest, DECLARED as its platform_sources."""
-        revisions = revisions or {"omarchy-mac": "d" * 40, "omarchy-mac-boot": "e" * 40}
+        revisions = revisions or {"sigmaos-mac": "d" * 40, "sigmaos-mac-boot": "e" * 40}
         sources = revisions if sources is None else sources
         contents = fixtures.default_contents()
-        files = {"omarchy-mac": "usr/share/omarchy-mac/source-revision",
-                 "omarchy-mac-boot": "usr/share/omarchy-mac/boot-source-revision"}
+        files = {"sigmaos-mac": "usr/share/sigmaos-mac/source-revision",
+                 "sigmaos-mac-boot": "usr/share/sigmaos-mac/boot-source-revision"}
         for name, revision in revisions.items():
             contents[name][files[name]] = (revision + "\n").encode()
 
@@ -293,46 +293,46 @@ class CandidateSetTest(unittest.TestCase):
         return directory, fixtures.make_set(directory, self.signer, contents=contents, manifest_edit=edit, channel=channel)
 
     def test_platform_packages_declared_from_their_own_commits(self):
-        declared = {"omarchy-mac": "d" * 40, "omarchy-mac-boot": "e" * 40}
+        declared = {"sigmaos-mac": "d" * 40, "sigmaos-mac-boot": "e" * 40}
         directory, receipt = self.platform_set("declared", declared)
         summary = self.verify(directory, receipt)
         packages = {p["name"]: p for p in summary["packages"]}
         self.assertEqual({n: (p["origin"], p["source_commit"]) for n, p in packages.items() if p["group"] == "runtime"},
-                         {"omarchy": ("commit", fixtures.SOURCE), "omarchy-settings": ("commit", fixtures.SOURCE),
-                          "omarchy-mac": ("platform " + "d" * 40, "d" * 40),
-                          "omarchy-mac-boot": ("platform " + "e" * 40, "e" * 40)})
+                         {"sigmaos": ("commit", fixtures.SOURCE), "sigmaos-settings": ("commit", fixtures.SOURCE),
+                          "sigmaos-mac": ("platform " + "d" * 40, "d" * 40),
+                          "sigmaos-mac-boot": ("platform " + "e" * 40, "e" * 40)})
         self.assertNotIn("source_commit", packages["linux-aurora"])
-        self.assertEqual(fixtures.test_image_pin.pinned(summary), ["omarchy", "omarchy-mac", "omarchy-mac-boot", "omarchy-settings"])
+        self.assertEqual(fixtures.test_image_pin.pinned(summary), ["sigmaos", "sigmaos-mac", "sigmaos-mac-boot", "sigmaos-settings"])
 
     def test_platform_packages_from_the_repository_they_moved_from(self):
-        declared = {"omarchy-mac": "d" * 40, "omarchy-mac-boot": "e" * 40}
-        directory, receipt = self.platform_set("moved from", declared, repository="omacom/omarchy-mac")
+        declared = {"sigmaos-mac": "d" * 40, "sigmaos-mac-boot": "e" * 40}
+        directory, receipt = self.platform_set("moved from", declared, repository="AaryanSinghChauhan09/sigmaos-mac")
         packages = {p["name"]: p for p in self.verify(directory, receipt)["packages"]}
-        self.assertEqual(packages["omarchy-mac"]["origin"], "platform " + "d" * 40)
+        self.assertEqual(packages["sigmaos-mac"]["origin"], "platform " + "d" * 40)
 
     def test_one_platform_package_declared(self):
-        directory, receipt = self.platform_set("one", {"omarchy-mac": "d" * 40}, revisions={"omarchy-mac": "d" * 40})
+        directory, receipt = self.platform_set("one", {"sigmaos-mac": "d" * 40}, revisions={"sigmaos-mac": "d" * 40})
         packages = {p["name"]: p for p in self.verify(directory, receipt)["packages"]}
-        self.assertEqual((packages["omarchy-mac"]["origin"], packages["omarchy-mac-boot"]["origin"]),
+        self.assertEqual((packages["sigmaos-mac"]["origin"], packages["sigmaos-mac-boot"]["origin"]),
                          ("platform " + "d" * 40, "commit"))
 
     def test_platform_sources_that_do_not_hold(self):
         d, e = "d" * 40, "e" * 40
-        both = {"omarchy-mac": d, "omarchy-mac-boot": e}
+        both = {"sigmaos-mac": d, "sigmaos-mac-boot": e}
         cases = (
-            ("undeclared", None, {}, "mixed package sources: omarchy-mac"),
-            ("half declared", {"omarchy-mac": d}, {}, "mixed package sources: omarchy-mac-boot"),
-            ("revision differs", both, dict(revisions={"omarchy-mac": "f" * 40, "omarchy-mac-boot": e}, sources=both),
-             "mixed package sources: omarchy-mac"),
-            ("manifest commit differs", both, dict(sources={"omarchy-mac": "f" * 40, "omarchy-mac-boot": e}),
-             "mixed package sources: omarchy-mac"),
-            ("from the channel", both, dict(channel=("omarchy-mac-boot",)), "mixed package sources: omarchy-mac-boot"),
-            ("runtime package", dict(both, omarchy=d), {}, "not a platform package: omarchy"),
+            ("undeclared", None, {}, "mixed package sources: sigmaos-mac"),
+            ("half declared", {"sigmaos-mac": d}, {}, "mixed package sources: sigmaos-mac-boot"),
+            ("revision differs", both, dict(revisions={"sigmaos-mac": "f" * 40, "sigmaos-mac-boot": e}, sources=both),
+             "mixed package sources: sigmaos-mac"),
+            ("manifest commit differs", both, dict(sources={"sigmaos-mac": "f" * 40, "sigmaos-mac-boot": e}),
+             "mixed package sources: sigmaos-mac"),
+            ("from the channel", both, dict(channel=("sigmaos-mac-boot",)), "mixed package sources: sigmaos-mac-boot"),
+            ("runtime package", dict(both, sigmaos=d), {}, "not a platform package: sigmaos"),
             ("boot package", dict(both, **{"linux-aurora": d}), {}, "not a platform package: linux-aurora"),
-            ("own commit", dict(both, **{"omarchy-mac": fixtures.SOURCE}), {}, "the set's own commit: omarchy-mac"),
-            ("short commit", dict(both, **{"omarchy-mac": "d" * 12}), {}, "invalid platform source commit: omarchy-mac"),
-            ("not a map", [["omarchy-mac", d]], {}, "invalid platform sources"),
-            ("another repository", both, dict(repository="example/omarchy-mac-fork"), "mixed package sources: omarchy-mac"),
+            ("own commit", dict(both, **{"sigmaos-mac": fixtures.SOURCE}), {}, "the set's own commit: sigmaos-mac"),
+            ("short commit", dict(both, **{"sigmaos-mac": "d" * 12}), {}, "invalid platform source commit: sigmaos-mac"),
+            ("not a map", [["sigmaos-mac", d]], {}, "invalid platform sources"),
+            ("another repository", both, dict(repository="example/sigmaos-mac-fork"), "mixed package sources: sigmaos-mac"),
         )
         for label, declared, change, pattern in cases:
             with self.subTest(label):
@@ -351,19 +351,19 @@ class CandidateSetTest(unittest.TestCase):
         versions = dict(fixtures.VERSIONS)
         contents = fixtures.default_contents()
         original = fixtures.depends
-        fixtures.depends = lambda name, v: ["omarchy=3.9.0-1"] if name == "omarchy-mac-boot" else original(name, v)
+        fixtures.depends = lambda name, v: ["sigmaos=3.9.0-1"] if name == "sigmaos-mac-boot" else original(name, v)
         try:
             receipt = fixtures.make_set(directory, self.signer, versions=versions, contents=contents)
         finally:
             fixtures.depends = original
-        with self.assertRaisesRegex(ValueError, "pins another omarchy"):
+        with self.assertRaisesRegex(ValueError, "pins another sigmaos"):
             self.verify(directory, receipt)
 
     def apple_layout(self, directory, lists):
         contents = fixtures.default_contents()
-        install = "usr/share/omarchy/install/"
-        del contents["omarchy"][install + "omarchy-apple-silicon.packages"]
-        contents["omarchy"].update({install + name: data for name, data in lists.items()})
+        install = "usr/share/sigmaos/install/"
+        del contents["sigmaos"][install + "sigmaos-apple-silicon.packages"]
+        contents["sigmaos"].update({install + name: data for name, data in lists.items()})
         output = self.work / "output"
         if output.exists():
             output.chmod(0o700)
@@ -371,17 +371,17 @@ class CandidateSetTest(unittest.TestCase):
         return fixtures.make_set(self.work / directory, self.signer, contents=contents)
 
     def test_apple_package_list_by_either_name(self):
-        apple = b"# Apple\nomarchy-mac\nomarchy-mac-boot\n"
+        apple = b"# Apple\nsigmaos-mac\nsigmaos-mac-boot\n"
         layouts = {
-            "e1b0e5e9b": {"omarchy-aarch64-apple.packages": apple},
-            "5397950a2": {"omarchy-apple-silicon.packages": apple},
-            "older": {"omarchy-apple.packages": apple},
-            "platform-link": {"omarchy-apple-silicon.packages": apple,
-                              "omarchy-aarch64-apple.packages": "omarchy-apple-silicon.packages"},
-            "compatibility-link": {"omarchy-apple-silicon.packages": apple,
-                                   "omarchy-apple.packages": "omarchy-apple-silicon.packages"},
-            "reverse-link": {"omarchy-apple.packages": apple,
-                             "omarchy-apple-silicon.packages": "omarchy-apple.packages"},
+            "e1b0e5e9b": {"sigmaos-aarch64-apple.packages": apple},
+            "5397950a2": {"sigmaos-apple-silicon.packages": apple},
+            "older": {"sigmaos-apple.packages": apple},
+            "platform-link": {"sigmaos-apple-silicon.packages": apple,
+                              "sigmaos-aarch64-apple.packages": "sigmaos-apple-silicon.packages"},
+            "compatibility-link": {"sigmaos-apple-silicon.packages": apple,
+                                   "sigmaos-apple.packages": "sigmaos-apple-silicon.packages"},
+            "reverse-link": {"sigmaos-apple.packages": apple,
+                             "sigmaos-apple-silicon.packages": "sigmaos-apple.packages"},
         }
         for directory, lists in layouts.items():
             with self.subTest(layout=directory):
@@ -389,19 +389,19 @@ class CandidateSetTest(unittest.TestCase):
                 self.verify(self.work / directory, receipt)
 
     def test_apple_package_list_prefers_upstreams_name(self):
-        receipt = self.apple_layout("both", {"omarchy-apple-silicon.packages": b"omarchy-mac\nomarchy-mac-boot\n",
-                                             "omarchy-apple.packages": b"omarchy-mac\n"})
+        receipt = self.apple_layout("both", {"sigmaos-apple-silicon.packages": b"sigmaos-mac\nsigmaos-mac-boot\n",
+                                             "sigmaos-apple.packages": b"sigmaos-mac\n"})
         self.verify(self.work / "both", receipt)
-        receipt = self.apple_layout("both-stale", {"omarchy-apple-silicon.packages": b"omarchy-mac\n",
-                                                   "omarchy-apple.packages": b"omarchy-mac\nomarchy-mac-boot\n"})
+        receipt = self.apple_layout("both-stale", {"sigmaos-apple-silicon.packages": b"sigmaos-mac\n",
+                                                   "sigmaos-apple.packages": b"sigmaos-mac\nsigmaos-mac-boot\n"})
         with self.assertRaisesRegex(ValueError, "lacks the add-on or boot package"):
             self.verify(self.work / "both-stale", receipt)
-        # The platform's name (omacom/omarchy e1b0e5e9b) wins over apple-silicon's.
-        receipt = self.apple_layout("platform", {"omarchy-aarch64-apple.packages": b"omarchy-mac\nomarchy-mac-boot\n",
-                                                 "omarchy-apple-silicon.packages": b"omarchy-mac\n"})
+        # The platform's name (AaryanSinghChauhan09/sigmaos e1b0e5e9b) wins over apple-silicon's.
+        receipt = self.apple_layout("platform", {"sigmaos-aarch64-apple.packages": b"sigmaos-mac\nsigmaos-mac-boot\n",
+                                                 "sigmaos-apple-silicon.packages": b"sigmaos-mac\n"})
         self.verify(self.work / "platform", receipt)
-        receipt = self.apple_layout("platform-stale", {"omarchy-aarch64-apple.packages": b"omarchy-mac\n",
-                                                       "omarchy-apple-silicon.packages": b"omarchy-mac\nomarchy-mac-boot\n"})
+        receipt = self.apple_layout("platform-stale", {"sigmaos-aarch64-apple.packages": b"sigmaos-mac\n",
+                                                       "sigmaos-apple-silicon.packages": b"sigmaos-mac\nsigmaos-mac-boot\n"})
         with self.assertRaisesRegex(ValueError, "lacks the add-on or boot package"):
             self.verify(self.work / "platform-stale", receipt)
 
@@ -416,8 +416,8 @@ class CandidateSetTest(unittest.TestCase):
                 self.assertEqual(self.verify(self.work / layout, receipt)["source_commit"], fixtures.SOURCE)
 
     def test_apple_package_list_missing(self):
-        for directory, lists in (("none", {}), ("link-only", {"omarchy-apple.packages": "omarchy-apple-silicon.packages"}),
-                                 ("platform-link-only", {"omarchy-aarch64-apple.packages": "omarchy-apple.packages"})):
+        for directory, lists in (("none", {}), ("link-only", {"sigmaos-apple.packages": "sigmaos-apple-silicon.packages"}),
+                                 ("platform-link-only", {"sigmaos-aarch64-apple.packages": "sigmaos-apple.packages"})):
             with self.subTest(layout=directory):
                 receipt = self.apple_layout(directory, lists)
                 with self.assertRaisesRegex(ValueError, "the runtime ships no Apple package list"):

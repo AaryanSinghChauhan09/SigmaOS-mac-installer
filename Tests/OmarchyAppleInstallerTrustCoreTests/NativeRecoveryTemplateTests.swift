@@ -244,12 +244,12 @@
       XCTAssertNil(NativeRecoveryTemplate.requirement(environment: [:]))
       XCTAssertNil(
         NativeRecoveryTemplate.requirement(environment: [
-          "OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT": "anchor trusted"
+          "SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT": "anchor trusted"
         ]))
       let pin = "cdhash H\"" + String(repeating: "a", count: 40) + "\""
       XCTAssertEqual(
         NativeRecoveryTemplate.requirement(environment: [
-          "OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT": pin
+          "SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT": pin
         ]), pin)
       let client =
         "anchor apple generic and identifier \"\(InstallerProductIdentity.appIdentifier)\" and certificate leaf[subject.OU] = \"ABCDE12345\""
@@ -257,7 +257,7 @@
         InstallerProductIdentity.clientRequirementEnvironmentVariable: client
       ])
       XCTAssertTrue(
-        requirement?.contains("identifier \"org.aurorasilicon.omarchy.recovery.recovery\"") == true)
+        requirement?.contains("identifier \"org.aurorasilicon.sigmaos.recovery.recovery\"") == true)
       XCTAssertTrue(requirement?.contains("ABCDE12345") == true)
     }
   }

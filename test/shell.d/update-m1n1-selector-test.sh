@@ -110,9 +110,9 @@ for shell in "${shells[@]}"; do
 done
 
 # /etc/default/update-m1n1 is sigmaos-mac-boot's packaged file (AaryanSinghChauhan09/
-# sigmaos-mac-pkgs 2dc0ad6, sigmaos-mac-boot/files/etc/default/update-m1n1)
+# sigmaos-mac-pkgs 2196bd3, sigmaos-mac-boot/files/etc/default/update-m1n1)
 # unchanged, followed by the block that sources the selector.
-packaged_sha=2dc3d768210e78a0ee258703c81d28389f9e00df96509acdc5f40449b4a78a33
+packaged_sha=d3ce99762bc7a959ff739ed957f355dafc966f6eab10911466cb57f77884e7fc
 [[ $(head -n 14 "$default" | shasum -a 256 | cut -d' ' -f1) == "$packaged_sha" ]] ||
   fail "/etc/default/update-m1n1 starts with sigmaos-mac-boot's packaged file unchanged"
 grep -qxF "  . $installed_selector" "$default" ||

@@ -25,5 +25,5 @@ public enum InstallerProductIdentity {
   public static let helperWorkingDirectory =
     "/var/db/" + appIdentifier
   public static let clientRequirementEnvironmentVariable =
-    "OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT"
+    "SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT"
 }

@@ -123,7 +123,7 @@
         attributes: [.posixPermissions: 0o700])
       let info: [String: Any] = [
         "CFBundleExecutable": "OmarchyRecovery",
-        "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+        "CFBundleIdentifier": "org.aurorasilicon.sigmaos.recovery.recovery",
         "CFBundlePackageType": "APPL",
         "CFBundleDisplayName": InstallerProductIdentity.appName,
         "OmarchyRecoveryBuildMode": "recovery",
@@ -405,7 +405,7 @@
       imageNativeRecovery: Bool = false
     ) throws -> HandoffFixture {
       let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-handoff-tests-\(UUID().uuidString.lowercased())",
+        "sigmaos-handoff-tests-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
       try FileManager.default.createDirectory(
@@ -451,7 +451,7 @@
       )
       let payloadArtifact = try artifact(
         role: "payload",
-        name: "omarchy.img.zst",
+        name: "sigmaos.img.zst",
         data: payload
       )
       let repairArtifact = try artifact(

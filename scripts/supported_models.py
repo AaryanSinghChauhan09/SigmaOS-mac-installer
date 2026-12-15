@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Macs every Omarchy Mac catalog must enable, and the ones it must refuse.
+"""The Macs every SigmaOS Mac catalog must enable, and the ones it must refuse.
 
 `supported-models.json` is the single list: every M1, M2 and M3 Mac the
 pinned engine can inspect, and the MacBook Neo, all installed from the one
@@ -45,7 +45,7 @@ def developer_boards(path: Path = MANIFEST) -> dict[str, str]:
     return dict(json.loads(path.read_text()).get("developer", {}))
 
 def untested(path: Path = MANIFEST) -> dict[str, str]:
-    """Supported Macs no Omarchy image has been installed on yet, each with
+    """Supported Macs no SigmaOS image has been installed on yet, each with
     the note a catalog shows for it."""
     supported, _ = load(path)
     notes = json.loads(path.read_text()).get("untested", {})

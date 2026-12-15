@@ -1,8 +1,8 @@
 #!/bin/bash
 
 # Resolves, once, every moving input an Apple Silicon image is built from: the
-# signed candidate set (or, in channel mode, the set the Omarchy channel's
-# database names), the Omarchy package channel's database, the asahi-alarm
+# signed candidate set (or, in channel mode, the set the SigmaOS channel's
+# database names), the SigmaOS package channel's database, the asahi-alarm
 # database, the Arch Linux ARM databases and the Arch Linux ARM root
 # filesystem. The record pins each by sha256 and names the servers they come
 # from, so every build from it installs the same bytes or stops.
@@ -14,18 +14,18 @@ ALARM_REPOSITORIES=(core extra alarm aur)
 ALARM_ROOTFS_URL=https://ca.us.mirror.archlinuxarm.org/os/ArchLinuxARM-aarch64-latest.tar.gz
 ALARM_KEY_URL=https://raw.githubusercontent.com/archlinuxarm/archlinuxarm-keyring/91e6b11698f8df66042d56aaa56fbe9c9263847d/packager/builder.asc
 ALARM_KEY_FINGERPRINT=68B3537F39A313B3E574D06777193F152BDBE6A6
-DEFAULT_OMARCHY_SERVER='https://pkgs.omarchy.org/%s/$arch'
+DEFAULT_SIGMAOS_SERVER='https://pkgs.sigmaos.org/%s/$arch'
 DEFAULT_ASAHI_ALARM_SERVER=https://github.com/asahi-alarm/asahi-alarm/releases/download/aarch64
 DEFAULT_ALARM_SERVER='https://ca.us.mirror.archlinuxarm.org/$arch/$repo'
 # The rc lane builds from the Arch Linux ARM snapshot the rc mirror list serves.
-RC_ALARM_SERVER='https://arm-rc-mirror.omarchy.org/$arch/$repo'
+RC_ALARM_SERVER='https://arm-rc-mirror.sigmaos.org/$arch/$repo'
 # The stable lane builds from the snapshot the stable mirror list serves.
-STABLE_ALARM_SERVER='https://arm-stable-mirror.omarchy.org/$arch/$repo'
+STABLE_ALARM_SERVER='https://arm-stable-mirror.sigmaos.org/$arch/$repo'
 
 usage() {
   cat <<'USAGE'
 Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--channel edge|rc|stable] [--recovery-app DIR]
-         [--release-tag TAG [--mac-revision N]] [--omarchy-server URL] [--asahi-alarm-server URL] [--alarm-server URL] [--cache DIR]
+         [--release-tag TAG [--mac-revision N]] [--sigmaos-server URL] [--asahi-alarm-server URL] [--alarm-server URL] [--cache DIR]
        bin/mac-image-inputs check FILE
        bin/mac-image-inputs rootfs FILE DEST [--cache DIR]
        bin/mac-image-inputs dbs FILE DEST [--cache DIR]
@@ -37,17 +37,17 @@ Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--c
               FILE. --cache keeps the databases and root filesystem for builds.
               --channel names the lane (default edge); a lane the trust
               policy does not enable is refused before any download.
-              rc and stable need --release-tag, the omacom/omarchy tag they
+              rc and stable need --release-tag, the AaryanSinghChauhan09/sigmaos tag they
               build (v4.5.0-rc2, v4.5.0), and take --mac-revision (1 to 999,
-              default 1); edge takes neither. The Omarchy server defaults to
-              the lane's mirror on pkgs.omarchy.org, the Arch Linux ARM server
+              default 1); edge takes neither. The SigmaOS server defaults to
+              the lane's mirror on pkgs.sigmaos.org, the Arch Linux ARM server
               to the lane's mirror for rc and stable; an rc or stable record
               names no server of another lane, nor rolling Arch Linux ARM.
               URLs may use pacman's $arch and $repo.
               --channel-set builds from the channel itself (a public image):
-              the set is what the pinned omarchy.db names for the trust
+              the set is what the pinned sigmaos.db names for the trust
               policy's channel runtime and boot packages, each archive checked
-              against that database and the Omarchy package key
+              against that database and the SigmaOS package key
               (builder/channel_set.py); the record names it channel_set=.
               --recovery-app DIR pins the native Recovery build inventory;
               supply that directory again to build-mac-image. A channel set
@@ -58,7 +58,7 @@ Usage: bin/mac-image-inputs resolve FILE (--candidates DIR | --channel-set) [--c
   dbs         put each database the record pins in the directory DEST, as
               <repository>.db, from --cache or the record's servers
   packages    put a channel record's set archives and their signatures in the
-              empty directory DEST, from --cache or the Omarchy server (they
+              empty directory DEST, from --cache or the SigmaOS server (they
               are verified by the build, not here)
   candidates  download the release a candidate MANIFEST names into the empty
               directory DEST with gh (the files are verified by resolve and the
@@ -101,7 +101,7 @@ record_body() {
     printf 'candidate_receipt_sha256=%s\ncandidate_manifest_sha256=%s\n' "$candidate_receipt" "$candidate_manifest"
   fi
   [[ -z ${recovery_app_manifest:-} ]] || printf 'recovery_app_manifest_sha256=%s\n' "$recovery_app_manifest"
-  printf 'omarchy_channel=%s\nomarchy_server=%s\nomarchy_db_sha256=%s\n' "$omarchy_channel" "$omarchy_server" "$omarchy_db"
+  printf 'sigmaos_channel=%s\nsigmaos_server=%s\nsigmaos_db_sha256=%s\n' "$sigmaos_channel" "$sigmaos_server" "$sigmaos_db"
   [[ -z ${release_tag:-} ]] || printf 'release_tag=%s\nmac_revision=%s\n' "$release_tag" "$mac_revision"
   printf 'asahi_alarm_server=%s\nasahi_alarm_db_sha256=%s\n' "$asahi_alarm_server" "$asahi_alarm_db"
   printf 'alarm_server=%s\n' "$alarm_server"
@@ -114,14 +114,14 @@ record_body() {
 declare -A alarm_db=()
 
 # LANE's install-contract inputs for the release tag TAG, if any
-# (OMARCHY_MIRROR=... lines), or the reason the trust policy refuses them.
+# (SIGMAOS_MIRROR=... lines), or the reason the trust policy refuses them.
 lane_inputs() {
   python3 "$ROOT/builder/channel_set.py" lane --lane "$1" ${2:+--release-tag "$2"}
 }
 
 # Whether the server URL is edge's: its packages or its Arch Linux ARM mirror.
 from_edge() {
-  [[ $1 == */edge/* || $1 == https://arm-mirror.omarchy.org/* ]]
+  [[ $1 == */edge/* || $1 == https://arm-mirror.sigmaos.org/* ]]
 }
 
 # An rc or stable image's servers are its lane's: nothing it installs or names
@@ -129,15 +129,15 @@ from_edge() {
 # snapshot rather than the rolling upstream.
 check_release_servers() {
   local server other kind
-  [[ $omarchy_channel != edge ]] || return 0
-  if [[ $omarchy_channel == rc ]]; then other=stable kind="an rc image"; else other=rc kind="a stable image"; fi
-  for server in "$omarchy_server" "$asahi_alarm_server" "$alarm_server"; do
+  [[ $sigmaos_channel != edge ]] || return 0
+  if [[ $sigmaos_channel == rc ]]; then other=stable kind="an rc image"; else other=rc kind="a stable image"; fi
+  for server in "$sigmaos_server" "$asahi_alarm_server" "$alarm_server"; do
     ! from_edge "$server" || fail "$kind takes nothing from edge: $server"
-    [[ $server != */$other/* && $server != https://arm-$other-mirror.omarchy.org/* ]] ||
+    [[ $server != */$other/* && $server != https://arm-$other-mirror.sigmaos.org/* ]] ||
       fail "$kind takes nothing from $other: $server"
   done
-  [[ $alarm_server == https://arm-$omarchy_channel-mirror.omarchy.org/* ]] ||
-    fail "$kind takes Arch Linux ARM from its frozen snapshot, not $alarm_server"
+  [[ $alarm_server == https://arm-$sigmaos_channel-mirror.sigmaos.org/* ]] ||
+    fail "$kind takes SigmaOS ARM from its frozen snapshot, not $alarm_server"
 }
 
 valid_server() {
@@ -167,9 +167,9 @@ load_record() {
       channel_signer) channel_signer=$value ;;
       channel_manifest_sha256) channel_manifest=$value ;;
       recovery_app_manifest_sha256) recovery_app_manifest=$value ;;
-      omarchy_channel) omarchy_channel=$value ;;
-      omarchy_server) omarchy_server=$value ;;
-      omarchy_db_sha256) omarchy_db=$value ;;
+      sigmaos_channel) sigmaos_channel=$value ;;
+      sigmaos_server) sigmaos_server=$value ;;
+      sigmaos_db_sha256) sigmaos_db=$value ;;
       release_tag) release_tag=$value ;;
       mac_revision) mac_revision=$value ;;
       asahi_alarm_server) asahi_alarm_server=$value ;;
@@ -184,16 +184,16 @@ load_record() {
     esac
   done <"$file"
   [[ ${resolved_at:-} =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$ &&
-    ${omarchy_channel:-} =~ ^(edge|rc|stable)$ && ${omarchy_db:-} =~ $hex ]] || fail "$file is not an inputs record"
+    ${sigmaos_channel:-} =~ ^(edge|rc|stable)$ && ${sigmaos_db:-} =~ $hex ]] || fail "$file is not an inputs record"
   [[ -z ${recovery_app_manifest:-} || $recovery_app_manifest =~ $hex ]] || fail "invalid Recovery app digest"
-  lane_inputs "$omarchy_channel" "${release_tag:-}" >/dev/null || exit 1
+  lane_inputs "$sigmaos_channel" "${release_tag:-}" >/dev/null || exit 1
   [[ ( -z ${release_tag:-} && -z ${seen[mac_revision]:-} ) || ${mac_revision:-} =~ ^[1-9][0-9]{0,2}$ ]] ||
     fail "$file is not an inputs record"
   # Either a candidate set or a channel set, never parts of both. A channel set
   # is named for its channel and the database it was resolved from.
   if [[ -n ${channel_set:-} ]]; then
     [[ -z ${candidate_set:-}${candidate_source_commit:-}${candidate_signer:-}${candidate_receipt:-}${candidate_manifest:-} &&
-      $channel_set == "omarchy-$omarchy_channel-${omarchy_db:0:12}" &&
+      $channel_set == "sigmaos-$sigmaos_channel-${sigmaos_db:0:12}" &&
       ${channel_signer:-} =~ ^[0-9A-F]{40}$ && ${channel_manifest:-} =~ $hex ]] || fail "$file is not an inputs record"
   else
     [[ -z ${channel_signer:-}${channel_manifest:-} &&
@@ -202,7 +202,7 @@ load_record() {
       ${candidate_signer:-} =~ ^[0-9A-F]{40}$ &&
       ${candidate_receipt:-} =~ $hex && ${candidate_manifest:-} =~ $hex ]] || fail "$file is not an inputs record"
   fi
-  for value in "${omarchy_server:-}" "${asahi_alarm_server:-}" "${alarm_server:-}"; do
+  for value in "${sigmaos_server:-}" "${asahi_alarm_server:-}" "${alarm_server:-}"; do
     valid_server "$value" || fail "$file is not an inputs record"
   done
   for value in "${asahi_alarm_db:-}" "${alarm_rootfs:-}"; do
@@ -225,7 +225,7 @@ db_url() {
 # Lines of "repository url sha256" for every database the record pins.
 pinned_dbs() {
   local repository
-  printf 'omarchy %s %s\n' "$(db_url "$omarchy_server" omarchy)" "$omarchy_db"
+  printf 'sigmaos %s %s\n' "$(db_url "$sigmaos_server" sigmaos)" "$sigmaos_db"
   printf 'asahi-alarm %s %s\n' "$(db_url "$asahi_alarm_server" asahi-alarm)" "$asahi_alarm_db"
   for repository in "${ALARM_REPOSITORIES[@]}"; do
     printf '%s %s %s\n' "$repository" "$(db_url "$alarm_server" "$repository")" "${alarm_db[$repository]}"
@@ -256,11 +256,11 @@ fetch_rootfs() {
 
 # The channel set's archives and signatures, named by the database DB, into the
 # empty directory DEST: from CACHE's pkg/ when it holds them, else from the
-# Omarchy server. Nothing here is trusted; channel_set.py verifies them.
+# SigmaOS server. Nothing here is trusted; channel_set.py verifies them.
 fetch_channel_packages() {
-  local db=$1 dest=$2 server=${omarchy_server//\$arch/aarch64} filename name filenames
-  server=${server//\$repo/omarchy}
-  filenames=$(python3 "$ROOT/builder/channel_set.py" files --db "$db" --lane "$omarchy_channel") ||
+  local db=$1 dest=$2 server=${sigmaos_server//\$arch/aarch64} filename name filenames
+  server=${server//\$repo/sigmaos}
+  filenames=$(python3 "$ROOT/builder/channel_set.py" files --db "$db" --lane "$sigmaos_channel") ||
     fail "the channel database names no set"
   while read -r filename; do
     for name in "$filename" "$filename.sig"; do
@@ -294,14 +294,14 @@ resolve() {
   fi
 
   mkdir "$work/db"
-  download "$(db_url "$omarchy_server" omarchy)" "$work/db/omarchy.db" || fail "could not download omarchy.db"
-  omarchy_db=$(sha256_of "$work/db/omarchy.db")
+  download "$(db_url "$sigmaos_server" sigmaos)" "$work/db/sigmaos.db" || fail "could not download sigmaos.db"
+  sigmaos_db=$(sha256_of "$work/db/sigmaos.db")
   if [[ -n $channel_mode ]]; then
     mkdir "$work/packages"
-    fetch_channel_packages "$work/db/omarchy.db" "$work/packages"
-    described=$(python3 "$ROOT/builder/channel_set.py" describe --db "$work/db/omarchy.db" --lane "$omarchy_channel" \
+    fetch_channel_packages "$work/db/sigmaos.db" "$work/packages"
+    described=$(python3 "$ROOT/builder/channel_set.py" describe --db "$work/db/sigmaos.db" --lane "$sigmaos_channel" \
       ${release_tag:+--release-tag "$release_tag"} --packages "$work/packages") ||
-      fail "the channel set in omarchy.db does not verify"
+      fail "the channel set in sigmaos.db does not verify"
     channel_set=$(sed -n 's/^set=//p' <<<"$described")
     channel_signer=$(sed -n 's/^signer=//p' <<<"$described")
     channel_manifest=$(sed -n 's/^manifest_sha256=//p' <<<"$described")
@@ -342,12 +342,12 @@ case $mode in
 esac
 
 positionals=()
-cache="" candidates="" channel_mode="" channel=edge omarchy_server="" asahi_alarm_server=$DEFAULT_ASAHI_ALARM_SERVER
+cache="" candidates="" channel_mode="" channel=edge sigmaos_server="" asahi_alarm_server=$DEFAULT_ASAHI_ALARM_SERVER
 alarm_server="" release_tag="" mac_revision=""
 recovery_app=""
 while (($#)); do
   case $1 in
-    --cache|--candidates|--channel|--recovery-app|--omarchy-server|--asahi-alarm-server|--alarm-server|--release-tag|--mac-revision)
+    --cache|--candidates|--channel|--recovery-app|--sigmaos-server|--asahi-alarm-server|--alarm-server|--release-tag|--mac-revision)
       (($# > 1)) && [[ -n $2 ]] || usage_error "$1 requires a value"
       [[ $mode == resolve || ( $1 == --cache && ( $mode == rootfs || $mode == dbs || $mode == packages ) ) ]] ||
         usage_error "$1 does not apply to $mode"
@@ -359,7 +359,7 @@ while (($#)); do
           [[ $2 == edge || $2 == rc || $2 == stable ]] || usage_error "the channel must be edge, rc or stable"
           channel=$2
           ;;
-        --omarchy-server) omarchy_server=$2 ;;
+        --sigmaos-server) sigmaos_server=$2 ;;
         --release-tag) release_tag=$2 ;;
         --mac-revision) mac_revision=$2 ;;
         --asahi-alarm-server) asahi_alarm_server=$2 ;;
@@ -396,16 +396,16 @@ case $mode in
     else
       [[ -n $candidates && -d $candidates ]] || usage_error "--candidates names no directory"
     fi
-    omarchy_channel=$channel
+    sigmaos_channel=$channel
     # shellcheck disable=SC2059
-    [[ -n $omarchy_server ]] || printf -v omarchy_server "$DEFAULT_OMARCHY_SERVER" "$(sed -n 's/^OMARCHY_MIRROR=//p' <<<"$contract")"
+    [[ -n $sigmaos_server ]] || printf -v sigmaos_server "$DEFAULT_SIGMAOS_SERVER" "$(sed -n 's/^SIGMAOS_MIRROR=//p' <<<"$contract")"
     if [[ -z $alarm_server && $channel == rc ]]; then
       alarm_server=$RC_ALARM_SERVER
     elif [[ -z $alarm_server && $channel == stable ]]; then
       alarm_server=$STABLE_ALARM_SERVER
     fi
     alarm_server=${alarm_server:-$DEFAULT_ALARM_SERVER}
-    for value in "$omarchy_server" "$asahi_alarm_server" "$alarm_server"; do
+    for value in "$sigmaos_server" "$asahi_alarm_server" "$alarm_server"; do
       valid_server "$value" || usage_error "not an https server URL: $value"
     done
     check_release_servers
@@ -453,14 +453,14 @@ case $mode in
     dest=${positionals[1]}
     [[ -n ${channel_set:-} ]] || fail "${positionals[0]} names a candidate set, not a channel set"
     [[ -d $dest && -z $(ls -A "$dest") ]] || fail "$dest is not an empty directory"
-    if [[ -n $cache && -f $cache/db/$omarchy_db.db ]]; then
-      cp "$cache/db/$omarchy_db.db" "$work/omarchy.db"
+    if [[ -n $cache && -f $cache/db/$sigmaos_db.db ]]; then
+      cp "$cache/db/$sigmaos_db.db" "$work/sigmaos.db"
     else
-      download "$(db_url "$omarchy_server" omarchy)" "$work/omarchy.db" || fail "could not download omarchy.db"
+      download "$(db_url "$sigmaos_server" sigmaos)" "$work/sigmaos.db" || fail "could not download sigmaos.db"
     fi
-    [[ $(sha256_of "$work/omarchy.db") == "$omarchy_db" ]] ||
-      fail "omarchy.db is not the database the inputs pin (its server moved on); resolve again"
-    fetch_channel_packages "$work/omarchy.db" "$dest"
+    [[ $(sha256_of "$work/sigmaos.db") == "$sigmaos_db" ]] ||
+      fail "sigmaos.db is not the database the inputs pin (its server moved on); resolve again"
+    fetch_channel_packages "$work/sigmaos.db" "$dest"
     ;;
   candidates)
     manifest=${positionals[0]} dest=${positionals[1]}

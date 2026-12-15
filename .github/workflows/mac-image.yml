@@ -17,7 +17,7 @@ name: Mac image
 # (its handoff needs the app's install configuration on the stub), so the
 # image job pins the app's inventory in the inputs record (--recovery-app),
 # stages it into the ESP (esp/aurora/recovery/) and declares
-# recovery_gui: sigmaos-native-v1 in installer_data.json. The builder and
+# recovery_gui: omarchy-native-v1 in installer_data.json. The builder and
 # mac-image-check refuse a channel image without it.
 #
 # Started by hand, or called by the release pipeline (mac-release-pipeline.yml,
@@ -187,7 +187,7 @@ jobs:
           for check in provenance descriptor; do
             python3 image-builder/bin/mac-image-check "$check" "$LANE" "$WORK/out"
           done
-          jq -e '.os_list[0].recovery_gui == "sigmaos-native-v1"' "$WORK/out/installer_data.json" >/dev/null
+          jq -e '.os_list[0].recovery_gui == "omarchy-native-v1"' "$WORK/out/installer_data.json" >/dev/null
           # Channel packages were verified after install from pacman's cache (builder/channel_set.py verify-installed).
           grep -h '^verified=' "$WORK/out/logs/packages.log"
           echo "signatures in the package cache: $(find "$WORK/cache/pkg" -name '*.sig' | wc -l)"

@@ -70,7 +70,7 @@
 	<key>IOKitSize</key>
 	<integer>2499805184</integer>
 	<key>IORegistryEntryName</key>
-	<string>Omarchy</string>
+	<string>SigmaOS</string>
 	<key>Internal</key>
 	<true/>
 	<key>Locked</key>
@@ -80,7 +80,7 @@
 	<key>MediaType</key>
 	<string>Generic</string>
 	<key>MountPoint</key>
-	<string>/Volumes/Omarchy</string>
+	<string>/Volumes/SigmaOS</string>
 	<key>OSInternalMedia</key>
 	<false/>
 	<key>ParentWholeDisk</key>
@@ -167,7 +167,7 @@
 	<key>VolumeAllocationBlockSize</key>
 	<integer>4096</integer>
 	<key>VolumeName</key>
-	<string>Omarchy</string>
+	<string>SigmaOS</string>
 	<key>VolumeSize</key>
 	<integer>0</integer>
 	<key>VolumeUUID</key>

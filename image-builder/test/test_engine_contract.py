@@ -23,8 +23,8 @@ import fixtures  # noqa: E402
 
 ROOT = fixtures.ROOT
 ENGINE = ROOT.parent / "Engine"
-NAME = "omarchy-2026.10.14-aarch64-apple-silicon-mac-edge-os-package.zip"
-LAB_NAME = "omarchy-2026.10.14-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
+NAME = "sigmaos-2026.10.14-aarch64-apple-silicon-mac-edge-os-package.zip"
+LAB_NAME = "sigmaos-2026.10.14-aarch64-apple-silicon-mac-edge-lab-os-package.zip"
 
 _loader = importlib.machinery.SourceFileLoader("mac_image_check", str(ROOT / "bin/mac-image-check"))
 check = importlib.util.module_from_spec(importlib.util.spec_from_loader("mac_image_check", _loader))

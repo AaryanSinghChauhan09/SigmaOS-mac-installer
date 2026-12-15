@@ -6,7 +6,7 @@
 
   final class DiskutilInstallConfMountTests: XCTestCase {
     private let destination = URL(
-      fileURLWithPath: "/private/var/run/omarchy-mount-test", isDirectory: true)
+      fileURLWithPath: "/private/var/run/sigmaos-mount-test", isDirectory: true)
 
     func testAlreadyMountedESPIsVerifiedBeforeReuse() throws {
       let disk = MountFixture(mountPoint: "/Volumes/EFI - OMARC")

@@ -34,12 +34,12 @@ def filler(seed: str, size: int) -> bytes:
 
 def make(out: Path, size: int, seed: str, build: str = "") -> tuple[str, str]:
     out.mkdir(parents=True, exist_ok=True)
-    zip_name = f"omarchy-{DATE}-aarch64-apple-silicon-mac-edge-os-package.zip"
+    zip_name = f"sigmaos-{DATE}-aarch64-apple-silicon-mac-edge-os-package.zip"
     payload = filler(seed + build, size)
     sha256 = hashlib.sha256(payload).hexdigest()
     (out / zip_name).write_bytes(payload)
     (out / f"{zip_name}.sha256").write_text(f"{sha256}  {zip_name}\n")
-    name = f"omarchy-mac-edge-{DATE}-{hashlib.sha256(seed.encode()).hexdigest()[:12]}-{sha256[:12]}"
+    name = f"sigmaos-mac-edge-{DATE}-{hashlib.sha256(seed.encode()).hexdigest()[:12]}-{sha256[:12]}"
     for record in RECORDS:
         (out / record).write_text(f"fixture {record} for {name}\n")
     return name, sha256

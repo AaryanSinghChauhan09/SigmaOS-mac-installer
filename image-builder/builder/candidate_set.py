@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify and freeze a signed Apple Silicon candidate set; never trust artifact-supplied keys.
 
-A set is the directory the candidate-set tool of omacom/omarchy-mac-pkgs signs:
+A set is the directory the candidate-set tool of AaryanSinghChauhan09/sigmaos-mac-pkgs signs:
 manifest.json, signing.json and signing.json.sig, and each package archive
 with its detached .sig. Trust comes only from candidate-trust/ beside this
 file: the signer's fingerprints, the digest of its public key and the package
@@ -9,23 +9,23 @@ set the plan names. The key file that travels with a set is never read.
 
 Besides the runtime and boot packages the plan names, a set may carry the
 rest of the Apple default set's closure that the Apple repository order takes
-from an Omarchy channel. Those, the boot packages and the boot package the
+from an SigmaOS channel. Those, the boot packages and the boot package the
 policy allows may come from that channel instead of a pull request build or
 the source commit; each is still signed by the set's key.
 
-The platform packages (omarchy-mac, omarchy-mac-boot) are versioned apart from
+The platform packages (sigmaos-mac, sigmaos-mac-boot) are versioned apart from
 the runtime, so a set may carry them built from their own commit of a platform
-repository (the policy's platform_repositories: omacom/omarchy-mac-pkgs, their
+repository (the policy's platform_repositories: AaryanSinghChauhan09/sigmaos-mac-pkgs, their
 home, or the source repository they moved from). It says so in its signed
 manifest, one entry per such package:
 
-  "platform_sources": {"omarchy-mac": "<commit>", "omarchy-mac-boot": "<commit>"}
+  "platform_sources": {"sigmaos-mac": "<commit>", "sigmaos-mac-boot": "<commit>"}
 
 Each declared package must name that commit as its source and carry it as its
 source revision. Any other runtime package from another commit is refused.
 
-The runtime's source is the policy's source_repositories: omacom/omarchy, where
-it lives since omacom/omarchy#14431, or omacom/omarchy-mac, the fork sets named
+The runtime's source is the policy's source_repositories: AaryanSinghChauhan09/sigmaos, where
+it lives since AaryanSinghChauhan09/sigmaos#14431, or AaryanSinghChauhan09/sigmaos-mac, the fork sets named
 before that (it serves the same commits).
 
   candidate_set.py import --input DIR --output DIR --receipt-sha256 HEX
@@ -48,20 +48,20 @@ TRUST = Path(__file__).resolve().parent / 'candidate-trust'
 HEX40 = re.compile(r'[0-9a-f]{40}')
 HEX64 = re.compile(r'[0-9a-f]{64}')
 ARCHIVE = re.compile(r'[A-Za-z0-9@._+:-]+\.pkg\.tar\.(xz|zst)')
-# The runtime's Apple package list: omarchy-aarch64-apple.packages, named for
-# the platform (omacom/omarchy e1b0e5e9b), else an older runtime's
-# omarchy-apple-silicon.packages, else an even older one's omarchy-apple.packages.
-APPLE_LISTS = ('usr/share/omarchy/install/omarchy-aarch64-apple.packages',
-               'usr/share/omarchy/install/omarchy-apple-silicon.packages',
-               'usr/share/omarchy/install/omarchy-apple.packages')
-NO_APPLE_LIST = ('ships no Apple package list (omarchy-aarch64-apple.packages, '
-                 'omarchy-apple-silicon.packages or omarchy-apple.packages)')
+# The runtime's Apple package list: sigmaos-aarch64-apple.packages, named for
+# the platform (AaryanSinghChauhan09/sigmaos e1b0e5e9b), else an older runtime's
+# sigmaos-apple-silicon.packages, else an even older one's sigmaos-apple.packages.
+APPLE_LISTS = ('usr/share/sigmaos/install/sigmaos-aarch64-apple.packages',
+               'usr/share/sigmaos/install/sigmaos-apple-silicon.packages',
+               'usr/share/sigmaos/install/sigmaos-apple.packages')
+NO_APPLE_LIST = ('ships no Apple package list (sigmaos-aarch64-apple.packages, '
+                 'sigmaos-apple-silicon.packages or sigmaos-apple.packages)')
 # Where each runtime package records the commit it was built from.
 REVISION_FILES = {
-    'omarchy': 'usr/share/doc/omarchy/source-revision',
-    'omarchy-settings': 'usr/share/doc/omarchy-settings/source-revision',
-    'omarchy-mac': 'usr/share/omarchy-mac/source-revision',
-    'omarchy-mac-boot': 'usr/share/omarchy-mac/boot-source-revision',
+    'sigmaos': 'usr/share/doc/sigmaos/source-revision',
+    'sigmaos-settings': 'usr/share/doc/sigmaos-settings/source-revision',
+    'sigmaos-mac': 'usr/share/sigmaos-mac/source-revision',
+    'sigmaos-mac-boot': 'usr/share/sigmaos-mac/boot-source-revision',
 }
 # Boot payloads the image is assembled and inspected from, and the one package
 # that may carry each: every Mac boots the Aurora stack. These are the default
@@ -72,10 +72,10 @@ REQUIRED_OWNERS = {
     STAGE2: 'm1n1-aurora',
     'usr/share/m1n1-aurora/stage1/m1n1-raw.bin': 'm1n1-aurora',
     'usr/lib/asahi-boot/u-boot-nodtb.bin': 'uboot-aurora',
-    'usr/lib/omarchy/initcpio/omarchy-mac-encrypt': 'omarchy-mac-boot',
-    'usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot': 'omarchy-mac-boot',
+    'usr/lib/sigmaos/initcpio/sigmaos-mac-encrypt': 'sigmaos-mac-boot',
+    'usr/lib/sigmaos/mac-first-boot/sigmaos-mac-first-boot': 'sigmaos-mac-boot',
     'usr/share/libalpm/scripts/limine-apple-gate': 'limine-mkinitcpio-hook',
-    'usr/share/omarchy/default/limine/limine.conf': 'omarchy-settings',
+    'usr/share/sigmaos/default/limine/limine.conf': 'sigmaos-settings',
 }
 # The boot loader packages and the raw Stage 1 each ships, which the image
 # stages as the MacBook Neo's esp/aurora/stage1-j700.bin. Each installs its
@@ -127,8 +127,8 @@ def required_owners(loader):
     return owners
 
 
-# A package the set took from an Omarchy channel's aarch64 repository, by its own file name.
-CHANNEL_URL = re.compile(r'https://pkgs\.omarchy\.org/(edge|rc|stable)/aarch64/([^/]+)')
+# A package the set took from an SigmaOS channel's aarch64 repository, by its own file name.
+CHANNEL_URL = re.compile(r'https://pkgs\.sigmaos\.org/(edge|rc|stable)/aarch64/([^/]+)')
 BAD_STATUS = re.compile(r'\b(BADSIG|ERRSIG|REVKEYSIG|EXPKEYSIG|EXPSIG|KEYREVOKED|KEYEXPIRED|SIGEXPIRED)\b')
 
 
@@ -296,7 +296,7 @@ def verify_payloads(payloads, policy, loader=DEFAULT_BOOT_LOADER):
     names = {PurePosixPath(path).name for path in dtbs}
     missing = [tree for tree in policy['device_trees'] if f'{tree}.dtb' not in names]
     require(not missing, 'linux-aurora lacks the device trees of ' + ', '.join(missing))
-    require(not any('omarchy-arm-repository.key' in path for path in owners), 'a fork repository key is in the set')
+    require(not any('sigmaos-arm-repository.key' in path for path in owners), 'a fork repository key is in the set')
     return owners
 
 
@@ -399,15 +399,15 @@ def snapshot(root, destination, receipt_sha256, source_commit, manifest_sha256=N
             payloads[name] = payload_paths(path)
             fields_of[name] = fields
         verify_payloads(payloads, policy)
-        require(versions['omarchy'] == versions['omarchy-settings'], 'mixed desktop versions')
-        settings_pin = 'omarchy-settings=' + versions['omarchy-settings'].rsplit('-', 1)[0]
-        require(settings_pin in fields_of['omarchy'].get('depend', []), 'missing settings version pin')
-        for name in ('omarchy-mac', 'omarchy-mac-boot'):
-            pins = [d for d in fields_of[name].get('depend', []) if d.startswith('omarchy=')]
-            require(all(pin[len('omarchy='):] in (versions['omarchy'], versions['omarchy'].rsplit('-', 1)[0])
-                        for pin in pins), f'{name} pins another omarchy')
-        _, apple = apple_list(destination / next(p['filename'] for p in packages if p['name'] == 'omarchy'))
-        require({'omarchy-mac', 'omarchy-mac-boot'} <= {line.strip() for line in apple.splitlines()},
+        require(versions['sigmaos'] == versions['sigmaos-settings'], 'mixed desktop versions')
+        settings_pin = 'sigmaos-settings=' + versions['sigmaos-settings'].rsplit('-', 1)[0]
+        require(settings_pin in fields_of['sigmaos'].get('depend', []), 'missing settings version pin')
+        for name in ('sigmaos-mac', 'sigmaos-mac-boot'):
+            pins = [d for d in fields_of[name].get('depend', []) if d.startswith('sigmaos=')]
+            require(all(pin[len('sigmaos='):] in (versions['sigmaos'], versions['sigmaos'].rsplit('-', 1)[0])
+                        for pin in pins), f'{name} pins another sigmaos')
+        _, apple = apple_list(destination / next(p['filename'] for p in packages if p['name'] == 'sigmaos'))
+        require({'sigmaos-mac', 'sigmaos-mac-boot'} <= {line.strip() for line in apple.splitlines()},
                 'the Apple package list lacks the add-on or boot package')
     summary = {
         'schema': 1,

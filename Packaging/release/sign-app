@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sign an installer app assembled by build-app.sh with OMARCHY_APP_SIGNING_IDENTITY=none,
+# Sign an installer app assembled by build-app.sh with SIGMAOS_APP_SIGNING_IDENTITY=none,
 # inside-out: the Recovery template, the restore-image decoder in
 # Contents/Helpers and the privileged helper, each under its own identifier,
 # then the app. Never --deep: each piece of code gets exactly its own signature
@@ -74,7 +74,7 @@ if (( ! verify_only )); then
     codesign "${sign_arguments[@]}" "$recovery"
     recovery_hash=$(codesign --display --verbose=4 "$recovery" 2>&1 | sed -n 's/^CDHash=//p')
     [[ $recovery_hash =~ ^[0-9a-f]{40,64}$ ]] || fail "cannot identify the signed Recovery template"
-    plutil -replace EnvironmentVariables.OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT \
+    plutil -replace EnvironmentVariables.SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT \
       -string "cdhash H\"$recovery_hash\"" \
       "$app/Contents/Library/LaunchDaemons/$INSTALLER_HELPER_IDENTIFIER.plist"
   fi
@@ -88,7 +88,7 @@ codesign --verify --strict -R="$helper_requirement" "$helper"
 codesign --verify --strict -R="$restore_image_requirement" "$restore_image"
 codesign --verify --strict -R="$app_requirement" "$app"
 if [[ -d $recovery ]]; then
-  recovery_requirement=$(plutil -extract EnvironmentVariables.OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT raw -o - \
+  recovery_requirement=$(plutil -extract EnvironmentVariables.SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT raw -o - \
     "$app/Contents/Library/LaunchDaemons/$INSTALLER_HELPER_IDENTIFIER.plist")
   [[ $recovery_requirement == "cdhash H"* ]] || fail "missing Recovery-template identity"
   codesign --verify --deep --strict -R="$recovery_requirement" "$recovery"

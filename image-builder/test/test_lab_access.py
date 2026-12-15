@@ -71,8 +71,8 @@ class TreeTest(unittest.TestCase):
               "AuthorizedKeysCommand /usr/bin/userdbctl ssh-authorized-keys %u\nAuthorizedKeysCommandUser root\n")
         write(self.root / "etc/sudoers", "root ALL=(ALL:ALL) ALL\n# %wheel ALL=(ALL:ALL) NOPASSWD: ALL\n", 0o440)
         # What a real image ships: narrow grants and systemd's group rule.
-        write(self.root / "etc/sudoers.d/omarchy-dns",
-              "%wheel ALL=(root) NOPASSWD: /usr/bin/omarchy-dns Cloudflare, /usr/bin/omarchy-dns DHCP\n", 0o440)
+        write(self.root / "etc/sudoers.d/sigmaos-dns",
+              "%wheel ALL=(root) NOPASSWD: /usr/bin/sigmaos-dns Cloudflare, /usr/bin/sigmaos-dns DHCP\n", 0o440)
         write(self.root / "usr/share/polkit-1/rules.d/empower.rules",
               'polkit.addRule(function(action, subject) {\n  if (subject.isInGroup("empower")) {\n'
               "    return polkit.Result.YES;\n  }\n});\n")
@@ -100,8 +100,8 @@ class TreeTest(unittest.TestCase):
         with self.assertRaisesRegex(lab.LabAccessError, "carries lab access"):
             lab.check(self.root, "the image", lab=False)
         found = {path for path, _, _ in lab.findings(self.root)}
-        for path in ("etc/sudoers.d/omarchy-lab", "etc/polkit-1/rules.d/49-omarchy-lab.rules",
-                     "etc/ssh/sshd_config.d/40-omarchy-lab.conf", "etc/omarchy-lab/authorized_keys",
+        for path in ("etc/sudoers.d/sigmaos-lab", "etc/polkit-1/rules.d/49-sigmaos-lab.rules",
+                     "etc/ssh/sshd_config.d/40-sigmaos-lab.conf", "etc/sigmaos-lab/authorized_keys",
                      "etc/systemd/system/multi-user.target.wants/sshd.service"):
             self.assertIn(path, found)
 
@@ -127,7 +127,7 @@ class TreeTest(unittest.TestCase):
             "etc/ssh/sshd_config.d/10-ca.conf": ("TrustedUserCAKeys /etc/ssh/ca.pub\n", 0o644),
             "etc/sudoers.d/zz-setenv": ("maralc ALL=(ALL) NOPASSWD:SETENV: ALL\n", 0o440),
             "etc/NetworkManager/system-connections/lab-thunderbolt.nmconnection": ("[connection]\n", 0o600),
-            "usr/local/bin/omarchy-lab-renamed": ("#!/bin/bash\n", 0o755),
+            "usr/local/bin/sigmaos-lab-renamed": ("#!/bin/bash\n", 0o755),
         }
         for path, content in artifacts.items():
             with self.subTest(path=path):
@@ -167,25 +167,25 @@ class TreeTest(unittest.TestCase):
 
     def test_lab_refuses_an_edited_or_missing_overlay_file(self):
         lab.apply(lab.load(self.lab_dir()), self.root)
-        sudoers = self.root / "etc/sudoers.d/omarchy-lab"
+        sudoers = self.root / "etc/sudoers.d/sigmaos-lab"
         os.chmod(sudoers, 0o640)
         sudoers.write_text("maralc ALL=(ALL) NOPASSWD: ALL\nguest ALL=(ALL) NOPASSWD: ALL\n")
         os.chmod(sudoers, 0o440)
         with self.assertRaisesRegex(lab.LabAccessError, "not the lab overlay's"):
             lab.check(self.root, "the image", lab=True)
         sudoers.unlink()
-        with self.assertRaisesRegex(lab.LabAccessError, "lacks /etc/sudoers.d/omarchy-lab"):
+        with self.assertRaisesRegex(lab.LabAccessError, "lacks /etc/sudoers.d/sigmaos-lab"):
             lab.check(self.root, "the image", lab=True)
 
     def test_lab_needs_its_profile_record(self):
         lab.apply(lab.load(self.lab_dir()), self.root)
         (self.root / lab.PROFILE).unlink()
-        with self.assertRaisesRegex(lab.LabAccessError, "has no /etc/omarchy-lab/profile"):
+        with self.assertRaisesRegex(lab.LabAccessError, "has no /etc/sigmaos-lab/profile"):
             lab.check(self.root, "the image", lab=True)
 
     def test_initramfs(self):
         self.assertEqual(lab.initramfs_findings(["usr/bin/cryptsetup", "etc/crypttab"], b"plain"), [])
-        for members, contents in ((["etc/cryptsetup-keys.d/root.key"], b""), (["etc/omarchy-lab/x"], b""),
+        for members, contents in ((["etc/cryptsetup-keys.d/root.key"], b""), (["etc/sigmaos-lab/x"], b""),
                                   (["root/.ssh/authorized_keys"], b""), (["etc/renamed"], b"x tskey-auth-1 x")):
             with self.subTest(members=members):
                 self.assertTrue(lab.initramfs_findings(members, contents))

@@ -58,7 +58,7 @@ class RecordingDestination(upload.DirectoryDestination):
 
 class UploadTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-mac-upload-test-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-mac-upload-test-"))
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.directory)], check=True))
         self.artifact = self.directory / "artifact"
         self.image, self.sha256 = fixture.make(self.artifact, 3 * PART + 77, "test")
@@ -309,7 +309,7 @@ class UploadTests(unittest.TestCase):
         good = dict(image=self.image, sha256=self.sha256, dry_run=False, run_ids=["123"], part_bytes="")
         upload.check_inputs(**good)
         for message, change in {
-            "not an image name": {"image": "omarchy-mac-edge-latest"},
+            "not an image name": {"image": "sigmaos-mac-edge-latest"},
             # A name from before image ids: a new upload must name its bytes.
             "<package set id>-<image id>": {"image": self.image.rsplit("-", 1)[0]},
             "names image id": {"sha256": "a" * 64},
@@ -323,29 +323,29 @@ class UploadTests(unittest.TestCase):
 
     def test_an_rc_image_named_from_its_tag_is_taken(self):
         # Its name carries no image id: the destination's immutability keeps a respin on a new revision.
-        good = dict(image="omarchy-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
+        good = dict(image="sigmaos-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
                     run_ids=["123"], part_bytes="")
         upload.check_inputs(**good)
-        for image in ("omarchy-mac-4.5.0-rc2-r0-2026.10.28-0123456789ab", "omarchy-mac-v4.5.0-rc2-r1-2026.10.28-0123456789ab",
-                      "omarchy-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab-0123456789ab"):
+        for image in ("sigmaos-mac-4.5.0-rc2-r0-2026.10.28-0123456789ab", "sigmaos-mac-v4.5.0-rc2-r1-2026.10.28-0123456789ab",
+                      "sigmaos-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab-0123456789ab"):
             with self.subTest(image):
                 self.assertRefused("not an image name", upload.check_inputs, **{**good, "image": image})
 
     def test_a_final_tag_built_on_rc_is_taken_under_its_own_name(self):
-        upload.check_inputs(image="omarchy-mac-4.5.0-rc-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
+        upload.check_inputs(image="sigmaos-mac-4.5.0-rc-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
                             run_ids=["123"], part_bytes="")
 
     def test_a_stable_image_named_from_its_final_tag_is_taken(self):
-        good = dict(image="omarchy-mac-4.5.0-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
+        good = dict(image="sigmaos-mac-4.5.0-r1-2026.10.28-0123456789ab", sha256=self.sha256, dry_run=False,
                     run_ids=["123"], part_bytes="")
         upload.check_inputs(**good)
-        for image in ("omarchy-mac-4.5.0-r0-2026.10.28-0123456789ab", "omarchy-mac-v4.5.0-r1-2026.10.28-0123456789ab",
-                      "omarchy-mac-4.5-r1-2026.10.28-0123456789ab"):
+        for image in ("sigmaos-mac-4.5.0-r0-2026.10.28-0123456789ab", "sigmaos-mac-v4.5.0-r1-2026.10.28-0123456789ab",
+                      "sigmaos-mac-4.5-r1-2026.10.28-0123456789ab"):
             with self.subTest(image):
                 self.assertRefused("not an image name", upload.check_inputs, **{**good, "image": image})
 
     def test_only_this_repositorys_main_branch_runs_are_trusted(self):
-        repository = "omacom/omarchy-mac-installer"
+        repository = "AaryanSinghChauhan09/sigmaos-mac-installer"
         run = {"id": 7, "repository": {"full_name": repository}, "head_repository": {"full_name": repository},
                "head_branch": "main", "event": "workflow_dispatch", "conclusion": "success"}
         upload.check_run(run, repository, "image")
@@ -393,7 +393,7 @@ class CatalogInputTests(unittest.TestCase):
     run_publish = UploadTests.run_publish
     assertRefused = UploadTests.assertRefused
 
-    BASE = "https://github.com/omacom/omarchy-mac-installer/releases/download/{}/"
+    BASE = "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/{}/"
 
     def report(self, part_bytes=PART):
         destination = self.destination(part_bytes=part_bytes)
@@ -439,7 +439,7 @@ class FakeGitHub(upload.GitHubReleaseDestination):
     """The GitHub destination over canned API answers, no network."""
 
     def __init__(self, releases: list[dict], assets: list[dict] | None = None) -> None:
-        super().__init__("omacom/omarchy-mac-installer", "omarchy-mac-edge-2026.10.14-0123456789ab", "token")
+        super().__init__("AaryanSinghChauhan09/sigmaos-mac-installer", "sigmaos-mac-edge-2026.10.14-0123456789ab", "token")
         self.releases = releases
         self.assets = assets or []
         self.calls: list[tuple[str, str]] = []
@@ -455,7 +455,7 @@ class FakeGitHub(upload.GitHubReleaseDestination):
 
 
 class GitHubDestinationTests(unittest.TestCase):
-    TAG = "omarchy-mac-edge-2026.10.14-0123456789ab"
+    TAG = "sigmaos-mac-edge-2026.10.14-0123456789ab"
 
     def release(self, **change):
         return {"id": 1, "tag_name": self.TAG, "draft": True, "upload_url": "https://uploads.invalid/x{?name}", **change}
@@ -542,7 +542,7 @@ class MakePublicTests(unittest.TestCase):
         self.assertEqual(github.patched, {"draft": False, "prerelease": True, "make_latest": "false"})
         self.assertEqual(github.tag, self.COMMIT)
         self.assertEqual(github.download_base(),
-                         f"https://github.com/omacom/omarchy-mac-installer/releases/download/{self.TAG}/")
+                         f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/{self.TAG}/")
 
     def test_publishing_again_changes_nothing(self):
         github = PublishingGitHub(self.release(draft=False), self.COMMIT)
@@ -602,7 +602,7 @@ class FakeR2(upload.R2Destination):
     """The R2 destination over an in-memory bucket, no network. Lists two keys a page."""
 
     def __init__(self, store: dict, release: str, endpoint: str = "https://account.r2.cloudflarestorage.com") -> None:
-        super().__init__("omarchy-mac", release, endpoint=endpoint, access_key="id", secret_key="secret")
+        super().__init__("sigmaos-mac", release, endpoint=endpoint, access_key="id", secret_key="secret")
         self.store = store
         self.calls: list[tuple[str, str]] = []
 
@@ -637,7 +637,7 @@ class FakeR2(upload.R2Destination):
 
 class R2DestinationTests(unittest.TestCase):
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-mac-upload-r2-test-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-mac-upload-r2-test-"))
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.directory)], check=True))
         self.artifact = self.directory / "artifact"
         self.image, self.sha256 = fixture.make(self.artifact, 3 * PART + 77, "test")
@@ -650,7 +650,7 @@ class R2DestinationTests(unittest.TestCase):
         def urlopen(request, timeout=None):
             url = request.full_url
             self.served.append(url)
-            key = urllib.parse.unquote(url.removeprefix("https://mac.omarchy.org/"))
+            key = urllib.parse.unquote(url.removeprefix("https://mac.sigmaos.org/"))
             if key not in self.serve_from:
                 raise urllib.error.HTTPError(url, 404, "Not Found", None, io.BytesIO(b""))
             return io.BytesIO(self.serve_from[key])
@@ -671,13 +671,13 @@ class R2DestinationTests(unittest.TestCase):
         report = self.run_publish(destination)
         prefix = f"v1/releases/{self.image}/"
         zip_name = next(self.artifact.glob("*.zip")).name
-        self.assertEqual(report["destination"], f"r2://omarchy-mac/{prefix}")
+        self.assertEqual(report["destination"], f"r2://sigmaos-mac/{prefix}")
         self.assertEqual(sorted(self.store), sorted(prefix + name for name in report["uploaded"]))
         self.assertEqual(hashlib.sha256(self.store[prefix + zip_name]).hexdigest(), self.sha256)
         self.assertFalse(any(".part" in key for key in self.store))
-        self.assertEqual(self.served, [f"https://mac.omarchy.org/{prefix}{upload.SUMS_NAME}"])
+        self.assertEqual(self.served, [f"https://mac.sigmaos.org/{prefix}{upload.SUMS_NAME}"])
         inputs = upload.catalog_inputs(report, destination.download_base())
-        self.assertEqual(inputs["payload"]["url"], f"https://mac.omarchy.org/{prefix}{zip_name}")
+        self.assertEqual(inputs["payload"]["url"], f"https://mac.sigmaos.org/{prefix}{zip_name}")
         self.assertNotIn("parts", inputs["payload"])
 
     def test_an_identical_upload_writes_nothing_and_a_changed_one_is_refused(self):
@@ -694,7 +694,7 @@ class R2DestinationTests(unittest.TestCase):
     def test_r2_refuses_to_replace_a_file(self):
         destination = FakeR2(self.store, self.image)
         destination.put("IMAGE", self.artifact / "IMAGE")
-        with self.assertRaisesRegex(upload.Refusal, "IMAGE already exists at r2://omarchy-mac/v1/releases/"):
+        with self.assertRaisesRegex(upload.Refusal, "IMAGE already exists at r2://sigmaos-mac/v1/releases/"):
             destination.put("IMAGE", self.artifact / "IMAGE")
 
     def test_a_file_stored_but_not_served_fails_the_upload(self):
@@ -709,7 +709,7 @@ class R2DestinationTests(unittest.TestCase):
         self.assertEqual(self.store, {})
         puts = [key for method, key in destination.calls if method == "PUT"]
         self.assertTrue(puts and all(key.startswith(f"dryrun/{release}/") for key in puts))
-        self.assertEqual(report["destination"], f"r2://omarchy-mac/dryrun/{release}/")
+        self.assertEqual(report["destination"], f"r2://sigmaos-mac/dryrun/{release}/")
 
     def test_only_scratch_is_ever_deleted_or_left_unpublished(self):
         self.store[f"v1/releases/{self.image}/IMAGE"] = b"x"
@@ -726,17 +726,17 @@ class R2DestinationTests(unittest.TestCase):
             FakeR2(self.store, self.image).listing()
 
     def test_the_endpoint_may_name_the_bucket_but_nothing_else(self):
-        self.assertEqual(FakeR2({}, self.image, "https://a.r2.cloudflarestorage.com/omarchy-mac/").host, "a.r2.cloudflarestorage.com")
+        self.assertEqual(FakeR2({}, self.image, "https://a.r2.cloudflarestorage.com/sigmaos-mac/").host, "a.r2.cloudflarestorage.com")
         for endpoint in ("http://a.r2.cloudflarestorage.com", "https://a.r2.cloudflarestorage.com/other", ""):
             with self.assertRaisesRegex(upload.Refusal, "R2_ENDPOINT") as caught:
                 FakeR2({}, self.image, endpoint)
             self.assertNotIn("a.r2", str(caught.exception))
         with self.assertRaisesRegex(upload.Refusal, "no R2 credentials"):
-            upload.R2Destination("omarchy-mac", self.image, endpoint="https://a.r2.cloudflarestorage.com",
+            upload.R2Destination("sigmaos-mac", self.image, endpoint="https://a.r2.cloudflarestorage.com",
                                  access_key="", secret_key="")
 
     def test_real_requests_are_path_style_signed_and_stream_the_file(self):
-        destination = upload.R2Destination("omarchy-mac", self.image, endpoint="https://a.r2.cloudflarestorage.com",
+        destination = upload.R2Destination("sigmaos-mac", self.image, endpoint="https://a.r2.cloudflarestorage.com",
                                            access_key="id", secret_key="secret")
         sent = []
 
@@ -749,7 +749,7 @@ class R2DestinationTests(unittest.TestCase):
         method, url, headers, body = sent[0]
         data = (self.artifact / "installer_data.json").read_bytes()
         self.assertEqual(method, "PUT")
-        self.assertEqual(url, f"https://a.r2.cloudflarestorage.com/omarchy-mac/v1/releases/{self.image}/installer_data.json")
+        self.assertEqual(url, f"https://a.r2.cloudflarestorage.com/sigmaos-mac/v1/releases/{self.image}/installer_data.json")
         self.assertEqual(body, data)
         self.assertEqual(headers["Content-length"], str(len(data)))
         self.assertEqual(headers["Content-type"], "application/json")
@@ -763,7 +763,7 @@ class R2DestinationTests(unittest.TestCase):
         destination._request("GET", "", query={"list-type": "2", "prefix": destination.prefix,
                                                "continuation-token": "a+b/c=="})
         method, url, headers, body = sent[0]
-        self.assertEqual(url, "https://a.r2.cloudflarestorage.com/omarchy-mac/?continuation-token=a%2Bb%2Fc%3D%3D"
+        self.assertEqual(url, "https://a.r2.cloudflarestorage.com/sigmaos-mac/?continuation-token=a%2Bb%2Fc%3D%3D"
                               f"&list-type=2&prefix=v1%2Freleases%2F{self.image}%2F")
         self.assertEqual((method, body), ("GET", None))
         self.assertNotIn("Content-length", headers)
@@ -775,7 +775,7 @@ class R2DestinationTests(unittest.TestCase):
             sent[key] = headers["Cache-Control"]
             return io.BytesIO(b"")
         for release in (self.image, f"dryrun-{self.image}-1-1"):
-            destination = upload.R2Destination("omarchy-mac", release, endpoint="https://a.r2.cloudflarestorage.com",
+            destination = upload.R2Destination("sigmaos-mac", release, endpoint="https://a.r2.cloudflarestorage.com",
                                                access_key="id", secret_key="secret")
             destination._request = record
             destination.put("IMAGE", self.artifact / "IMAGE")
@@ -797,7 +797,7 @@ class R2DestinationTests(unittest.TestCase):
             FakeR2(self.store, self.image).check_served(self.artifact / "IMAGE")
 
     def test_an_unreachable_r2_refuses_without_naming_the_host(self):
-        destination = upload.R2Destination("omarchy-mac", self.image, endpoint="https://secret-account.r2.cloudflarestorage.com",
+        destination = upload.R2Destination("sigmaos-mac", self.image, endpoint="https://secret-account.r2.cloudflarestorage.com",
                                            access_key="id", secret_key="secret")
 
         def down(request, timeout=None):

@@ -83,7 +83,7 @@ def main():
             if listed is None:
                 continue
             filename, expected = listed
-            places = [args.repositories / repository / filename] if repository == 'omarchy-candidates' \
+            places = [args.repositories / repository / filename] if repository == 'sigmaos-candidates' \
                 else [args.cache / filename]
             if any(digest_of(place) == expected for place in places):
                 found = (repository, filename, expected)
@@ -94,7 +94,7 @@ def main():
             fail(f'{name} {version} does not trace to a pinned database and archive')
         if name in candidates:
             candidate = candidates[name]
-            if found != ('omarchy-candidates', candidate['filename'], candidate['sha256']) \
+            if found != ('sigmaos-candidates', candidate['filename'], candidate['sha256']) \
                     or version != candidate['version']:
                 fail(f'{name} {version} is not the candidate set\'s archive')
         lines.append(f'{name}|{version}|{found[0]}|{found[1]}|{found[2]}')

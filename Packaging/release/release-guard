@@ -16,7 +16,7 @@ inside .tar.gz, .tar and .zip archives too (the bundled engine):
 - the test candidate key (image-builder/builder/candidate-trust): its
   fingerprint, long key ID or primary key packet
 - lab access: OpenSSH public or private keys, authorized_keys and id_* files,
-  passwordless sudo, the lab overlay's files (omarchy-lab, lab-thunderbolt)
+  passwordless sudo, the lab overlay's files (sigmaos-lab, lab-thunderbolt)
 - lab hosts: the test Macs' host names, the lab Thunderbolt network, the lab
   bootstrap server and tailnet (*.ts.net) names
 
@@ -71,11 +71,11 @@ ENTITLEMENTS = (
     b"\x0c\x21com.apple.security.get-task-allow",
 )
 LAB_HOSTS = re.compile(
-    rb"omarchy-m[1-9](?:-[a-z0-9-]+)?(?![a-z0-9])"  # the test Macs' host names
+    rb"sigmaos-m[1-9](?:-[a-z0-9-]+)?(?![a-z0-9])"  # the test Macs' host names
     rb"|(?<![0-9.])10\.77\.0\.[0-9]{1,3}(?![0-9])"  # the lab-thunderbolt bridge network
     rb"|(?<![0-9.])192\.168\.0\.197(?![0-9])"  # the lab bootstrap server
     rb"|(?:[a-z0-9-]+\.)+ts\.net(?![a-z0-9-])"  # a tailnet
-    rb"|lab-thunderbolt|omarchy-lab",
+    rb"|lab-thunderbolt|sigmaos-lab",
     re.IGNORECASE,
 )
 LAB_ACCESS = re.compile(
@@ -202,7 +202,7 @@ class Guard:
         lowered = name.lower()
         if LAB_FILE_NAMES.match(lowered):
             self.find(where, "a lab access file")
-        elif "omarchy-lab" in lowered or "lab-thunderbolt" in lowered:
+        elif "sigmaos-lab" in lowered or "lab-thunderbolt" in lowered:
             self.find(where, "a lab file")
 
     def scan_archive(self, where: str, data: bytes) -> None:
@@ -294,7 +294,7 @@ class Guard:
             self.find(label, "the Recovery template Info.plist is missing or unreadable")
             return
         expected = {
-            "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+            "CFBundleIdentifier": "org.aurorasilicon.sigmaos.recovery.recovery",
             "CFBundleExecutable": "OmarchyRecovery",
             "CFBundleDisplayName": self.values["INSTALLER_RECOVERY_APP_NAME"],
             "OmarchyRecoveryBuildMode": "recovery",
@@ -339,7 +339,7 @@ class Guard:
         if info.get("SMPrivilegedExecutables") != {helper_id: helper_requirement}:
             self.find(label, "SMPrivilegedExecutables does not pin the helper to the Developer ID team")
         daemon = plist(contents / f"Library/LaunchDaemons/{helper_id}.plist")
-        client = daemon.get("EnvironmentVariables", {}).get("OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT")
+        client = daemon.get("EnvironmentVariables", {}).get("SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT")
         if client != client_requirement:
             self.find(label, f"the helper's client requirement {client!r} is not the Developer ID team's")
         # Released helpers derive the decoder's requirement from that team;

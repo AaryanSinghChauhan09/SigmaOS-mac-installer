@@ -17,7 +17,7 @@
         RecoveryTemplateIdentity.requirement(environment: [
           InstallerProductIdentity.clientRequirementEnvironmentVariable: developerIDClient
         ]),
-        "anchor apple generic and identifier \"org.aurorasilicon.omarchy.recovery.recovery\""
+        "anchor apple generic and identifier \"org.aurorasilicon.sigmaos.recovery.recovery\""
           + " and certificate 1[field.1.2.840.113635.100.6.2.6]"
           + " and certificate leaf[field.1.2.840.113635.100.6.1.13]"
           + " and certificate leaf[subject.OU] = \"\(team)\"")
@@ -67,9 +67,9 @@
         contentsOf: URL(fileURLWithPath: #filePath)
           .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
           .appendingPathComponent("Recovery/build-app.sh"), encoding: .utf8)
-      XCTAssertTrue(script.contains("org.aurorasilicon.omarchy.recovery.$MODE"))
+      XCTAssertTrue(script.contains("org.aurorasilicon.sigmaos.recovery.$MODE"))
       XCTAssertEqual(
-        RecoveryTemplateIdentity.identifier, "org.aurorasilicon.omarchy.recovery.recovery")
+        RecoveryTemplateIdentity.identifier, "org.aurorasilicon.sigmaos.recovery.recovery")
     }
   }
 #endif

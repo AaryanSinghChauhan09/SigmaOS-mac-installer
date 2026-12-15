@@ -74,13 +74,13 @@
     func testHeadingSaysRemovingWhileRemovalRuns() {
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: false, completed: false),
-        "Remove Omarchy")
+        "Remove SigmaOS")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: true, completed: false),
-        "Removing Omarchy")
+        "Removing SigmaOS")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: false, removing: false, completed: true),
-        "Omarchy removed")
+        "SigmaOS removed")
       XCTAssertEqual(
         OmarchyRemovalSheet.heading(freeSpace: true, removing: true, completed: false),
         "Returning free space")
@@ -151,7 +151,7 @@
         XCTAssertLessThanOrEqual(size.height, cap, label, file: file, line: line)
         XCTAssertEqual(hosted.view?.frame.size, size, label, file: file, line: line)
         let bounds = CGRect(origin: .zero, size: size)
-        for identifier in ["removal-message", "remove-omarchy"] {
+        for identifier in ["removal-message", "remove-sigmaos"] {
           let control = try XCTUnwrap(
             hosted.controls[identifier], "\(label): \(identifier) not laid out", file: file,
             line: line)
@@ -168,7 +168,7 @@
       }
 
       private func savePreview(_ hosted: Hosted, name: String) throws {
-        guard let directory = ProcessInfo.processInfo.environment["OMARCHY_REMOVAL_PREVIEW_DIR"],
+        guard let directory = ProcessInfo.processInfo.environment["SIGMAOS_REMOVAL_PREVIEW_DIR"],
           !directory.isEmpty, let view = hosted.view
         else { return }
         let representation = try XCTUnwrap(view.bitmapImageRepForCachingDisplay(in: view.bounds))

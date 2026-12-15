@@ -17,7 +17,7 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy", systemUUID: "11111111-1111-4111-8111-111111111111",
+        volumeName: "SigmaOS", systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
         prebootUUID: "44444444-4444-4444-8444-444444444444")
@@ -46,7 +46,7 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy", systemUUID: "11111111-1111-4111-8111-111111111111",
+        volumeName: "SigmaOS", systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
         prebootUUID: "44444444-4444-4444-8444-444444444444")
@@ -73,7 +73,7 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "SigmaOS",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -97,7 +97,7 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "SigmaOS",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -134,14 +134,14 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "SigmaOS",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
         prebootUUID: "44444444-4444-4444-8444-444444444444")
       func record(_ phase: String) -> RecoveryAccountRecord {
         RecoveryAccountRecord(
-          target: target, username: "omarchy-owner",
+          target: target, username: "sigmaos-owner",
           generatedUID: "55555555-5555-4555-8555-555555555555", phase: phase)
       }
       let cases: [(RecoveryAccountRecord?, Bool, Bool)] = [
@@ -183,7 +183,7 @@
           ExistingInstallDisplay(sourceIdentifier: "disk0s3", sizeDescription: "89 GB")
         ])
       let target = RecoveryAccountTarget(
-        volumeName: "Omarchy",
+        volumeName: "SigmaOS",
         systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
@@ -201,14 +201,14 @@
 
     func testRecoveryAccountStepsNameWhatRecoveryShows() {
       let create = PlainLanguage.recoveryAccountSteps(
-        volumeName: "Omarchy", holdInstruction: "Hold it.", resuming: false)
+        volumeName: "SigmaOS", holdInstruction: "Hold it.", resuming: false)
       XCTAssertEqual(create.map(\.number), [1, 2, 3, 4])
       XCTAssertEqual(
-        create[2].title, "Choose “Omarchy”, click Continue, then sign in with your macOS account.")
+        create[2].title, "Choose “SigmaOS”, click Continue, then sign in with your macOS account.")
       XCTAssertTrue(
         create[3].title.contains("Utilities → Create Recovery Account…"), create[3].title)
       let resume = PlainLanguage.recoveryAccountSteps(
-        volumeName: "Omarchy", holdInstruction: "Hold it.", resuming: true)
+        volumeName: "SigmaOS", holdInstruction: "Hold it.", resuming: true)
       XCTAssertEqual(resume.map(\.number), [1, 2, 3, 4, 5])
       XCTAssertTrue(resume[3].title.contains("Resume recovery setup"), resume[3].title)
       XCTAssertTrue(resume[4].title.contains("authorize"), resume[4].title)
@@ -391,7 +391,7 @@
       XCTAssertFalse(failure.isBlockedModel)
       XCTAssertEqual(failure.device, environment.host)
       XCTAssertEqual(
-        failure.headline, "Free up at least 4 GB to install Omarchy")
+        failure.headline, "Free up at least 4 GB to install SigmaOS")
       XCTAssertEqual(
         failure.remedy,
         "Remove files you no longer need in macOS and empty the Trash, then choose Check again. The installer will check the available space again before allowing installation."
@@ -428,7 +428,7 @@
       await session.continueToPlan()
       session.continueToPlanReview()
 
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
 
       XCTAssertEqual(environment.lastOmarchyBytes, 200_000_000_000)
       XCTAssertEqual(environment.prepareCount, 2)
@@ -446,7 +446,7 @@
       session.continueToPlanReview()
       session.setAcknowledged(true)
 
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
 
       guard case .planReview(_, let acknowledged) = session.phase else {
         return XCTFail("Expected planReview after replan, got \(session.phase)")
@@ -496,7 +496,7 @@
       session.continueToPlanReview()
       let cancelsBefore = environment.prefetchCancelCount
 
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
 
       XCTAssertEqual(environment.prefetchCancelCount, cancelsBefore)
       await waitUntil { environment.prefetchStartCount == 2 }
@@ -556,7 +556,7 @@
       let cancelsBefore = environment.prefetchCancelCount
       environment.prepareError = InstallerReleaseConfigurationError.releaseResourcesUnavailable
 
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
 
       guard case .failed = session.phase else {
         return XCTFail("Expected failed, got \(session.phase)")
@@ -581,7 +581,7 @@
       let second = OperationGate()
       environment.prefetchGate = second
       environment.payloadPrefetchState = .idle
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
 
       await second.waitUntilEntered()
       XCTAssertNotEqual(session.prefetchState, .verified)
@@ -609,7 +609,7 @@
       let second = OperationGate()
       environment.prefetchGate = second
       environment.payloadPrefetchState = .idle
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
       await second.waitUntilEntered()
 
       await first.release()
@@ -639,7 +639,7 @@
       let second = OperationGate()
       environment.prefetchGate = second
       environment.prefetchFailure = false
-      await session.replan(omarchyBytes: 200_000_000_000)
+      await session.replan(sigmaosBytes: 200_000_000_000)
       await second.waitUntilEntered()
 
       await first.release()
@@ -1396,7 +1396,7 @@
                 summary: "omarchy_execution.ExecutionAdmissionError: approved extent changed")))
         ]
         let session = await ready(environment)
-        let approvedBytes = environment.plan.omarchyBytes
+        let approvedBytes = environment.plan.sigmaosBytes
         session.presentInstallCredentials()
         await session.submit(try authorization())
         guard case .failed(let failure) = session.phase else {
@@ -1502,7 +1502,7 @@
         guard case .failed(let failure) = session.phase else {
           return XCTFail("Expected a space shortfall during planning.")
         }
-        XCTAssertEqual(failure.headline, "Free up at least \(expectedGB) GB to install Omarchy")
+        XCTAssertEqual(failure.headline, "Free up at least \(expectedGB) GB to install SigmaOS")
         XCTAssertTrue(session.canInspect)
         XCTAssertFalse(session.canStartInstallation)
         session.approve()
@@ -1772,7 +1772,7 @@
     var accountReply: RecoveryAccountReply? = RecoveryAccountReply(
       ticket: "completed-install",
       target: RecoveryAccountTarget(
-        volumeName: "Omarchy", systemUUID: "11111111-1111-4111-8111-111111111111",
+        volumeName: "SigmaOS", systemUUID: "11111111-1111-4111-8111-111111111111",
         dataUUID: "22222222-2222-4222-8222-222222222222",
         groupUUID: "33333333-3333-4333-8333-333333333333",
         prebootUUID: "44444444-4444-4444-8444-444444444444"))
@@ -1865,14 +1865,14 @@
     var payloadPrefetchState: PayloadPrefetchState = .idle
 
     func preparePlan(
-      omarchyBytes: UInt64?,
+      sigmaosBytes: UInt64?,
       progress: @escaping @Sendable (AssetProgressUpdate) -> Void
     ) async throws -> PlanPreparationDisplay {
       savedProgress = progress
       await prepareGate?.wait()
       prepareCount += 1
       cancelsBeforePrepare = prefetchCancelCount
-      lastOmarchyBytes = omarchyBytes
+      lastOmarchyBytes = sigmaosBytes
       approved = false
       for update in progressUpdates {
         progress(update)
@@ -1987,7 +1987,7 @@
 
     static let samplePlan = PlanDisplay(
       diskTotalBytes: 994_662_584_320,
-      omarchyBytes: 137_438_953_472,
+      sigmaosBytes: 137_438_953_472,
       bindingDigest: "sha256:" + String(repeating: "b", count: 64)
     )
 

@@ -3,7 +3,7 @@
   import OSLog
 
   /// Removes the helper from the Mac once a removal has completed, so no
-  /// Omarchy trace is left: its launchd job file, its binary in
+  /// SigmaOS trace is left: its launchd job file, its binary in
   /// PrivilegedHelperTools and its whole state directory, including retired
   /// install journals. Only a helper the app installed itself with
   /// `SMJobBless` goes, because only that app can set it up again at the next

@@ -11,7 +11,7 @@
     func testConvergedLayoutFromM2ReturnsAllFourPartitionsToMacOS() throws {
       let plan = try OmarchyRemovalPlan(disks: FakeRemovalDisk())
       XCTAssertEqual(plan.kind, .installation)
-      XCTAssertEqual(plan.installation?.name, "Omarchy")
+      XCTAssertEqual(plan.installation?.name, "SigmaOS")
       XCTAssertEqual(
         plan.members.map(\.uuid),
         [F.convergedInstall.stub, F.convergedInstall.esp] + F.convergedInstall.linux)
@@ -158,7 +158,7 @@
         "Found “Asahi Alarm Minimal”. Removal permanently deletes it and everything stored in it, then returns its space to macOS."
       )
       let ticket = plan.ticket(id: UUID())
-      XCTAssertEqual(ticket.confirmation, "delete omarchy installation and data")
+      XCTAssertEqual(ticket.confirmation, "delete sigmaos installation and data")
       XCTAssertEqual(
         ticket.deletions,
         [
@@ -227,11 +227,11 @@
     func testSmallOrNoGapIsReportedAsNothingToDo() {
       assertRefusal(
         FakeRemovalDisk(F.snapshot(macOSSize: 400_000_000_000, [.free(500_000_000)]), install: nil),
-        "No Omarchy installation, or other installation made with the Asahi installer, was found. 500.0 MB directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
+        "No SigmaOS installation, or other installation made with the Asahi installer, was found. 500.0 MB directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
       )
       assertRefusal(
         FakeRemovalDisk(F.snapshot(macOSSize: 400_000_000_000, []), install: nil),
-        "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+        "No SigmaOS installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       )
     }
 
@@ -598,7 +598,7 @@
       // Verbatim (cut after `info={`) from the M2 ESP's asahi/installer.log.
       let log = Data(
         """
-        09-27 12:59 root         INFO     New partition: Partition(name='disk0s3', offset=675187716096, size=2499805184, free=False, type='Apple_APFS', uuid='A0913035-21F1-4CC5-B940-A26FD42BFA5C', desc=None, label='Omarchy', info={'AESHardware': True, 'APFSContainerReference': 'disk2', 'Bootable': True, 'BusProtocol': 'Apple Fabric', 'C
+        09-27 12:59 root         INFO     New partition: Partition(name='disk0s3', offset=675187716096, size=2499805184, free=False, type='Apple_APFS', uuid='A0913035-21F1-4CC5-B940-A26FD42BFA5C', desc=None, label='SigmaOS', info={'AESHardware': True, 'APFSContainerReference': 'disk2', 'Bootable': True, 'BusProtocol': 'Apple Fabric', 'C
         09-27 12:59 root         INFO     New partition: Partition(name='disk0s4', offset=677687521280, size=524288000, free=False, type='EFI', uuid='BB18E021-9D1B-499C-8F25-849B7F5FCDCC', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanBeMadeBootableReq
         09-27 12:59 root         INFO     New partition: Partition(name='disk0s5', offset=678211809280, size=2147483648, free=False, type='Linux Filesystem', uuid='E94DF227-99CE-438F-BE4B-9B7687487BDC', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanBeM
         09-27 13:00 root         INFO     New partition: Partition(name='disk0s6', offset=680359292928, size=314827603968, free=False, type='Linux Filesystem', uuid='2CE86A5F-AF65-404E-A04C-B51092F45D8F', desc=None, label=None, info={'AESHardware': True, 'Bootable': False, 'BusProtocol': 'Apple Fabric', 'CanBeMadeBootable': False, 'CanB
@@ -1002,7 +1002,7 @@
       XCTAssertEqual(ticket.kind, .installation)
       XCTAssertEqual(ticket.deletions.count, 4)
       for phrase in [
-        "", "delete omarchy", "Delete omarchy installation and data",
+        "", "delete sigmaos", "Delete sigmaos installation and data",
         OmarchyRemovalTicket.confirmation + " ", OmarchyRemovalTicket.freeSpaceConfirmation,
       ] {
         do {
@@ -1021,7 +1021,7 @@
       XCTAssertTrue(result.completed, result.message)
       XCTAssertEqual(
         result.message,
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS.")
+        "“SigmaOS” and its data have been removed. The freed space is now part of macOS.")
       do {
         _ = try await server.removal(
           ticketID: fresh.id, confirmation: OmarchyRemovalTicket.confirmation,
@@ -1047,7 +1047,7 @@
       XCTAssertTrue(result.completed, result.message)
       XCTAssertEqual(
         result.message,
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS.")
+        "“SigmaOS” and its data have been removed. The freed space is now part of macOS.")
       XCTAssertFalse(FileManager.default.fileExists(atPath: journals.path))
       let kept = root.appendingPathComponent(
         "retired-execution-journals/\(ticket.id.uuidString)/abc.jsonl")
@@ -1469,7 +1469,7 @@
       XCTAssertFalse(result.completed)
       XCTAssertTrue(result.requiresReview)
       XCTAssertTrue(result.message.hasPrefix("macOS couldn’t confirm it took the free space."))
-      XCTAssertFalse(result.message.contains("Omarchy"))
+      XCTAssertFalse(result.message.contains("SigmaOS"))
     }
 
     func testServerRefusalCarriesTheExactFinding() async throws {
@@ -1509,13 +1509,13 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk()
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("SigmaOS")
       disk.startupAfterSet = [.success(.macOS)]
       let service = server(root: root, disk: disk)
       let inspection = try await service.removal(
         ticketID: nil, confirmation: "", authorization: nil)
       let ticket = try XCTUnwrap(inspection.ticket)
-      XCTAssertEqual(ticket.startupDisk?.detail, "Your Mac starts up from “Omarchy” now")
+      XCTAssertEqual(ticket.startupDisk?.detail, "Your Mac starts up from “SigmaOS” now")
       let result = try await service.removal(
         ticketID: ticket.id, confirmation: ticket.confirmation, authorization: authorization())
       XCTAssertTrue(result.completed, result.message)
@@ -1527,7 +1527,7 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk()
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("SigmaOS")
       disk.startupAfterSet = [
         .failure(RemovalStartupRefusal(reason: "Failed to authenticate owner"))
       ]
@@ -1571,7 +1571,7 @@
       let root = try temporaryDirectory()
       defer { try? FileManager.default.removeItem(at: root) }
       let disk = FakeRemovalDisk(failAt: 1)
-      disk.startupState = .other("Omarchy")
+      disk.startupState = .other("SigmaOS")
       disk.startupAfterSet = [.success(.macOS)]
       let service = server(root: root, disk: disk)
       let inspection = try await service.removal(
@@ -1616,7 +1616,7 @@
         ticketID: XCTUnwrap(inspection.ticket).id, confirmation: OmarchyRemovalTicket.confirmation,
         authorization: authorization())
       XCTAssertFalse(result.completed)
-      XCTAssertTrue(result.message.contains("some data in “Omarchy” may already be deleted"))
+      XCTAssertTrue(result.message.contains("some data in “SigmaOS” may already be deleted"))
       let restarted = server(root: root, disk: disk)
       do {
         _ = try await restarted.removal(ticketID: nil, confirmation: "", authorization: nil)
@@ -1652,7 +1652,7 @@
         ticketID: XCTUnwrap(inspection.ticket).id, confirmation: OmarchyRemovalTicket.confirmation,
         authorization: authorization())
       XCTAssertFalse(result.completed)
-      XCTAssertTrue(result.message.contains("“Omarchy” was removed"))
+      XCTAssertTrue(result.message.contains("“SigmaOS” was removed"))
       XCTAssertFalse(result.message.contains("No disk changes"))
       let files = try FileManager.default.contentsOfDirectory(
         at: root, includingPropertiesForKeys: nil)

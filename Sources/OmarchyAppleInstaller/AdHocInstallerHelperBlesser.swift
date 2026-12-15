@@ -83,7 +83,7 @@
         "Contents/Resources/RecoveryTemplate/\(InstallerProductIdentity.recoveryAppBundleName)",
         isDirectory: true)
       let templateRequirement = "cdhash H\"\(try Self.codeHash(at: template))\""
-      environment["OMARCHY_RECOVERY_TEMPLATE_REQUIREMENT"] = templateRequirement
+      environment["SIGMAOS_RECOVERY_TEMPLATE_REQUIREMENT"] = templateRequirement
       // The decoder an install hands the engine: this build's exact copy.
       environment[RestoreImageHelper.requirementEnvironmentVariable] =
         RestoreImageHelper.adHocRequirement(
@@ -101,9 +101,9 @@
         umask 022
         /usr/bin/codesign --verify --strict -R=\(quote(helperRequirement)) \(quote(helper.path))
         /usr/bin/install -d -o root -g wheel -m 0755 /Library/PrivilegedHelperTools
-        staged=$(/usr/bin/mktemp /Library/PrivilegedHelperTools/.omarchy-helper.XXXXXX)
+        staged=$(/usr/bin/mktemp /Library/PrivilegedHelperTools/.sigmaos-helper.XXXXXX)
         new=\(quote(daemon + ".new"))
-        recovery=$(/usr/bin/mktemp -d /Library/PrivilegedHelperTools/.omarchy-recovery.XXXXXX)
+        recovery=$(/usr/bin/mktemp -d /Library/PrivilegedHelperTools/.sigmaos-recovery.XXXXXX)
         trap '/bin/rm -f "$staged" "$new"; /bin/rm -rf "$recovery"' EXIT
         /usr/bin/install -o root -g wheel -m 0544 \(quote(helper.path)) "$staged"
         /usr/bin/codesign --verify --strict -R=\(quote(helperRequirement)) "$staged"

@@ -94,7 +94,7 @@ private enum OmarchyCanaryPhysicalTool {
     do {
       try await run(Array(CommandLine.arguments.dropFirst()))
     } catch {
-      fputs("Omarchy physical canary failed: \(error)\n", stderr)
+      fputs("SigmaOS physical canary failed: \(error)\n", stderr)
       exit(1)
     }
   }
@@ -263,7 +263,7 @@ private enum OmarchyCanaryPhysicalTool {
     }
 
     let bindingDigest = lengthPrefixedDigest([
-      "omarchy.apple.candidate-bound-plan",
+      "sigmaos.apple.candidate-bound-plan",
       "1",
       trustFingerprint,
       String(admitted.sequence),

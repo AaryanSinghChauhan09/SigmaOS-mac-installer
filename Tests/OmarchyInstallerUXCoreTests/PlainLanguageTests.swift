@@ -46,7 +46,7 @@
         summary:
           "omarchy_firmware.FirmwareRequirementError: system firmware is older than macOS 26.6.2")
       let failure = PlainLanguage.failure(for: EngineXPCSubmissionError.engineFailed(notice))
-      XCTAssertEqual(failure.headline, "Update macOS to install Omarchy")
+      XCTAssertEqual(failure.headline, "Update macOS to install SigmaOS")
       XCTAssertTrue(failure.plainDetail.contains("older than macOS 26.6.2"))
       XCTAssertTrue(failure.plainDetail.contains("No disk changes were made."))
       XCTAssertTrue(try XCTUnwrap(failure.remedy).hasPrefix("Update macOS to 26.6.2 or later"))
@@ -61,12 +61,12 @@
 
     func testSpaceCautionsFollowAllocationAndReserveBoundary() {
       let plan = PlanDisplay(
-        diskTotalBytes: 245_000_000_000, omarchyBytes: 40_000_000_000,
+        diskTotalBytes: 245_000_000_000, sigmaosBytes: 40_000_000_000,
         bindingDigest: "test", macOSFreeBeforeAllocationBytes: 80_000_000_000,
         recommendedOmarchyBytes: 77_000_000_000)
       XCTAssertEqual(
         plan.spaceCautions(for: 40_000_000_000),
-        ["Omarchy will use its minimum size, 40 GB, leaving little room for updates and snapshots."]
+        ["SigmaOS will use its minimum size, 40 GB, leaving little room for updates and snapshots."]
       )
       XCTAssertEqual(plan.spaceCautions(for: 42_000_000_000).count, 1)
       XCTAssertNil(plan.macOSSpaceCaution(for: 42_000_000_000))
@@ -81,11 +81,11 @@
       XCTAssertEqual(warnings.count, 2)
       XCTAssertEqual(
         warnings[1],
-        "Omarchy will use 43 GB, less than the recommended 77 GB, leaving limited room for updates and snapshots."
+        "SigmaOS will use 43 GB, less than the recommended 77 GB, leaving limited room for updates and snapshots."
       )
       XCTAssertEqual(plan.spaceCautions(for: 77_000_000_000).count, 1)
       let free = PlanDisplay(
-        diskTotalBytes: 245_000_000_000, omarchyBytes: 40_000_000_000,
+        diskTotalBytes: 245_000_000_000, sigmaosBytes: 40_000_000_000,
         bindingDigest: "free", fixedMacOSBytes: 180_000_000_000,
         recommendedOmarchyBytes: 77_000_000_000)
       XCTAssertNil(free.macOSSpaceCaution(for: 77_000_000_000))
@@ -95,22 +95,22 @@
 
     func testHeaderNamesTheChosenSizeOnceThereIsOne() {
       let host = HostDisplay(
-        chipAndSpace: "Apple M2 Max · 375 GB free · up to 314 GB for Omarchy",
+        chipAndSpace: "Apple M2 Max · 375 GB free · up to 314 GB for SigmaOS",
         chipAndFreeSpace: "Apple M2 Max · 375 GB free",
         supported: true)
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: nil),
-        "Apple M2 Max · 375 GB free · up to 314 GB for Omarchy")
+        "Apple M2 Max · 375 GB free · up to 314 GB for SigmaOS")
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: 285_000_000_000),
-        "Apple M2 Max · 375 GB free · \(PlainLanguage.bytes(285_000_000_000)) for Omarchy")
+        "Apple M2 Max · 375 GB free · \(PlainLanguage.bytes(285_000_000_000)) for SigmaOS")
     }
 
     func testHeaderWithoutSeparateFreeSpaceStillNamesTheChosenSize() {
       let host = HostDisplay(chipAndSpace: "Simulated Mac · 464 GB free", supported: true)
       XCTAssertEqual(
         host.header(chosenOmarchyBytes: 100_000_000_000),
-        "Simulated Mac · 464 GB free · \(PlainLanguage.bytes(100_000_000_000)) for Omarchy")
+        "Simulated Mac · 464 GB free · \(PlainLanguage.bytes(100_000_000_000)) for SigmaOS")
     }
 
     func testChannelBadgesNameEveryChannel() {
@@ -190,11 +190,11 @@
       XCTAssertEqual(
         PlainLanguage.allocationNotice(
           requestedBytes: 650_000_000_000, actualBytes: 137_438_953_472),
-        "Space for Omarchy changed from 650 GB to 137 GB. Review the updated size before installing."
+        "Space for SigmaOS changed from 650 GB to 137 GB. Review the updated size before installing."
       )
       XCTAssertEqual(
         PlainLanguage.allocationNotice(requestedBytes: 70_000_000_000, actualBytes: 80_000_000_000),
-        "Space for Omarchy changed from 70 GB to 80 GB. Review the updated size before installing.")
+        "Space for SigmaOS changed from 70 GB to 80 GB. Review the updated size before installing.")
     }
 
     func testApprovedSpaceChangeOffersReplanOnlyWhenTheDiskIsProvenUnchanged() {
@@ -203,7 +203,7 @@
           EngineFailureNotice(
             reason: .approvedSpaceChanged, exitStatus: 1, diskUnchanged: true,
             summary: "omarchy_execution.ExecutionAdmissionError: approved extent changed")))
-      XCTAssertEqual(unchanged.headline, "The space available for Omarchy changed")
+      XCTAssertEqual(unchanged.headline, "The space available for SigmaOS changed")
       XCTAssertTrue(unchanged.plainDetail.contains("No disk changes were made."))
       XCTAssertTrue(unchanged.replanAvailable)
       XCTAssertTrue(try XCTUnwrap(unchanged.technicalDetail).contains("approved extent changed"))
@@ -307,7 +307,7 @@
     func testEveryPhaseHasADistinctTitle() {
       let phases = [
         "preflight", "existing_removal", "apfs_preparation", "stub_and_esp",
-        "awaiting_recovery", "boot_policy", "media_handoff", "omarchy_install",
+        "awaiting_recovery", "boot_policy", "media_handoff", "sigmaos_install",
       ]
       let titles = phases.map { PlainLanguage.installPhaseTitle(forPhase: $0) }
 
@@ -366,7 +366,7 @@
       XCTAssertEqual(steps[1].title, "Hold the power button")
       XCTAssertEqual(steps[1].detail, "Hold until “Loading startup options” appears.")
       XCTAssertEqual(
-        steps[2].detail, "Choose Omarchy, click Continue, then sign in with your macOS account.")
+        steps[2].detail, "Choose SigmaOS, click Continue, then sign in with your macOS account.")
 
       let unknown = PlainLanguage.recoverySteps(for: ["somethingNew"])
       XCTAssertEqual(unknown.count, 1)
@@ -563,7 +563,7 @@
 
     func testEncryptionNoteIsOneLineWithThePasswordWarning() {
       let note = PlainLanguage.encryptionNote
-      XCTAssertTrue(note.contains("encrypts Omarchy"), note)
+      XCTAssertTrue(note.contains("encrypts SigmaOS"), note)
       XCTAssertTrue(note.contains("first-boot password"), note)
       XCTAssertTrue(note.contains("no recovery key"), note)
       XCTAssertFalse(note.contains("\n"))
@@ -575,7 +575,7 @@
     func testEncryptionHandoffCopyDefaultsToEncryptingOnFailure() {
       XCTAssertEqual(
         PlainLanguage.encryptionChoiceNotRecorded,
-        "The encryption choice wasn’t saved, so Omarchy will encrypt its disk at first boot."
+        "The encryption choice wasn’t saved, so SigmaOS will encrypt its disk at first boot."
       )
       XCTAssertTrue(
         PlainLanguage.nextActionMessage(.enterRecovery, installConf: .notRecorded)

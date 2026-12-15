@@ -25,11 +25,11 @@ import re
 import stat
 import sys
 
-PROFILE = "etc/omarchy-lab/profile"
-UNIT = "etc/systemd/system/omarchy-lab-access.service"
+PROFILE = "etc/sigmaos-lab/profile"
+UNIT = "etc/systemd/system/sigmaos-lab-access.service"
 ENABLE_LINKS = {
     "etc/systemd/system/multi-user.target.wants/sshd.service": "/usr/lib/systemd/system/sshd.service",
-    "etc/systemd/system/multi-user.target.wants/omarchy-lab-access.service": "/" + UNIT,
+    "etc/systemd/system/multi-user.target.wants/sigmaos-lab-access.service": "/" + UNIT,
 }
 KEY_TYPES = ("ssh-ed25519", "sk-ssh-ed25519@openssh.com", "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
              "ecdsa-sha2-nistp521", "sk-ecdsa-sha2-nistp256@openssh.com")
@@ -42,11 +42,11 @@ SECRET_SCAN_LIMIT = 1 << 20
 SKIPPED = ("proc", "sys", "dev", "run", "tmp")
 
 ACCESS_SCRIPT = """#!/bin/bash
-# Lab test image only (omarchy-lab-access.service, every boot): keep SSH open
+# Lab test image only (sigmaos-lab-access.service, every boot): keep SSH open
 # in the firewall and give this Mac's Thunderbolt bridge its fixed lab address.
 set -u
 if command -v ufw >/dev/null 2>&1; then
-  ufw allow 22/tcp >/dev/null || echo "omarchy-lab-access: ufw allow 22/tcp failed" >&2
+  ufw allow 22/tcp >/dev/null || echo "sigmaos-lab-access: ufw allow 22/tcp failed" >&2
 fi
 model=$(tr -d '\\0' </proc/device-tree/model 2>/dev/null) || model=""
 address=""
@@ -54,7 +54,7 @@ while IFS='|' read -r pattern candidate; do
   [[ -n $pattern && $model == $pattern ]] || continue
   address=$candidate
   break
-done </etc/omarchy-lab/thunderbolt
+done </etc/sigmaos-lab/thunderbolt
 profile=/etc/NetworkManager/system-connections/lab-thunderbolt.nmconnection
 if [[ -n $address && ! -e $profile ]]; then
   (umask 077 && cat >"$profile") <<PROFILE
@@ -84,7 +84,7 @@ Wants=NetworkManager.service
 
 [Service]
 Type=oneshot
-ExecStart=/usr/local/libexec/omarchy-lab-access
+ExecStart=/usr/local/libexec/sigmaos-lab-access
 
 [Install]
 WantedBy=multi-user.target
@@ -154,18 +154,18 @@ def render(access: dict) -> dict[str, tuple[int, bytes]]:
     keys = "".join(f"{key}\n" for key in access["keys"])
     thunderbolt = "".join(f"{pattern}|{address}\n" for pattern, address in access["thunderbolt"])
     files = {
-        f"etc/omarchy-lab/authorized_keys/{user}": (0o644, keys.encode()),
-        "etc/omarchy-lab/thunderbolt": (0o644, thunderbolt.encode()),
-        "etc/ssh/sshd_config.d/40-omarchy-lab.conf": (
-            0o644, b"AuthorizedKeysFile .ssh/authorized_keys /etc/omarchy-lab/authorized_keys/%u\n"),
-        "etc/sudoers.d/omarchy-lab": (0o440, f"{user} ALL=(ALL) NOPASSWD: ALL\n".encode()),
-        "etc/polkit-1/rules.d/49-omarchy-lab.rules": (0o644, (
+        f"etc/sigmaos-lab/authorized_keys/{user}": (0o644, keys.encode()),
+        "etc/sigmaos-lab/thunderbolt": (0o644, thunderbolt.encode()),
+        "etc/ssh/sshd_config.d/40-sigmaos-lab.conf": (
+            0o644, b"AuthorizedKeysFile .ssh/authorized_keys /etc/sigmaos-lab/authorized_keys/%u\n"),
+        "etc/sudoers.d/sigmaos-lab": (0o440, f"{user} ALL=(ALL) NOPASSWD: ALL\n".encode()),
+        "etc/polkit-1/rules.d/49-sigmaos-lab.rules": (0o644, (
             "polkit.addRule(function(action, subject) {\n"
             f'  if (subject.user == "{user}") {{\n'
             "    return polkit.Result.YES;\n"
             "  }\n"
             "});\n").encode()),
-        "usr/local/libexec/omarchy-lab-access": (0o755, ACCESS_SCRIPT.encode()),
+        "usr/local/libexec/sigmaos-lab-access": (0o755, ACCESS_SCRIPT.encode()),
         UNIT: (0o644, UNIT_TEXT.encode()),
     }
     digest = access_sha256(files)
@@ -246,7 +246,7 @@ def findings(root: Path) -> list[tuple[str, str, bool]]:
     for relative, name in walk(root):
         path = f"{relative}/{name}" if relative else name
         lowered = name.lower()
-        if "omarchy-lab" in lowered or "lab-thunderbolt" in lowered:
+        if "sigmaos-lab" in lowered or "lab-thunderbolt" in lowered:
             found.append((path, "a lab file", False))
         if lowered.startswith("authorized_keys"):
             found.append((path, "an authorized_keys file", False))
@@ -302,7 +302,7 @@ def initramfs_findings(members: list[str], contents: bytes) -> list[tuple[str, s
     found = []
     for member in members:
         name = member.rsplit("/", 1)[-1].lower()
-        if name.startswith("authorized_keys") or "omarchy-lab" in member:
+        if name.startswith("authorized_keys") or "sigmaos-lab" in member:
             found.append((member, "lab access in the initramfs", False))
         if "cryptsetup-keys.d/" in member or name.endswith(".key"):
             found.append((member, "a key file in the initramfs", True))
@@ -329,8 +329,8 @@ def check(root: Path, where: str, lab: bool) -> str:
     require(USER.fullmatch(user) is not None, f"{where} names no lab user")
     access = {
         "user": user,
-        "keys": parse_keys((root / f"etc/omarchy-lab/authorized_keys/{user}").read_text()),
-        "thunderbolt": parse_thunderbolt((root / "etc/omarchy-lab/thunderbolt").read_text()),
+        "keys": parse_keys((root / f"etc/sigmaos-lab/authorized_keys/{user}").read_text()),
+        "thunderbolt": parse_thunderbolt((root / "etc/sigmaos-lab/thunderbolt").read_text()),
     }
     expected = render(access)
     for relative, (mode, body) in expected.items():
@@ -343,7 +343,7 @@ def check(root: Path, where: str, lab: bool) -> str:
     for link, destination in ENABLE_LINKS.items():
         path = root / link
         require(path.is_symlink() and os.readlink(path) == destination, f"{where}'s /{link} is not the lab enable link")
-    allowed = set(expected) | set(ENABLE_LINKS) | {"etc/omarchy-lab", "etc/omarchy-lab/authorized_keys"}
+    allowed = set(expected) | set(ENABLE_LINKS) | {"etc/sigmaos-lab", "etc/sigmaos-lab/authorized_keys"}
     extra = [f"/{path} ({what})" for path, what, _ in found if path not in allowed]
     require(not extra, f"{where} carries lab access outside the overlay: " + "; ".join(extra))
     digest = access_sha256(expected)

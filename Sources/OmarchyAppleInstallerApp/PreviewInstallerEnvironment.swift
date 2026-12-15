@@ -67,7 +67,7 @@
     }
 
     func preparePlan(
-      omarchyBytes: UInt64?,
+      sigmaosBytes: UInt64?,
       progress: @escaping @Sendable (AssetProgressUpdate) -> Void
     ) async throws -> PlanPreparationDisplay {
       if scenario == .existingInstall {
@@ -86,12 +86,12 @@
       }
 
       let artifacts = Self.previewArtifacts
-      if omarchyBytes != nil {
+      if sigmaosBytes != nil {
         // A size change re-plans against already verified files.
         try? await Task.sleep(for: .milliseconds(250))
         let total: UInt64 = 994_662_584_320
         let unit: UInt64 = 1_000_000_000
-        let length = min(total - 120 * unit, max(30 * unit, omarchyBytes ?? plan.lengthBytes))
+        let length = min(total - 120 * unit, max(30 * unit, sigmaosBytes ?? plan.lengthBytes))
         return .plan(Self.planDisplay(length: length, total: total))
       }
 
@@ -120,14 +120,14 @@
 
       let total: UInt64 = 994_662_584_320
       let unit: UInt64 = 1_000_000_000
-      let length = min(total - 120 * unit, max(30 * unit, omarchyBytes ?? plan.lengthBytes))
+      let length = min(total - 120 * unit, max(30 * unit, sigmaosBytes ?? plan.lengthBytes))
       return .plan(Self.planDisplay(length: length, total: total))
     }
 
     private static func planDisplay(length: UInt64, total: UInt64) -> PlanDisplay {
       PlanDisplay(
         diskTotalBytes: total,
-        omarchyBytes: length,
+        sigmaosBytes: length,
         bindingDigest: "sha256:" + String(repeating: "b", count: 64),
         minimumBytes: 30_000_000_000, maximumBytes: total - 120_000_000_000
       )
@@ -207,7 +207,7 @@
     private static let previewArtifacts = [
       PreviewArtifact(
         role: "payload",
-        fileName: "omarchy-2026.09.02-aarch64-apple-silicon-os-package.zip",
+        fileName: "sigmaos-2026.09.02-aarch64-apple-silicon-os-package.zip",
         expectedBytes: 3_638_729_568
       ),
       PreviewArtifact(

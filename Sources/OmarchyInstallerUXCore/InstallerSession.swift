@@ -8,7 +8,7 @@
     case inspecting
     case unsupported(FailureDisplay)
     case welcome(HostDisplay)
-    /// Omarchy is already on this Mac. The installer never replaces or adds
+    /// SigmaOS is already on this Mac. The installer never replaces or adds
     /// to an existing install; this is a terminal page with a Close button.
     case existingInstallRefused(host: HostDisplay)
     case preparingPlan(AssetProgressUpdate)
@@ -56,7 +56,7 @@
     }
     public private(set) var allocationNotice: String?
     public private(set) var shutdownMessage: String?
-    /// Whether this build encrypts the Omarchy disk. Every build does, except
+    /// Whether this build encrypts the SigmaOS disk. Every build does, except
     /// the private plain-install test profile, which never does. It is not a
     /// choice the person makes.
     public let allowsEncryption: Bool
@@ -308,11 +308,11 @@
 
     /// Every returned plan is reviewed anew, even when the engine clamps to
     /// the old allocation. A revision clears any tentative view value.
-    public func replan(omarchyBytes: UInt64) async {
+    public func replan(sigmaosBytes: UInt64) async {
       guard !isBusy && !isExecuting, case .planReview = phase else { return }
       isReplanning = true
       defer { isReplanning = false }
-      await preparePlan(host: lastHost, omarchyBytes: omarchyBytes, hold: false)
+      await preparePlan(host: lastHost, sigmaosBytes: sigmaosBytes, hold: false)
     }
 
     /// After the engine refused the approved plan because the available space
@@ -326,19 +326,19 @@
       else { return }
       refusedPlan = nil
       phase = .planReview(plan, acknowledged: false)
-      await replan(omarchyBytes: plan.omarchyBytes)
+      await replan(sigmaosBytes: plan.sigmaosBytes)
     }
 
     private func preparePlan(
       host: HostDisplay?,
-      omarchyBytes: UInt64? = nil,
+      sigmaosBytes: UInt64? = nil,
       hold: Bool = true
     ) async {
       guard !isBusy && !isExecuting && !hasExecutionStarted else { return }
       operationID = UUID()
       let currentOperation = operationID
       resetForPlanPreparation(keepingPrefetch: isReplanning)
-      lastOmarchyBytes = omarchyBytes
+      lastOmarchyBytes = sigmaosBytes
       if !isReplanning {
         phase = .preparingPlan(AssetProgressUpdate(stage: .fetchingCatalog))
       }
@@ -346,7 +346,7 @@
       defer { isBusy = false }
 
       do {
-        let outcome = try await environment.preparePlan(omarchyBytes: omarchyBytes) {
+        let outcome = try await environment.preparePlan(sigmaosBytes: sigmaosBytes) {
           [weak self] update in
           Task { @MainActor in
             guard let self, self.operationID == currentOperation else { return }
@@ -357,8 +357,8 @@
         switch outcome {
         case .plan(let plan):
           planRevision += 1
-          allocationNotice = omarchyBytes.flatMap {
-            PlainLanguage.allocationNotice(requestedBytes: $0, actualBytes: plan.omarchyBytes)
+          allocationNotice = sigmaosBytes.flatMap {
+            PlainLanguage.allocationNotice(requestedBytes: $0, actualBytes: plan.sigmaosBytes)
           }
           let lastUpdate: AssetProgressUpdate =
             if case .preparingPlan(let update) = phase {

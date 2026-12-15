@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Builds an Apple Silicon image payload from a signed candidate set: the
-# Omarchy runtime, its Apple add-on and boot packages, the Aurora stack (the
+# SigmaOS runtime, its Apple add-on and boot packages, the Aurora stack (the
 # kernel with every Mac's device tree, m1n1-aurora's Stage 2 and Stage 1 (on edge aura's Stage 2 and m1n1-aurora's Stage 1), the Aurora
 # U-Boot and the Aurora support packages) exactly as the set signed them, the rest from the package
 # databases the inputs record pins, set up by the runtime's own system setup
@@ -9,7 +9,7 @@
 # and owner provisioning deferred. The layout is the full payload the installer
 # engine and Mac app take: EFI/Boot/Root, a btrfs root with @, @home, @log, @pkg
 # and @factory, the fixed UUIDs and ESP volume id, the same zip members (plus
-# empty esp/omarchy/ and /boot/omarchy/) and the same declared installer_data
+# empty esp/sigmaos/ and /boot/sigmaos/) and the same declared installer_data
 # sizes. The image is inspected before it is packaged: a missing or mismatched
 # boot component stops the build.
 #
@@ -39,9 +39,9 @@ ICON_SHA256=cf26ed5d2831db99c00d62ca046040e01a18e08e63363d629340d04ac6ec8c23
 KERNEL=linux-aurora
 # The hardware this image is for. It is written to the image-target manifest
 # and is the only machine identity the build chroot sees. Upstream's name is now
-# aarch64-apple (omacom/omarchy e1b0e5e9b), which still reads apple-silicon from
+# aarch64-apple (AaryanSinghChauhan09/sigmaos e1b0e5e9b), which still reads apple-silicon from
 # a manifest; an older runtime (5397950a2, in released images and packages)
-# refuses aarch64-apple in omarchy-hw-platform and install/helpers/image-target.sh,
+# refuses aarch64-apple in sigmaos-hw-platform and install/helpers/image-target.sh,
 # so the manifest keeps apple-silicon until no supported runtime needs it.
 PLATFORM=apple-silicon
 PLATFORM_COMPATIBLE=apple,arm-platform
@@ -50,7 +50,7 @@ PLATFORM_COMPATIBLE=apple,arm-platform
 ASAHI_KEYRING_FILE=asahi-alarm-keyring-20241216-1-any.pkg.tar.xz
 ASAHI_KEYRING_SHA256=798f4b283ad2819aee950d042f26566ae1a68f87c12247301ce449bea3b2d81e
 ASAHI_KEY=12CE6799A94A3F1B5DDFFE88F576553597FB8FEB
-OMARCHY_REPOSITORY_KEY=40DFB630FF42BCFFB047046CF0134EE680CAC571
+SIGMAOS_REPOSITORY_KEY=40DFB630FF42BCFFB047046CF0134EE680CAC571
 CANDIDATE_KEY=E11E851AF82E02AEF54C8794599A6024E3D35379
 
 # The first transaction: a bootable base and the settings package, so its
@@ -61,8 +61,8 @@ BOOTSTRAP=(base sudo btrfs-progs dosfstools e2fsprogs archlinuxarm-keyring asahi
 # GRUB is not installed, and /etc/default/grub, which the finalizer writes, is
 # just the file the Limine command line is derived from.
 PLATFORM_PACKAGES=(mkinitcpio limine limine-snapper-sync aurora-scripts aurora-fwextract)
-# The asahi-alarm names of the Apple tools omarchy-pkgs builds as aurora-*: a
-# lane whose pinned [omarchy] does not carry the aurora tools yet (rc and
+# The asahi-alarm names of the Apple tools sigmaos-pkgs builds as aurora-*: a
+# lane whose pinned [sigmaos] does not carry the aurora tools yet (rc and
 # stable before the imports reach them) installs these (select_platform_tools).
 declare -A PLATFORM_TOOL_FALLBACK=([aurora-scripts]=asahi-scripts [aurora-fwextract]=asahi-fwextract)
 # The speaker stack's model profiles and DSP chain. Without alsa-ucm-conf-asahi
@@ -79,8 +79,8 @@ Builds the Apple Silicon image for the candidate set in DIR from the inputs
 record FILE (bin/mac-image-inputs resolve) into the empty or missing directory
 OUT, in a privileged linux/arm64 Arch Linux ARM container. A channel record
 (mac-image-inputs resolve --channel-set) takes no --candidates: the set is
-what the pinned Omarchy channel database names, each archive verified against
-it and the Omarchy package key (builder/channel_set.py), and the image is a
+what the pinned SigmaOS channel database names, each archive verified against
+it and the SigmaOS package key (builder/channel_set.py), and the image is a
 public one (the release profile, no test image pin). --cache holds the
 verified root filesystem, databases and package archives between runs, so a
 later build from the same record installs the same bytes. --dry-run checks the
@@ -152,7 +152,7 @@ hide_loop_devices() {
       ! pgrep -f "(^|/)$automounter( |\$)" >/dev/null 2>&1 ||
         fail "$automounter would mount the build's loop devices; stop it first"
     done
-    loop_rule=/run/udev/rules.d/60-omarchy-image-build-$$.rules
+    loop_rule=/run/udev/rules.d/60-sigmaos-image-build-$$.rules
     printf 'SUBSYSTEM=="block", KERNEL=="loop*", ENV{UDISKS_IGNORE}="1"\n' |
       "${as_root[@]}" install -D -m 0644 /dev/stdin "$loop_rule" &&
       "${as_root[@]}" udevadm control --reload || fail "could not hide the build's loop devices from udisks"
@@ -194,8 +194,8 @@ record_kind() {
 }
 
 # Verifies and freezes the set the channel record INPUTS names into
-# $host_work/candidates, from the pinned omarchy.db (already in $host_work/dbs)
-# and archives fetched now: each must be that database's, signed by the Omarchy
+# $host_work/candidates, from the pinned sigmaos.db (already in $host_work/dbs)
+# and archives fetched now: each must be that database's, signed by the SigmaOS
 # package key.
 import_channel_set() {
   local inputs=$1 key field
@@ -204,8 +204,8 @@ import_channel_set() {
   "$BASH" "$ROOT/bin/mac-image-inputs" packages "$inputs" "$host_work/channel-packages" "$@"
   local tag
   tag=$(record_field release_tag "$inputs")
-  python3 "$ROOT/builder/channel_set.py" import --db "$host_work/dbs/omarchy.db" \
-    --db-sha256 "$(record_field omarchy_db_sha256 "$inputs")" --lane "$(record_field omarchy_channel "$inputs")" \
+  python3 "$ROOT/builder/channel_set.py" import --db "$host_work/dbs/sigmaos.db" \
+    --db-sha256 "$(record_field sigmaos_db_sha256 "$inputs")" --lane "$(record_field sigmaos_channel "$inputs")" \
     ${tag:+--release-tag "$tag"} --packages "$host_work/channel-packages" --output "$host_work/candidates" >"$host_work/import.txt" ||
     fail "the channel set does not verify against the inputs record"
   rm -rf "$host_work/channel-packages"
@@ -259,7 +259,7 @@ host_main() {
   [[ $kind != channel || -n $(record_field recovery_app_manifest_sha256 "$inputs") ]] ||
     fail "a channel image needs the native Recovery app: resolve and build with --recovery-app"
   if [[ -n $lab_access ]]; then
-    [[ $(record_field omarchy_channel "$inputs") == edge ]] || fail "a lab image is built for the edge lane only"
+    [[ $(record_field sigmaos_channel "$inputs") == edge ]] || fail "a lab image is built for the edge lane only"
     python3 "$ROOT/builder/lab_access.py" validate "$lab_access" >/dev/null || fail "--lab-access is not lab access"
     lab_access=$(cd -- "$lab_access" && pwd)
     lab_mounts=(-v "$lab_access:/lab-access:ro")
@@ -328,7 +328,7 @@ host_main() {
     mkdir "$host_work/dbs"
     "$BASH" "$ROOT/bin/mac-image-inputs" dbs "${db_args[@]}"
   fi
-  host_image=omarchy-mac-image-alarm:$(sha256_of "$host_work/rootfs.tar.gz" | cut -c1-16)-$$
+  host_image=sigmaos-mac-image-alarm:$(sha256_of "$host_work/rootfs.tar.gz" | cut -c1-16)-$$
   docker import --platform linux/arm64 "$host_work/rootfs.tar.gz" "$host_image" >/dev/null ||
     fail "could not import the root filesystem"
   rm -f "$host_work/rootfs.tar.gz"
@@ -437,18 +437,18 @@ verify_database() {
 }
 
 # The pinned repositories behind the candidate set, in the order transactions
-# search them, [omarchy] first as the channel templates name them. Both kinds
+# search them, [sigmaos] first as the channel templates name them. Both kinds
 # of set take their runtime's template order instead (read_repository_order).
-repository_order=(omarchy asahi-alarm core extra alarm aur)
+repository_order=(sigmaos asahi-alarm core extra alarm aur)
 
 # Every repository a transaction reads, in repository_order behind the
 # candidate set: name, pinned sha256 (none for the set) and remote server.
 repositories() {
   local repository
-  printf 'omarchy-candidates - -\n'
+  printf 'sigmaos-candidates - -\n'
   for repository in "${repository_order[@]}"; do
     case $repository in
-      omarchy) printf 'omarchy %s %s\n' "$(field omarchy_db_sha256)" "$(field omarchy_server)" ;;
+      sigmaos) printf 'sigmaos %s %s\n' "$(field sigmaos_db_sha256)" "$(field sigmaos_server)" ;;
       asahi-alarm) printf 'asahi-alarm %s %s\n' "$(field asahi_alarm_db_sha256)" "$(field asahi_alarm_server)" ;;
       *) printf '%s %s %s\n' "$repository" "$(field "alarm_${repository}_db_sha256")" "$(field alarm_server)" ;;
     esac
@@ -457,13 +457,13 @@ repositories() {
 
 # A channel image searches the repositories in the order its runtime's Apple
 # template for the channel names them (default/pacman/aarch64-apple/
-# pacman-<channel>.conf, [omarchy] first on aarch64), read from the archive
-# that fills the omarchy-settings role (omarchy-settings-dev on edge, which
+# pacman-<channel>.conf, [sigmaos] first on aarch64), read from the archive
+# that fills the sigmaos-settings role (sigmaos-settings-dev on edge, which
 # ships the templates) before anything installs: the template becomes the image's
 # /etc/pacman.conf, so the installed Mac resolves every package from the
 # repository the image took it from, and its first update swaps nothing. The
 # template must name exactly the pinned repositories; its servers are not
-# used, and it may leave out [aur], which carries none of Omarchy's packages.
+# used, and it may leave out [aur], which carries none of SigmaOS's packages.
 # A candidate set takes its order from its runtime's template too, more loosely
 # (candidate_repository_order).
 read_repository_order() {
@@ -472,8 +472,8 @@ read_repository_order() {
     return 0
   fi
   local archive template text order=() named pinned without_aur
-  archive=$candidates/$(candidate_archive omarchy-settings)
-  template=usr/share/omarchy/default/pacman/aarch64-apple/pacman-$(field omarchy_channel).conf
+  archive=$candidates/$(candidate_archive sigmaos-settings)
+  template=usr/share/sigmaos/default/pacman/aarch64-apple/pacman-$(field sigmaos_channel).conf
   [[ $(bsdtar -tvf "$archive" "$template" 2>/dev/null) == -* ]] ||
     fail "the runtime ships no Apple pacman template for the channel ($template)"
   text=$(bsdtar -xOf "$archive" "$template") || fail "could not read the runtime's ${template##*/}"
@@ -494,9 +494,9 @@ read_repository_order() {
 # whose archives ship no template keeps the pinned order.
 candidate_repository_order() {
   local channel dir archive text="" repository order=()
-  channel=$(field omarchy_channel)
-  for dir in usr/share/omarchy/default/pacman/aarch64-apple usr/share/omarchy-mac/pacman \
-    usr/share/omarchy/default/pacman/apple-silicon usr/share/omarchy/default/pacman/aarch64; do
+  channel=$(field sigmaos_channel)
+  for dir in usr/share/sigmaos/default/pacman/aarch64-apple usr/share/sigmaos-mac/pacman \
+    usr/share/sigmaos/default/pacman/apple-silicon usr/share/sigmaos/default/pacman/aarch64; do
     while read -r archive; do
       [[ $(bsdtar -tvf "$candidates/$archive" "$dir/pacman-$channel.conf" 2>/dev/null) == -* ]] || continue
       text=$(bsdtar -xOf "$candidates/$archive" "$dir/pacman-$channel.conf") ||
@@ -515,7 +515,7 @@ candidate_repository_order() {
 }
 
 # The lane's own names for the Apple tools: aurora-scripts wherever the lane's
-# pinned [omarchy] or the candidate set carries it, and aurora-fwextract only
+# pinned [sigmaos] or the candidate set carries it, and aurora-fwextract only
 # beside it (it depends on aurora-scripts by name); asahi-alarm's names
 # otherwise. The pre-check, the install, qualified() and edge-dispatch-filter
 # all take this choice, so rc and stable keep building before the imports
@@ -523,7 +523,7 @@ candidate_repository_order() {
 # aurora-scripts is always the one installed.
 select_platform_tools() {
   local listing index scripts=asahi-scripts fwextract=asahi-fwextract
-  listing=$(bsdtar -tf "$repos/omarchy/omarchy.db") || fail "could not read the pinned omarchy.db"
+  listing=$(bsdtar -tf "$repos/sigmaos/sigmaos.db") || fail "could not read the pinned sigmaos.db"
   if platform_tool_available aurora-scripts "$listing"; then
     scripts=aurora-scripts
     platform_tool_available aurora-fwextract "$listing" && fwextract=aurora-fwextract
@@ -536,7 +536,7 @@ select_platform_tools() {
   done
 }
 
-# Whether the pinned omarchy.db LISTING (directory or desc members) or the candidate set carries NAME.
+# Whether the pinned sigmaos.db LISTING (directory or desc members) or the candidate set carries NAME.
 platform_tool_available() {
   grep -Eq "^$1-[^-/]+-[^-/]+/(desc)?\$" <<<"$2" || [[ -n $(candidate_archive "$1") ]]
 }
@@ -585,7 +585,7 @@ prepare_toolchain() {
   # The build keyring alone trusts the candidate test key: pacman checks each
   # candidate archive's signature again as it installs it. The image never
   # carries this key, and a channel build never trusts it.
-  trust_key "$ROOT/builder/keys/omarchy-repository.gpg" "$OMARCHY_REPOSITORY_KEY" "the Omarchy repository key"
+  trust_key "$ROOT/builder/keys/sigmaos-repository.gpg" "$SIGMAOS_REPOSITORY_KEY" "the SigmaOS repository key"
   [[ $(set_kind) == channel ]] ||
     trust_key "$ROOT/builder/candidate-trust/public.asc" "$CANDIDATE_KEY" "the candidate test key"
 }
@@ -599,27 +599,27 @@ trust_key() {
 }
 
 # One directory per repository holding its pinned database, plus the frozen
-# candidate archives and their signatures as [omarchy-candidates]. The fork's
-# [omarchy-aarch64] is an empty repository here, so the runtime's Apple leaf
+# candidate archives and their signatures as [sigmaos-candidates]. The fork's
+# [sigmaos-aarch64] is an empty repository here, so the runtime's Apple leaf
 # never adds or syncs it during the build.
 prepare_repositories() {
   local name sha server archive archives=()
-  mkdir -p "$repos/omarchy-candidates" "$repos/omarchy-aarch64"
+  mkdir -p "$repos/sigmaos-candidates" "$repos/sigmaos-aarch64"
   while read -r name sha server; do
-    [[ $name != omarchy-candidates ]] || continue
+    [[ $name != sigmaos-candidates ]] || continue
     mkdir -p "$repos/$name"
     verify_database "/dbs/$name.db" "$sha"
     cp "/dbs/$name.db" "$repos/$name/$name.db"
   done < <(repositories)
   while read -r archive; do
-    cp "$candidates/$archive" "$candidates/$archive.sig" "$repos/omarchy-candidates/"
+    cp "$candidates/$archive" "$candidates/$archive.sig" "$repos/sigmaos-candidates/"
     archives+=("./$archive")
   done < <(installed_set '.filename')
-  (cd "$repos/omarchy-candidates" && repo-add -q omarchy-candidates.db.tar.gz "${archives[@]}") \
+  (cd "$repos/sigmaos-candidates" && repo-add -q sigmaos-candidates.db.tar.gz "${archives[@]}") \
     >>"$logs/repositories.log" 2>&1 || fail "could not publish the candidate set (logs/repositories.log)"
-  rm -f "$repos/omarchy-candidates/omarchy-candidates.db"
-  cp "$repos/omarchy-candidates/omarchy-candidates.db.tar.gz" "$repos/omarchy-candidates/omarchy-candidates.db"
-  bsdtar -czf "$repos/omarchy-aarch64/omarchy-aarch64.db" --files-from /dev/null
+  rm -f "$repos/sigmaos-candidates/sigmaos-candidates.db"
+  cp "$repos/sigmaos-candidates/sigmaos-candidates.db.tar.gz" "$repos/sigmaos-candidates/sigmaos-candidates.db"
+  bsdtar -czf "$repos/sigmaos-aarch64/sigmaos-aarch64.db" --files-from /dev/null
 }
 
 # The pacman configuration a transaction installs from: the candidate set
@@ -637,7 +637,7 @@ render_config() {
       printf '\n[%s]\nServer = %s\n' "$name" "$server"
     fi
   done < <(repositories)
-  printf '\n[omarchy-aarch64]\nServer = file://%s/omarchy-aarch64\n' "$serve"
+  printf '\n[sigmaos-aarch64]\nServer = file://%s/sigmaos-aarch64\n' "$serve"
 }
 
 create_images() {
@@ -663,8 +663,8 @@ create_images() {
   mkdir -p "$target/boot/efi"
   mount_image "$work/esp-build.img" "$target/boot/efi"
   # aurora-scripts' builder marker keeps update-m1n1 on this ESP, which needs m1n1/.
-  # /boot/omarchy holds the encryption transaction state and throwaway key.
-  mkdir -p "$target/boot/efi/m1n1" "$target/boot/efi/omarchy" "$target/boot/omarchy"
+  # /boot/sigmaos holds the encryption transaction state and throwaway key.
+  mkdir -p "$target/boot/efi/m1n1" "$target/boot/efi/sigmaos" "$target/boot/sigmaos"
   : >"$target/boot/efi/.builder"
 }
 
@@ -692,7 +692,7 @@ place_databases() {
   while read -r name sha server; do
     cp "$repos/$name/$name.db" "$target/var/lib/pacman/sync/$name.db"
   done < <(repositories)
-  cp "$repos/omarchy-aarch64/omarchy-aarch64.db" "$target/var/lib/pacman/sync/omarchy-aarch64.db"
+  cp "$repos/sigmaos-aarch64/sigmaos-aarch64.db" "$target/var/lib/pacman/sync/sigmaos-aarch64.db"
   verify_synced_databases
 }
 
@@ -701,7 +701,7 @@ place_databases() {
 verify_synced_databases() {
   local name sha server
   while read -r name sha server; do
-    if [[ $name == omarchy-candidates ]]; then
+    if [[ $name == sigmaos-candidates ]]; then
       cmp -s "$repos/$name/$name.db" "$target/var/lib/pacman/sync/$name.db" ||
         fail "the candidate database changed during the build"
     else
@@ -742,7 +742,7 @@ prepare_isolated_api() {
     _isolated_mount "$root/sys/firmware" -t tmpfs -o mode=0755,nosuid,noexec,nodev,size=1m tmpfs
     mkdir -p "$root/sys/firmware/devicetree/base" "$root/sys/firmware/efi/efivars"
     printf '%s\0' "$PLATFORM_COMPATIBLE" >"$root/sys/firmware/devicetree/base/compatible"
-    printf 'Omarchy image (%s)\0' "$PLATFORM" >"$root/sys/firmware/devicetree/base/model"
+    printf 'SigmaOS image (%s)\0' "$PLATFORM" >"$root/sys/firmware/devicetree/base/model"
     mount -o remount,ro,bind "$root/sys/firmware" 2>/dev/null || true
   fi
   mask_host_hardware "$root" "$record"
@@ -781,7 +781,7 @@ prepare_isolated_api() {
 }
 
 # Hardware setup probes PCI (lspci), USB, input devices and DMI
-# (omarchy-hw-match): the build host's devices must not decide what the image
+# (sigmaos-hw-match): the build host's devices must not decide what the image
 # installs. An Apple Silicon Mac has no DMI, and its own devices are found on
 # its first boot.
 mask_host_hardware() {
@@ -815,7 +815,7 @@ isolated_chroot() {
   local root=$1
   shift
   unshare --mount --pid --fork --mount-proc \
-    env OMARCHY_ISOLATED_ROOT="$root" OMARCHY_ISOLATED_WORK="$work" OMARCHY_ISOLATED_LOOPS="${isolated_loops:-1}" \
+    env SIGMAOS_ISOLATED_ROOT="$root" SIGMAOS_ISOLATED_WORK="$work" SIGMAOS_ISOLATED_LOOPS="${isolated_loops:-1}" \
     "$BASH" "$ROOT/bin/build-mac-image" --isolated-chroot "$@"
 }
 
@@ -851,45 +851,45 @@ refused_names() {
 }
 
 # A set package's archive by its name or, for a channel set's runtime, its role
-# (omarchy-dev fills the omarchy role).
+# (sigmaos-dev fills the sigmaos role).
 candidate_archive() {
   jq -r --arg name "$1" 'first(.packages[] | select(.name == $name or .role == $name) | .filename) // empty' \
     "$candidates/import.json"
 }
 
 # The runtime's package list for LABEL (base or aarch64), read from the
-# candidate omarchy archive itself.
+# candidate sigmaos archive itself.
 runtime_list() {
-  bsdtar -xOf "$candidates/$(candidate_archive omarchy)" "usr/share/omarchy/install/omarchy-$1.packages" |
+  bsdtar -xOf "$candidates/$(candidate_archive sigmaos)" "usr/share/sigmaos/install/sigmaos-$1.packages" |
     awk 'NF && $1 !~ /^#/ { print $1 }'
 }
 
 # The runtime's Apple list, read once before anything installs:
-# omarchy-aarch64-apple.packages, named for the platform, else an older
-# runtime's omarchy-apple-silicon.packages, else an even older one's
-# omarchy-apple.packages. A link is passed over: bsdtar reads it as empty, and
+# sigmaos-aarch64-apple.packages, named for the platform, else an older
+# runtime's sigmaos-apple-silicon.packages, else an even older one's
+# sigmaos-apple.packages. A link is passed over: bsdtar reads it as empty, and
 # the list it names is a member of its own.
 read_apple_list() {
   local archive name list="" text
-  archive=$candidates/$(candidate_archive omarchy)
-  for name in omarchy-aarch64-apple omarchy-apple-silicon omarchy-apple; do
-    if [[ $(bsdtar -tvf "$archive" "usr/share/omarchy/install/$name.packages" 2>/dev/null) == -* ]]; then
-      list=usr/share/omarchy/install/$name.packages
+  archive=$candidates/$(candidate_archive sigmaos)
+  for name in sigmaos-aarch64-apple sigmaos-apple-silicon sigmaos-apple; do
+    if [[ $(bsdtar -tvf "$archive" "usr/share/sigmaos/install/$name.packages" 2>/dev/null) == -* ]]; then
+      list=usr/share/sigmaos/install/$name.packages
       break
     fi
   done
   [[ -n $list ]] ||
-    fail "the runtime ships no Apple package list (omarchy-aarch64-apple.packages, omarchy-apple-silicon.packages or omarchy-apple.packages)"
+    fail "the runtime ships no Apple package list (sigmaos-aarch64-apple.packages, sigmaos-apple-silicon.packages or sigmaos-apple.packages)"
   text=$(bsdtar -xOf "$archive" "$list") || fail "could not read the runtime's ${list##*/}"
   mapfile -t apple_names < <(awk 'NF && $1 !~ /^#/ { print $1 }' <<<"$text")
   ((${#apple_names[@]})) || fail "the runtime's ${list##*/} names no package"
 }
 
-# What omarchy-pkg-defaults composes before the Apple list: the base list, then
+# What sigmaos-pkg-defaults composes before the Apple list: the base list, then
 # the aarch64 additions of a runtime that ships them.
 runtime_lists() {
   runtime_list base
-  if bsdtar -tf "$candidates/$(candidate_archive omarchy)" usr/share/omarchy/install/omarchy-aarch64.packages \
+  if bsdtar -tf "$candidates/$(candidate_archive sigmaos)" usr/share/sigmaos/install/sigmaos-aarch64.packages \
     >/dev/null 2>&1; then
     runtime_list aarch64
   fi
@@ -912,7 +912,7 @@ qualified() {
     package=$(jq -r --arg name "$name" --arg replacement "$replacement" 'first(.packages[] | select(.name == $replacement or .name == $name or .role == $name) | .name) // empty' \
       "$candidates/import.json")
     if [[ -n $package ]]; then
-      printf 'omarchy-candidates/%s\n' "$package"
+      printf 'sigmaos-candidates/%s\n' "$package"
     else
       printf '%s\n' "$name"
     fi
@@ -941,7 +941,7 @@ available_base() {
 }
 
 # The whole package set, resolved against the pinned databases before anything
-# installs: every candidate comes from [omarchy-candidates], no refused package
+# installs: every candidate comes from [sigmaos-candidates], no refused package
 # is pulled in, and the set resolves at all.
 precheck_transaction() {
   local resolved refused name
@@ -952,12 +952,12 @@ precheck_transaction() {
   done
   available_base
   resolved=$(target_pacman -Sp --print-format '%r %n %v' "${BOOTSTRAP[@]}" "${PLATFORM_PACKAGES[@]}" \
-    "$(qualified omarchy)" "$(qualified omarchy-settings)" "${base_names[@]}" $(qualified "${APPLE_AUDIO[@]}") \
+    "$(qualified sigmaos)" "$(qualified sigmaos-settings)" "${base_names[@]}" $(qualified "${APPLE_AUDIO[@]}") \
     $(qualified "${apple_names[@]}" $(candidate_names boot) $(candidate_names support)) 2>>"$logs/precheck.log") ||
     fail "the package set does not resolve against the pinned databases (logs/precheck.log)"
   printf '%s\n' "$resolved" >"$logs/precheck.log"
   while read -r name; do
-    grep -Eq "^omarchy-candidates $name " <<<"$resolved" || fail "$name does not resolve from the candidate set"
+    grep -Eq "^sigmaos-candidates $name " <<<"$resolved" || fail "$name does not resolve from the candidate set"
   done < <(installed_set '.name')
   for refused in $(refused_names); do
     ! grep -Eq "^[^ ]+ $refused " <<<"$resolved" || fail "the package set pulls in the refused $refused"
@@ -966,8 +966,8 @@ precheck_transaction() {
 
 install_settings() {
   mount_api
-  target_pacman -S "${BOOTSTRAP[@]}" "$(qualified omarchy-settings)" >>"$logs/install.log" 2>&1 ||
-    fail "could not install the base system and omarchy-settings (logs/install.log)"
+  target_pacman -S "${BOOTSTRAP[@]}" "$(qualified sigmaos-settings)" >>"$logs/install.log" 2>&1 ||
+    fail "could not install the base system and sigmaos-settings (logs/install.log)"
   unmount_api
 }
 
@@ -987,7 +987,7 @@ image_profile() {
 
 # The root-owned image-target manifest, written once the settings package's
 # guard is resident and before any platform package. Deferred hardware setup
-# (omacom/omarchy-mac#528) and the pacman platform guard (#539) both read
+# (AaryanSinghChauhan09/sigmaos-mac#528) and the pacman platform guard (#539) both read
 # format and platform and ignore the rest: the candidate set, the builder and
 # the profile, which tie a booted Mac (target.booted after its first boot) to
 # the image it came from. write_build_identity adds the build's own identity
@@ -1001,7 +1001,7 @@ write_image_target() {
   if [[ $(set_kind) == channel ]]; then
     # A channel image names its set and the channel database it came from.
     set_name=$(field channel_set)
-    source_commit=$(field omarchy_db_sha256)
+    source_commit=$(field sigmaos_db_sha256)
     [[ $set_name =~ ^[A-Za-z0-9._-]+$ && $source_commit =~ ^[0-9a-f]{64}$ && $image_profile == release ]] ||
       fail "the inputs name no channel set and database for the image target"
     printf -v set_lines 'channel_set=%s\nchannel_db_sha256=%s' "$set_name" "$source_commit"
@@ -1012,14 +1012,14 @@ write_image_target() {
   fi
   [[ ${MAC_IMAGE_BUILDER_COMMIT:-} =~ ^[0-9a-f]{40}$ && ${MAC_IMAGE_BUILDER_CLEAN:-} =~ ^(true|false)$ ]] ||
     fail "the build names no builder commit for the image target"
-  install -d -m 0755 "$target/var/lib/omarchy" "$target/var/lib/omarchy/image"
+  install -d -m 0755 "$target/var/lib/sigmaos" "$target/var/lib/sigmaos/image"
   # platform=apple-silicon, not upstream's aarch64-apple: the new runtime reads
   # either, an older one only apple-silicon (see PLATFORM above).
   printf 'format=1\nplatform=%s\n%s\nbuilder_commit=%s\nbuilder_tree_clean=%s\nimage_profile=%s\n' \
     "$PLATFORM" "$set_lines" "$MAC_IMAGE_BUILDER_COMMIT" "$MAC_IMAGE_BUILDER_CLEAN" "$image_profile" \
-    >"$target/var/lib/omarchy/image/target"
-  chmod 0644 "$target/var/lib/omarchy/image/target"
-  chown root:root "$target/var/lib/omarchy" "$target/var/lib/omarchy/image" "$target/var/lib/omarchy/image/target"
+    >"$target/var/lib/sigmaos/image/target"
+  chmod 0644 "$target/var/lib/sigmaos/image/target"
+  chown root:root "$target/var/lib/sigmaos" "$target/var/lib/sigmaos/image" "$target/var/lib/sigmaos/image/target"
 }
 
 # The build's identity, appended to the image-target manifest once the package
@@ -1032,7 +1032,7 @@ write_image_target() {
 # inputs. Neither is secret, and both are checked against a strict pattern
 # before they are written.
 write_build_identity() {
-  local manifest=$target/var/lib/omarchy/image/target digest time
+  local manifest=$target/var/lib/sigmaos/image/target digest time
   digest=$(package_set_sha256) || fail "could not digest the package set for the image target"
   time=$(date -u +%Y-%m-%dT%H:%M:%SZ) || fail "could not read the build time"
   [[ $digest =~ ^[0123456789abcdef]{64}$ &&
@@ -1046,15 +1046,15 @@ write_build_identity() {
 }
 
 # A release lane's install receipt: what a Mac installed from this image came
-# from, read by support and omarchy-m-test. The image, its release tag and Mac
+# from, read by support and sigmaos-m-test. The image, its release tag and Mac
 # revision, its lane and catalog channel, the lane's install contract
-# (channel_set.py lane, the x86 ISO's OMARCHY_* inputs) and the build identity,
+# (channel_set.py lane, the x86 ISO's SIGMAOS_* inputs) and the build identity,
 # in @ before @factory is sealed so a factory reset keeps it. An edge image
 # carries none. The payload's digest and what only an install knows (the
 # catalog sequence, the app and engine versions) are the installer's to add.
 write_install_receipt() {
-  local tag label revision release_lane contract date receipt=$target/var/lib/omarchy/install-receipt
-  tag=$(field release_tag) revision=$(field mac_revision) release_lane=$(field omarchy_channel)
+  local tag label revision release_lane contract date receipt=$target/var/lib/sigmaos/install-receipt
+  tag=$(field release_tag) revision=$(field mac_revision) release_lane=$(field sigmaos_channel)
   [[ -n $tag ]] || return 0
   require_build_identity
   contract=$(python3 "$ROOT/builder/channel_set.py" lane --lane "$release_lane" --release-tag "$tag") ||
@@ -1063,9 +1063,9 @@ write_install_receipt() {
   label=$(python3 "$ROOT/builder/channel_set.py" label --lane "$release_lane" --release-tag "$tag") ||
     fail "the inputs name no $release_lane release for the install receipt"
   {
-    printf 'format=1\nimage=omarchy-mac-%s-r%s-%s-%s\n' "$label" "$revision" "$date" "${package_set_digest:0:12}"
+    printf 'format=1\nimage=sigmaos-mac-%s-r%s-%s-%s\n' "$label" "$revision" "$date" "${package_set_digest:0:12}"
     printf 'release_tag=%s\nmac_revision=%s\nlane=%s\ncatalog_channel=%s\n' "$tag" "$revision" "$release_lane" "$release_lane"
-    awk -F= '{ printf "omarchy_%s=%s\n", tolower(substr($1, 9)), substr($0, index($0, "=") + 1) }' <<<"$contract"
+    awk -F= '{ printf "sigmaos_%s=%s\n", tolower(substr($1, 9)), substr($0, index($0, "=") + 1) }' <<<"$contract"
     printf 'package_set_sha256=%s\nbuilt=%s\n' "$package_set_digest" "$built"
   } >"$receipt"
   chmod 0644 "$receipt"
@@ -1085,7 +1085,7 @@ install_runtime() {
   # cannot replace it later without answering a conflict prompt.
   mapfile -t graphics < <(qualified mesa-aurora vulkan-aurora)
   mount_api
-  target_pacman -S "$(qualified omarchy)" "${base_names[@]}" "${graphics[@]}" >>"$logs/install.log" 2>&1 ||
+  target_pacman -S "$(qualified sigmaos)" "${base_names[@]}" "${graphics[@]}" >>"$logs/install.log" 2>&1 ||
     fail "could not install the runtime (logs/install.log)"
   unmount_api
 }
@@ -1108,7 +1108,7 @@ install_apple_set() {
 
 write_fstab() {
   cat >"$target/etc/fstab" <<EOF
-# /etc/fstab — generated by the Omarchy Mac image builder
+# /etc/fstab — generated by the SigmaOS Mac image builder
 # <device>  <mount>  <fs>  <options>  <dump>  <pass>
 UUID=$ROOT_UUID  /                      btrfs  noatime,compress=zstd,x-systemd.growfs,subvol=@       0 0
 UUID=$ROOT_UUID  /home                  btrfs  noatime,compress=zstd,subvol=@home   0 0
@@ -1122,33 +1122,33 @@ EOF
 # The chroot's pacman configuration while the runtime sets the image up: the
 # same repositories and pinned databases as the build's own transactions.
 write_build_pacman_config() {
-  render_config /var/cache/omarchy-image-repositories /var/cache/omarchy-image-packages >"$target/etc/pacman.conf"
+  render_config /var/cache/sigmaos-image-repositories /var/cache/sigmaos-image-packages >"$target/etc/pacman.conf"
   chmod 0644 "$target/etc/pacman.conf"
-  mkdir -p "$target/var/cache/omarchy-image-repositories" "$target/var/cache/omarchy-image-packages"
-  mount --bind -o ro "$repos" "$target/var/cache/omarchy-image-repositories"
-  mount --bind /cache "$target/var/cache/omarchy-image-packages"
+  mkdir -p "$target/var/cache/sigmaos-image-repositories" "$target/var/cache/sigmaos-image-packages"
+  mount --bind -o ro "$repos" "$target/var/cache/sigmaos-image-repositories"
+  mount --bind /cache "$target/var/cache/sigmaos-image-packages"
 }
 
 release_build_pacman_config() {
-  umount "$target/var/cache/omarchy-image-repositories" "$target/var/cache/omarchy-image-packages"
-  rmdir "$target/var/cache/omarchy-image-repositories" "$target/var/cache/omarchy-image-packages"
+  umount "$target/var/cache/sigmaos-image-repositories" "$target/var/cache/sigmaos-image-packages"
+  rmdir "$target/var/cache/sigmaos-image-repositories" "$target/var/cache/sigmaos-image-packages"
 }
 
 # The installed configuration for an Apple Silicon Mac: the runtime's
-# aarch64-apple template for the channel the inputs name (else omarchy-mac's,
+# aarch64-apple template for the channel the inputs name (else sigmaos-mac's,
 # an older runtime's apple-silicon one, or an even older runtime's aarch64
 # one), with the mirror list beside the runtime's aarch64-apple template, else
 # its aarch64 one (per channel, or the single mirrorlist-aarch64 of a runtime
 # that keeps its own repositories). TEST IMAGES ONLY: a
-# test candidate set's runtime sorts below the channel's omarchy, so its
+# test candidate set's runtime sorts below the channel's sigmaos, so its
 # [options] gain a marked IgnorePkg for the packages built from the set's
 # source commit, which keeps a pacman -Syu from replacing them
 # (builder/test_image_pin.py).
 write_installed_config() {
-  local channel templates=$target/usr/share/omarchy/default/pacman repositories mirrorlist
-  channel=$(field omarchy_channel)
+  local channel templates=$target/usr/share/sigmaos/default/pacman repositories mirrorlist
+  channel=$(field sigmaos_channel)
   repositories=$templates/aarch64-apple
-  [[ -f $repositories/pacman-$channel.conf ]] || repositories=$target/usr/share/omarchy-mac/pacman
+  [[ -f $repositories/pacman-$channel.conf ]] || repositories=$target/usr/share/sigmaos-mac/pacman
   [[ -f $repositories/pacman-$channel.conf ]] || repositories=$templates/apple-silicon
   [[ -f $repositories/pacman-$channel.conf ]] || repositories=$templates/aarch64
   mirrorlist=$templates/aarch64-apple/mirrorlist-$channel
@@ -1167,17 +1167,17 @@ write_installed_config() {
 # The image keyring for the runtime's own transactions during setup; removed
 # before @factory is sealed, and made anew on each Mac's first boot.
 prepare_target_keyring() {
-  local key=$target/var/tmp/omarchy-repository.gpg keyrings=(archlinuxarm asahi-alarm)
+  local key=$target/var/tmp/sigmaos-repository.gpg keyrings=(archlinuxarm asahi-alarm)
   rm -rf "$target/etc/pacman.d/gnupg"
   isolated_chroot "$target" pacman-key --init >>"$logs/keyring.log" 2>&1 ||
     fail "could not initialise the image's pacman keyring (logs/keyring.log)"
-  [[ ! -f $target/usr/share/pacman/keyrings/omarchy.gpg ]] || keyrings+=(omarchy)
+  [[ ! -f $target/usr/share/pacman/keyrings/sigmaos.gpg ]] || keyrings+=(sigmaos)
   isolated_chroot "$target" pacman-key --populate "${keyrings[@]}" >>"$logs/keyring.log" 2>&1 ||
     fail "could not populate the image's pacman keyring (logs/keyring.log)"
-  install -m 0644 "$ROOT/builder/keys/omarchy-repository.gpg" "$key"
-  isolated_chroot "$target" pacman-key --add /var/tmp/omarchy-repository.gpg >>"$logs/keyring.log" 2>&1 &&
-    isolated_chroot "$target" pacman-key --lsign-key "$OMARCHY_REPOSITORY_KEY" >>"$logs/keyring.log" 2>&1 ||
-    fail "could not trust the Omarchy repository key in the image (logs/keyring.log)"
+  install -m 0644 "$ROOT/builder/keys/sigmaos-repository.gpg" "$key"
+  isolated_chroot "$target" pacman-key --add /var/tmp/sigmaos-repository.gpg >>"$logs/keyring.log" 2>&1 &&
+    isolated_chroot "$target" pacman-key --lsign-key "$SIGMAOS_REPOSITORY_KEY" >>"$logs/keyring.log" 2>&1 ||
+    fail "could not trust the SigmaOS repository key in the image (logs/keyring.log)"
   rm -f "$key"
 }
 
@@ -1185,7 +1185,7 @@ prepare_target_keyring() {
 # runtime with deferred hardware setup queues its hardware steps for the
 # machine's first boot from the image-target manifest; an older one runs them
 # here against the image's platform, and the boot leaves decline during the
-# build (OMARCHY_MAC_IMAGE_BUILD) until the activation below.
+# build (SIGMAOS_MAC_IMAGE_BUILD) until the activation below.
 run_system_setup() {
   write_build_pacman_config
   mount_api
@@ -1196,18 +1196,18 @@ run_system_setup() {
   cp /etc/resolv.conf "$target/etc/resolv.conf" || fail "could not lend the builder's resolver to the image"
   chmod 0644 "$target/etc/resolv.conf"
   isolated_chroot "$target" env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/bin HOME=/root TERM=dumb \
-    LANG=C.UTF-8 OMARCHY_MAC_IMAGE_BUILD=1 OMARCHY_PATH=/usr/share/omarchy \
-    /usr/bin/omarchy-apply-system --defer-provisioning --first-install >>"$logs/system-setup.log" 2>&1 ||
-    { cp "$target/var/log/omarchy-install.log" "$logs/" 2>/dev/null || true
-      fail "the runtime's system setup stopped (logs/system-setup.log, logs/omarchy-install.log)"; }
-  cp "$target/var/log/omarchy-install.log" "$logs/" 2>/dev/null || true
+    LANG=C.UTF-8 SIGMAOS_MAC_IMAGE_BUILD=1 SIGMAOS_PATH=/usr/share/sigmaos \
+    /usr/bin/sigmaos-apply-system --defer-provisioning --first-install >>"$logs/system-setup.log" 2>&1 ||
+    { cp "$target/var/log/sigmaos-install.log" "$logs/" 2>/dev/null || true
+      fail "the runtime's system setup stopped (logs/system-setup.log, logs/sigmaos-install.log)"; }
+  cp "$target/var/log/sigmaos-install.log" "$logs/" 2>/dev/null || true
   unmount_api
   rm -f "$target/etc/resolv.conf"
   release_build_pacman_config
-  if [[ -x $target/usr/bin/omarchy-provision-hardware ]]; then
+  if [[ -x $target/usr/bin/sigmaos-provision-hardware ]]; then
     hardware_setup=deferred
-    [[ -f $target/var/lib/omarchy/image/deferred-steps &&
-      -L $target/etc/systemd/system/multi-user.target.wants/omarchy-provision-hardware.service ]] ||
+    [[ -f $target/var/lib/sigmaos/image/deferred-steps &&
+      -L $target/etc/systemd/system/multi-user.target.wants/sigmaos-provision-hardware.service ]] ||
       fail "the runtime defers hardware setup but queued nothing for first boot"
   else
     hardware_setup=build
@@ -1216,20 +1216,20 @@ run_system_setup() {
 
 apply_presets() {
   local preset units=() filtered=() name
-  for preset in "$target"/usr/lib/systemd/system-preset/80-omarchy-mac*.preset \
-    "$target"/usr/lib/systemd/system-preset/80-omarchy-apple.preset; do
+  for preset in "$target"/usr/lib/systemd/system-preset/80-sigmaos-mac*.preset \
+    "$target"/usr/lib/systemd/system-preset/80-sigmaos-apple.preset; do
     [[ -f $preset ]] || continue
     mapfile -t -O "${#units[@]}" units < <(awk '$1 == "enable" { print $2 }' "$preset")
   done
   ((${#units[@]} > 0)) || fail "the image has no Apple Silicon preset"
   for name in "${units[@]}"; do
-    [[ $name != omarchy-first-boot.service ]] || continue
+    [[ $name != sigmaos-first-boot.service ]] || continue
     [[ " ${filtered[*]} " == *" $name "* ]] || filtered+=("$name")
   done
   systemctl --root="$target" preset "${filtered[@]}" >>"$logs/presets.log" 2>&1 ||
     fail "could not apply the image presets (logs/presets.log: $(tail -n 1 "$logs/presets.log"))"
-  systemctl --root="$target" enable omarchy-mac-first-boot.service >>"$logs/presets.log" 2>&1 ||
-    fail "could not enable omarchy-mac-first-boot (logs/presets.log)"
+  systemctl --root="$target" enable sigmaos-mac-first-boot.service >>"$logs/presets.log" 2>&1 ||
+    fail "could not enable sigmaos-mac-first-boot (logs/presets.log)"
 }
 
 finalize_root() {
@@ -1273,8 +1273,8 @@ fetch() {
 
 stage_node() {
   load_node_pin
-  local tarball=$target/var/lib/omarchy/provisioning/packages/$node_filename cached=/cache/$node_filename
-  install -d -m 0755 "$target/var/lib/omarchy/provisioning/packages"
+  local tarball=$target/var/lib/sigmaos/provisioning/packages/$node_filename cached=/cache/$node_filename
+  install -d -m 0755 "$target/var/lib/sigmaos/provisioning/packages"
   if [[ ! -f $cached || $(sha256_of "$cached") != "$node_sha256" ]]; then
     fetch \
       --output "$cached.partial" "$node_url" || fail "could not download Node.js for owner provisioning"
@@ -1291,19 +1291,19 @@ stage_node() {
 # runtime's user setup unpacks offline, and the unit, armed. Owner provisioning
 # exits 0 without creating anyone unless pending is armed.
 stage_owner_provisioning() {
-  local unit=$target/usr/share/omarchy/install/provisioning/omarchy-provision-owner.service
+  local unit=$target/usr/share/sigmaos/install/provisioning/sigmaos-provision-owner.service
   node_pin_file="$ROOT/builder/node.pin"
-  [[ -f $unit && -x $target/usr/bin/omarchy-provision-owner ]] ||
+  [[ -f $unit && -x $target/usr/bin/sigmaos-provision-owner ]] ||
     fail "the installed runtime does not ship owner provisioning"
-  install -d -m 0755 "$target/var/lib/omarchy/provisioning"
-  chmod 0755 "$target/var/lib/omarchy/provisioning"
+  install -d -m 0755 "$target/var/lib/sigmaos/provisioning"
+  chmod 0755 "$target/var/lib/sigmaos/provisioning"
   stage_node
-  : >"$target/var/lib/omarchy/provisioning/pending"
-  chmod 0644 "$target/var/lib/omarchy/provisioning/pending"
+  : >"$target/var/lib/sigmaos/provisioning/pending"
+  chmod 0644 "$target/var/lib/sigmaos/provisioning/pending"
   install -d -m 0755 "$target/etc/systemd/system/multi-user.target.wants"
-  cp -p "$unit" "$target/etc/systemd/system/omarchy-provision-owner.service"
-  ln -sfn /etc/systemd/system/omarchy-provision-owner.service \
-    "$target/etc/systemd/system/multi-user.target.wants/omarchy-provision-owner.service"
+  cp -p "$unit" "$target/etc/systemd/system/sigmaos-provision-owner.service"
+  ln -sfn /etc/systemd/system/sigmaos-provision-owner.service \
+    "$target/etc/systemd/system/multi-user.target.wants/sigmaos-provision-owner.service"
 }
 
 # First boot, armed by the boot package's own command. A boot package whose
@@ -1311,13 +1311,13 @@ stage_owner_provisioning() {
 # contract's deferred-steps; it and pending together authorise the fresh
 # image's encryption on its first boot.
 arm_first_boot() {
-  local first_boot=$target/usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot
-  [[ -x $first_boot ]] || fail "omarchy-mac-boot ships no first boot"
+  local first_boot=$target/usr/lib/sigmaos/mac-first-boot/sigmaos-mac-first-boot
+  [[ -x $first_boot ]] || fail "sigmaos-mac-boot ships no first boot"
   bash "$first_boot" arm "$target" || fail "could not arm first boot"
-  [[ -f $target/var/lib/omarchy/mac-first-boot/pending ]] || fail "first boot did not arm"
+  [[ -f $target/var/lib/sigmaos/mac-first-boot/pending ]] || fail "first boot did not arm"
   if grep -Fq "'install/hardware/apple/limine-boot.sh'" "$first_boot"; then
-    printf 'install/hardware/apple/limine-boot.sh\n' >"$target/var/lib/omarchy/mac-first-boot/deferred-steps"
-    chmod 0644 "$target/var/lib/omarchy/mac-first-boot/deferred-steps"
+    printf 'install/hardware/apple/limine-boot.sh\n' >"$target/var/lib/sigmaos/mac-first-boot/deferred-steps"
+    chmod 0644 "$target/var/lib/sigmaos/mac-first-boot/deferred-steps"
   fi
 }
 
@@ -1328,13 +1328,13 @@ apply_lab_access() {
   [[ $profile == lab ]] || return 0
   lab_access_sha256=$(python3 "$ROOT/builder/lab_access.py" apply "$lab_access_dir" "$target") ||
     fail "could not write the lab access overlay"
-  isolated_chroot "$target" visudo -cf /etc/sudoers.d/omarchy-lab >>"$logs/lab-access.log" 2>&1 ||
+  isolated_chroot "$target" visudo -cf /etc/sudoers.d/sigmaos-lab >>"$logs/lab-access.log" 2>&1 ||
     fail "the lab sudoers rule does not validate (logs/lab-access.log)"
 }
 
 sealed_body() {
   if [[ $(set_kind) == channel ]]; then
-    printf 'format=2\nchannel_set=%s\nchannel_db_sha256=%s\n' "$(field channel_set)" "$(field omarchy_db_sha256)"
+    printf 'format=2\nchannel_set=%s\nchannel_db_sha256=%s\n' "$(field channel_set)" "$(field sigmaos_db_sha256)"
   else
     printf 'format=2\ncandidate_set=%s\ncandidate_source_commit=%s\n' \
       "$(field candidate_set)" "$(field candidate_source_commit)"
@@ -1343,8 +1343,8 @@ sealed_body() {
 
 forget_private_pacman() {
   rm -rf "$target/etc/pacman.d/gnupg"
-  if [[ -d $target/var/lib/omarchy/backups ]]; then
-    find "$target/var/lib/omarchy/backups" -mindepth 1 -delete
+  if [[ -d $target/var/lib/sigmaos/backups ]]; then
+    find "$target/var/lib/sigmaos/backups" -mindepth 1 -delete
   fi
 }
 
@@ -1361,14 +1361,14 @@ seal_factory() {
     btrfs subvolume delete "$new" >>"$logs/factory.log" 2>&1 || fail "could not remove an unfinished factory snapshot"
   fi
   btrfs subvolume snapshot "$top/@" "$new" >>"$logs/factory.log" 2>&1 || fail "could not snapshot the installed system"
-  rm -rf -- "$new/var/lib/omarchy/first-boot" "$new/var/lib/omarchy/mac-first-boot" \
-    "$new/var/lib/omarchy/provisioning/pending" \
-    "$new/etc/pacman.d/gnupg" "$new/var/lib/omarchy/backups" \
+  rm -rf -- "$new/var/lib/sigmaos/first-boot" "$new/var/lib/sigmaos/mac-first-boot" \
+    "$new/var/lib/sigmaos/provisioning/pending" \
+    "$new/etc/pacman.d/gnupg" "$new/var/lib/sigmaos/backups" \
     "$new/var/cache/pacman/pkg/"* \
     "$new/etc/NetworkManager/system-connections/"* "$new/var/lib/NetworkManager/"* "$new/var/lib/iwd"
-  install -d -m 0755 "$new/var/lib/omarchy"
-  printf '%s\n' "$(sealed_body)" >"$new/var/lib/omarchy/factory-sealed"
-  chmod 0644 "$new/var/lib/omarchy/factory-sealed"
+  install -d -m 0755 "$new/var/lib/sigmaos"
+  printf '%s\n' "$(sealed_body)" >"$new/var/lib/sigmaos/factory-sealed"
+  chmod 0644 "$new/var/lib/sigmaos/factory-sealed"
   btrfs property set -ts "$new" ro true >>"$logs/factory.log" 2>&1 || fail "could not seal the factory snapshot"
   sync
   mv -T "$new" "$top/@factory" || fail "could not name the factory snapshot"
@@ -1414,10 +1414,10 @@ configure_image() {
   write_install_receipt
   [[ -s $target/boot/efi/m1n1/boot.bin && -s $target/boot/efi/EFI/BOOT/BOOTAA64.EFI ]] ||
     fail "the boot chain is incomplete"
-  [[ -d $target/boot/efi/omarchy && -z $(ls -A "$target/boot/efi/omarchy") ]] ||
-    fail "/boot/efi/omarchy is missing or not empty"
-  [[ -d $target/boot/omarchy && -z $(ls -A "$target/boot/omarchy") ]] ||
-    fail "/boot/omarchy is missing or not empty"
+  [[ -d $target/boot/efi/sigmaos && -z $(ls -A "$target/boot/efi/sigmaos") ]] ||
+    fail "/boot/efi/sigmaos is missing or not empty"
+  [[ -d $target/boot/sigmaos && -z $(ls -A "$target/boot/sigmaos") ]] ||
+    fail "/boot/sigmaos is missing or not empty"
 
   rm -f "$target/boot/efi/.builder" "$target/boot/efi/m1n1/boot.bin.old"
   keep_installed_databases
@@ -1483,7 +1483,7 @@ CONFINED_STAGE2_MAX_BYTES=$(( 16 << 20 ))
 MONITOR_FREE_AURA=1.0.0b7
 
 # Whether the image's aura is monitor-free: Aurora's packages say so with
-# /usr/share/aura/monitor-free; omarchy-pkgs' aura (whose policy minimum on
+# /usr/share/aura/monitor-free; sigmaos-pkgs' aura (whose policy minimum on
 # edge is 1.0.0b13) by its version in the image's package database.
 monitor_free_aura() {
   [[ -f $target/usr/share/aura/monitor-free ]] && return 0
@@ -1497,7 +1497,7 @@ monitor_free_aura() {
   return 1
 }
 # The kernel an execute-window Mac runs inside the CTXR window: linux-aurora 7.3
-# or later (CONFIG_ARM64_CTXR_EXECMEM, omacom/omarchy-pkgs#3025). Its pkgver's
+# or later (CONFIG_ARM64_CTXR_EXECMEM, AaryanSinghChauhan09/sigmaos-pkgs#3025). Its pkgver's
 # major.minor, without epoch or pkgrel, as the edge kernel guard compares it.
 ctxr_kernel() {
   local desc version
@@ -1540,7 +1540,7 @@ pacman_repositories() {
 
 # The image keeps the pinned sync database of every repository its
 # /etc/pacman.conf names, so its first boot resolves packages without a network
-# sync. The build's own [omarchy-candidates] and [omarchy-aarch64] go.
+# sync. The build's own [sigmaos-candidates] and [sigmaos-aarch64] go.
 keep_installed_databases() {
   local sync=$target/var/lib/pacman/sync repository sha entry keep=() pinned
   pinned=$(repositories)
@@ -1578,9 +1578,9 @@ WRAPPER
 }
 
 # The first boot, rehearsed offline on a throwaway snapshot of @: each hardware
-# step the image queued runs as omarchy-provision-hardware runs it, with no
+# step the image queued runs as sigmaos-provision-hardware runs it, with no
 # network, and pacman stands in for any sync transaction. A step that would
-# install or download anything (omarchy-pkg-add of a package the image lacks,
+# install or download anything (sigmaos-pkg-add of a package the image lacks,
 # or a pacman -Sy) stops the build: the Mac's first boot may well be offline,
 # and nothing refreshes its databases there. Steps keep running past a failure
 # here, so a chroot-only error cannot hide a later step's packages.
@@ -1594,18 +1594,18 @@ probe_first_boot() {
   probe_pacman /var/tmp/first-boot-probe.requests /usr/bin/pacman.image >"$probe/usr/bin/pacman"
   chmod 0755 "$probe/usr/bin/pacman"
   : >"$probe/var/tmp/first-boot-probe.requests"
-  isolated_loops=0 isolated_chroot "$probe" unshare --net env -i PATH=/usr/share/omarchy/bin:/usr/local/sbin:/usr/local/bin:/usr/bin \
-    HOME=/root TERM=dumb LANG=C.UTF-8 OMARCHY_PATH=/usr/share/omarchy OMARCHY_INSTALL=/usr/share/omarchy/install \
-    OMARCHY_INSTALL_USER= OMARCHY_IMAGE_DEFERRED_HARDWARE=1 OMARCHY_IMAGE_BOOT_REBUILD=/var/lib/omarchy/image/boot-rebuild \
+  isolated_loops=0 isolated_chroot "$probe" unshare --net env -i PATH=/usr/share/sigmaos/bin:/usr/local/sbin:/usr/local/bin:/usr/bin \
+    HOME=/root TERM=dumb LANG=C.UTF-8 SIGMAOS_PATH=/usr/share/sigmaos SIGMAOS_INSTALL=/usr/share/sigmaos/install \
+    SIGMAOS_INSTALL_USER= SIGMAOS_IMAGE_DEFERRED_HARDWARE=1 SIGMAOS_IMAGE_BOOT_REBUILD=/var/lib/sigmaos/image/boot-rebuild \
     /bin/bash -c '
       while IFS= read -r step; do
         [[ -n $step ]] || continue
         echo "== $step"
-        [[ $step == install/hardware/*.sh && $step != *..* && ! -L $OMARCHY_PATH/$step ]] || { echo "refused"; exit 1; }
-        [[ -f $OMARCHY_PATH/$step ]] || { echo "not shipped"; continue; }
-        timeout 600 /bin/bash -c "source \"\$1\"" bash "$OMARCHY_PATH/$step" </dev/null
+        [[ $step == install/hardware/*.sh && $step != *..* && ! -L $SIGMAOS_PATH/$step ]] || { echo "refused"; exit 1; }
+        [[ -f $SIGMAOS_PATH/$step ]] || { echo "not shipped"; continue; }
+        timeout 600 /bin/bash -c "source \"\$1\"" bash "$SIGMAOS_PATH/$step" </dev/null
         echo "== $step exit $?"
-      done </var/lib/omarchy/image/deferred-steps' >>"$logs/first-boot-probe.log" 2>&1 ||
+      done </var/lib/sigmaos/image/deferred-steps' >>"$logs/first-boot-probe.log" 2>&1 ||
     fail "the first-boot probe did not run (logs/first-boot-probe.log)"
   requests=$(<"$probe/var/tmp/first-boot-probe.requests") || fail "the first-boot probe lost its record"
   btrfs subvolume delete "$probe" >>"$logs/first-boot-probe.log" 2>&1 || fail "could not remove the first-boot probe"
@@ -1617,17 +1617,17 @@ probe_first_boot() {
 # command line in /etc/default/grub, which the Limine line is derived from),
 # then the Limine gate is armed and the Limine leaf activates it: the same
 # activation an installed Mac runs, here once, in the image, with
-# OMARCHY_MAC_IMAGE_BUILD cleared. No GRUB is installed or run.
+# SIGMAOS_MAC_IMAGE_BUILD cleared. No GRUB is installed or run.
 #
-# omarchy-mac-boot owns the leaves and runs them as the lifecycle dispatcher's
-# setup-boot operation (omacom/omarchy#13362 and later). That operation runs
+# sigmaos-mac-boot owns the leaves and runs them as the lifecycle dispatcher's
+# setup-boot operation (AaryanSinghChauhan09/sigmaos#13362 and later). That operation runs
 # both leaves, and the Limine leaf does nothing without the gate, so it runs
 # once before the gate (the console settings) and once after (the console leaf
 # finds nothing to change; Limine is activated). A runtime whose dispatcher
 # predates setup-boot, or a boot package without it, keeps the leaves the
 # runtime carries in install/hardware/apple, sourced as before.
 boot_setup_mode() {
-  local entry=/usr/lib/omarchy/mac-boot/setup-boot dispatcher=/usr/bin/omarchy-lifecycle-dispatch leaf resolved status
+  local entry=/usr/lib/sigmaos/mac-boot/setup-boot dispatcher=/usr/bin/sigmaos-lifecycle-dispatch leaf resolved status
   if [[ -e $target$entry && -x $target$dispatcher ]]; then
     status=0
     resolved=$(isolated_chroot "$target" "$dispatcher" --resolve setup-boot 2>>"$logs/limine-boot.log") || status=$?
@@ -1639,8 +1639,8 @@ boot_setup_mode() {
     ((status == 2)) || fail "the runtime's dispatcher does not resolve setup-boot to $entry (logs/limine-boot.log)"
   fi
   for leaf in grub-console.sh limine-boot.sh; do
-    [[ -f $target/usr/share/omarchy/install/hardware/apple/$leaf ]] ||
-      fail "the image has no Apple boot setup: neither omarchy-mac-boot's setup-boot operation nor the runtime's $leaf"
+    [[ -f $target/usr/share/sigmaos/install/hardware/apple/$leaf ]] ||
+      fail "the image has no Apple boot setup: neither sigmaos-mac-boot's setup-boot operation nor the runtime's $leaf"
   done
   echo leaves
 }
@@ -1650,11 +1650,11 @@ activate_limine() {
   root_device=$(findmnt -n -o SOURCE --target "$target" | sed 's/\[.*//')
   mount_api
   : >"$logs/limine-boot.log"
-  [[ ! -e $target/var/lib/omarchy/limine.enabled ]] || fail "the Limine gate is set before the boot setup ran"
+  [[ ! -e $target/var/lib/sigmaos/limine.enabled ]] || fail "the Limine gate is set before the boot setup ran"
   mode=$(boot_setup_mode) || exit 1
   echo "boot setup: $mode" >>"$logs/limine-boot.log"
-  isolated_chroot "$target" env -i PATH=/usr/share/omarchy/bin:/usr/local/sbin:/usr/local/bin:/usr/bin \
-    HOME=/root TERM=dumb LANG=C.UTF-8 OMARCHY_PATH=/usr/share/omarchy BOOT_PART=/boot EFI_PART=/boot/efi \
+  isolated_chroot "$target" env -i PATH=/usr/share/sigmaos/bin:/usr/local/sbin:/usr/local/bin:/usr/bin \
+    HOME=/root TERM=dumb LANG=C.UTF-8 SIGMAOS_PATH=/usr/share/sigmaos BOOT_PART=/boot EFI_PART=/boot/efi \
     /bin/bash -eE -s -- "$root_device" "$ROOT_UUID" "$mode" >>"$logs/limine-boot.log" 2>&1 <<'SCRIPT' ||
 set -euo pipefail
 link=/dev/disk/by-uuid/$2
@@ -1663,24 +1663,24 @@ mkdir -p /dev/disk/by-uuid
 ln -sfn "$1" "$link"
 trap 'rm -f "$link"' EXIT
 if [[ $3 == dispatch ]]; then
-  /usr/bin/omarchy-lifecycle-dispatch setup-boot
-  install -Dm644 /dev/null /var/lib/omarchy/limine.enabled
-  /usr/bin/omarchy-lifecycle-dispatch setup-boot
+  /usr/bin/sigmaos-lifecycle-dispatch setup-boot
+  install -Dm644 /dev/null /var/lib/sigmaos/limine.enabled
+  /usr/bin/sigmaos-lifecycle-dispatch setup-boot
 else
   # The runtime's leaves reach for sudo, which clears the environment;
   # everything here is already root, so a sudo that execs its arguments
   # stands in.
   sudo() { "$@"; }
   export -f sudo
-  source "$OMARCHY_PATH/install/hardware/apple/grub-console.sh"
-  install -Dm644 /dev/null /var/lib/omarchy/limine.enabled
-  source "$OMARCHY_PATH/install/hardware/apple/limine-boot.sh"
+  source "$SIGMAOS_PATH/install/hardware/apple/grub-console.sh"
+  install -Dm644 /dev/null /var/lib/sigmaos/limine.enabled
+  source "$SIGMAOS_PATH/install/hardware/apple/limine-boot.sh"
 fi
 SCRIPT
     fail "the Limine activation failed (logs/limine-boot.log)"
   unmount_api
   [[ -s $target/boot/efi/limine.conf ]] || fail "the image has no Limine menu (logs/limine-boot.log)"
-  [[ -s $target/boot/efi/EFI/Linux/omarchy_$KERNEL.efi ]] ||
+  [[ -s $target/boot/efi/EFI/Linux/sigmaos_$KERNEL.efi ]] ||
     fail "the image has no $KERNEL UKI for Limine (logs/limine-boot.log)"
   cmp -s "$target/usr/share/limine/BOOTAA64.EFI" "$target/boot/efi/EFI/BOOT/BOOTAA64.EFI" ||
     fail "the U-Boot slot does not carry Limine (logs/limine-boot.log)"
@@ -1695,7 +1695,7 @@ SCRIPT
     rm -rf "${target:?}/boot/efi/$identity"
   done < <(grep -o 'machine-id=[0-9a-f]\{32\}' "$target/boot/efi/limine.conf" | cut -d= -f2 | sort -u)
   sed -i '/^comment: machine-id=/d' "$target/boot/efi/limine.conf"
-  mkdir -p "$target/boot/efi/omarchy"
+  mkdir -p "$target/boot/efi/sigmaos"
 }
 
 # The UKI embeds the command line limine-entry-tool composes from
@@ -1708,7 +1708,7 @@ verify_uki_cmdline() {
   isolated_chroot "$target" limine-entry-tool --get-cmdline "$KERNEL" --no-mutex --no-hooks 2>>"$logs/limine-cmdline.log" |
     tail -n 1 >"$expected" ||
     fail "limine-entry-tool cannot compose the $KERNEL command line (logs/limine-cmdline.log)"
-  python3 "$ROOT/builder/apple_limine.py" built-cmdline "$target/boot/efi/EFI/Linux/omarchy_$KERNEL.efi" "$expected" \
+  python3 "$ROOT/builder/apple_limine.py" built-cmdline "$target/boot/efi/EFI/Linux/sigmaos_$KERNEL.efi" "$expected" \
     >>"$logs/limine-cmdline.log" 2>&1 ||
     fail "the $KERNEL UKI does not carry limine-entry-tool's command line (logs/limine-cmdline.log)"
 }
@@ -1721,11 +1721,11 @@ record_packages() {
     --candidates "$candidates/import.json" >"$work/packages" 2>>"$logs/packages.log" ||
     fail "the installed packages do not trace to the pinned databases (logs/packages.log)"
   # A channel image also holds every package it took from the channel itself,
-  # not only the set, to the pinned database and the Omarchy package key.
+  # not only the set, to the pinned database and the SigmaOS package key.
   [[ $(set_kind) != channel ]] ||
-    python3 "$ROOT/builder/channel_set.py" verify-installed --db /dbs/omarchy.db --db-sha256 "$(field omarchy_db_sha256)" \
+    python3 "$ROOT/builder/channel_set.py" verify-installed --db /dbs/sigmaos.db --db-sha256 "$(field sigmaos_db_sha256)" \
       --records "$work/packages" --cache /cache >>"$logs/packages.log" 2>&1 ||
-    fail "a package from the Omarchy channel is not signed by the Omarchy package key (logs/packages.log)"
+    fail "a package from the SigmaOS channel is not signed by the SigmaOS package key (logs/packages.log)"
 }
 
 # The finished root is copied into a fresh image sized to its content, so
@@ -1790,7 +1790,7 @@ cleanup_target() {
   sync
   mkdir -p "$work/boot-tree" "$work/final/esp"
   cp -a "$target/boot/efi/." "$work/final/esp/"
-  mkdir -p "$work/final/esp/omarchy"
+  mkdir -p "$work/final/esp/sigmaos"
   umount "$target/boot/efi"
   cp -a "$target/boot/." "$work/boot-tree/"
   umount -R "$target"
@@ -1801,7 +1801,7 @@ payload_name() {
   date=$(field resolved_at | cut -c1-10 | tr - .)
   # A lab image's payload says so in its name (mac-image-check PAYLOAD_NAME).
   [[ $profile == release ]] || lane_name=$lane-$profile
-  printf 'omarchy-%s-aarch64-apple-silicon-mac-%s-os-package.zip\n' "$date" "${lane_name:-$lane}"
+  printf 'sigmaos-%s-aarch64-apple-silicon-mac-%s-os-package.zip\n' "$date" "${lane_name:-$lane}"
 }
 
 write_installer_data() {
@@ -1809,7 +1809,7 @@ write_installer_data() {
     --arg volume_id "$ESP_VOLUME_ID" \
     --arg recovery_app_manifest "$(field recovery_app_manifest_sha256)" \
     --args '{os_list: [{
-      name: "Omarchy", default_os_name: "Omarchy", omarchy_target: "apple-silicon-full-os",
+      name: "SigmaOS", default_os_name: "SigmaOS", omarchy_target: "apple-silicon-full-os",
       boot_object: "m1n1.bin", next_object: "m1n1/boot.bin", package: $package, icon: "omarchy-volume.icns",
       supported_fw: $ARGS.positional,
       partitions: [
@@ -1819,6 +1819,8 @@ write_installer_data() {
         {name: "Root", type: "Linux", size: "\($root)B", expand: true, image: "root.img"}]}
       + (if $recovery_app_manifest != "" then {recovery_gui: "omarchy-native-v1"} else {} end)]}' \
     "${SUPPORTED_FW[@]}" >"$2"
+  # The engine refuses group- or world-writable metadata.
+  chmod 0644 "$2"
 }
 
 # The key a reproduced build must match: every installed package's name,
@@ -1873,10 +1875,10 @@ write_provenance() {
 # its set and the channel database's sha256 in place of the candidate set's.
 image_inputs() {
   if [[ $(set_kind) == channel ]]; then
-    echo channel_set channel_signer channel_manifest_sha256 omarchy_channel omarchy_db_sha256
+    echo channel_set channel_signer channel_manifest_sha256 sigmaos_channel sigmaos_db_sha256
   else
     echo candidate_set candidate_source_commit candidate_signer candidate_receipt_sha256 \
-      candidate_manifest_sha256 omarchy_channel
+      candidate_manifest_sha256 sigmaos_channel
   fi
   if [[ -n $(field release_tag) ]]; then
     echo release_tag mac_revision
@@ -1938,7 +1940,7 @@ interrupted() {
 
 container_main() {
   (($# == 0)) || usage_error "--in-container takes no arguments"
-  lane=$(field omarchy_channel)
+  lane=$(field sigmaos_channel)
   if [[ -d $lab_access_dir ]]; then
     [[ $lane == edge ]] || fail "a lab image is built for the edge lane only"
     profile=lab
@@ -1960,9 +1962,9 @@ build_payload() {
   # The host checked /inputs before starting the container; checking again needs
   # the toolchain's python3 (channel_set.py lane), so it waits for it.
   bash "$ROOT/bin/mac-image-inputs" check /inputs >/dev/null || fail "/inputs is not the checked inputs record"
-  step "publishing $(set_name) as [omarchy-candidates]"
+  step "publishing $(set_name) as [sigmaos-candidates]"
   read_repository_order
-  step "repository order: omarchy-candidates ${repository_order[*]}"
+  step "repository order: sigmaos-candidates ${repository_order[*]}"
   prepare_repositories
   select_platform_tools
   step "Apple tools: ${PLATFORM_PACKAGES[*]: -2}"
@@ -1973,7 +1975,7 @@ build_payload() {
   place_databases
   step "resolving the package set against the pinned databases"
   precheck_transaction
-  step "installing the base system and omarchy-settings"
+  step "installing the base system and sigmaos-settings"
   install_settings
   write_image_target
   step "installing the runtime"
@@ -1991,7 +1993,7 @@ build_payload() {
   step "packaging"
   zip=/out/$(payload_name)
   install -m 0444 "$ROOT/builder/omarchy-volume.icns" "$work/final/omarchy-volume.icns"
-  mkdir -p "$work/final/esp/omarchy"
+  mkdir -p "$work/final/esp/sigmaos"
   find "$work/final" -exec touch -h -d "$(field resolved_at)" {} +
   (cd "$work/final" && bsdtar --format zip -cf "$zip" esp boot.img root.img omarchy-volume.icns)
   write_installer_data "${zip##*/}" /out/installer_data.json
@@ -2008,9 +2010,9 @@ build_payload() {
 if [[ ${BASH_SOURCE[0]} == "$0" ]]; then
   if [[ ${1:-} == --isolated-chroot ]]; then
     shift
-    work=${OMARCHY_ISOLATED_WORK:-/work}
-    target=${OMARCHY_ISOLATED_ROOT:?}
-    isolated_loops=${OMARCHY_ISOLATED_LOOPS:-1}
+    work=${SIGMAOS_ISOLATED_WORK:-/work}
+    target=${SIGMAOS_ISOLATED_ROOT:?}
+    isolated_loops=${SIGMAOS_ISOLATED_LOOPS:-1}
     api_mounts=()
     prepare_isolated_api "$target" 0
     if findmnt -n "$target/proc" >/dev/null 2>&1; then

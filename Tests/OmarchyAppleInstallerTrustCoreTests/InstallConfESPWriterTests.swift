@@ -27,7 +27,7 @@
             name: "Macintosh HD", offsetBytes: 500_000_000, lengthBytes: 799_500_000_000),
           .init(
             identifier: "disk0s4", storeIdentifier: "disk0", type: "Apple_APFS",
-            name: "Omarchy", offsetBytes: 800_000_000_000, lengthBytes: 3_000_000_000),
+            name: "SigmaOS", offsetBytes: 800_000_000_000, lengthBytes: 3_000_000_000),
           .init(
             identifier: "disk0s5", storeIdentifier: "disk0", type: "EFI",
             name: "EFI - OMARC", offsetBytes: 803_000_000_000, lengthBytes: 500_000_000),
@@ -334,7 +334,7 @@
         XCTAssertTrue(disks.descriptorsWereClosedBeforeUnmount)
         XCTAssertEqual(
           try FileManager.default.contentsOfDirectory(
-            atPath: existing.appendingPathComponent("omarchy").path), ["install.conf"])
+            atPath: existing.appendingPathComponent("sigmaos").path), ["install.conf"])
       }
       XCTAssertEqual(
         try FileManager.default.contentsOfDirectory(atPath: root.path), ["existing"])
@@ -351,7 +351,7 @@
       let sentinel = outside.appendingPathComponent(InstallConf.fileName)
       try Data("keep".utf8).write(to: sentinel)
       try FileManager.default.createSymbolicLink(
-        at: existing.appendingPathComponent("omarchy"), withDestinationURL: outside)
+        at: existing.appendingPathComponent("sigmaos"), withDestinationURL: outside)
       let disks = MockESPDisks(
         partitions: [
           .init(
@@ -386,7 +386,7 @@
       try InstallConfESPMountWriter(disks: disks, workingDirectory: root).write(
         conf, storeIdentifier: "disk0", offsetBytes: 50, lengthBytes: 200)
       XCTAssertEqual(
-        try Data(contentsOf: root.appendingPathComponent("pinned/omarchy/install.conf")),
+        try Data(contentsOf: root.appendingPathComponent("pinned/sigmaos/install.conf")),
         conf.serializedData)
       XCTAssertEqual(try FileManager.default.contentsOfDirectory(atPath: existing.path), [])
       XCTAssertTrue(disks.descriptorsWereClosedBeforeUnmount)

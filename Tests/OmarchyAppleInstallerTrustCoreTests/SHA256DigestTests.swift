@@ -19,7 +19,7 @@ struct SHA256DigestTests {
   }
 
   @Test func hashesAndCodableRoundTripsAsOneString() throws {
-    let digest = SHA256Digest(hashing: Data("omarchy".utf8))
+    let digest = SHA256Digest(hashing: Data("sigmaos".utf8))
     let encoded = try JSONEncoder().encode(digest)
     #expect(try JSONDecoder().decode(SHA256Digest.self, from: encoded) == digest)
     #expect(String(decoding: encoded, as: UTF8.self) == "\"\(digest.rawValue)\"")

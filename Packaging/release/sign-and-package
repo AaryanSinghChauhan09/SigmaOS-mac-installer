@@ -1,5 +1,5 @@
 #!/bin/bash
-# Turn an unsigned installer app (build-app.sh with OMARCHY_APP_SIGNING_IDENTITY=none)
+# Turn an unsigned installer app (build-app.sh with SIGMAOS_APP_SIGNING_IDENTITY=none)
 # into the release download: guard, sign, notarize and staple the app, put it
 # in a .dmg beside an /Applications link, sign, notarize and staple the .dmg,
 # check both with Gatekeeper, check and guard the app inside the finished .dmg

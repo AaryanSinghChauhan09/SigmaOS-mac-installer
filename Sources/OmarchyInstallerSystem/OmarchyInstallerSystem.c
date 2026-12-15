@@ -2,6 +2,6 @@
 
 #include <sys/file.h>
 
-int omarchy_installer_flock(int descriptor, int operation) {
+int sigmaos_installer_flock(int descriptor, int operation) {
   return flock(descriptor, operation);
 }

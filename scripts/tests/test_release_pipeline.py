@@ -32,8 +32,8 @@ RECOVERY_APP = WORKFLOWS / "recovery-app.yml"
 CONFIG = ROOT / ".github" / "mac-release-pipeline.json"
 SHA = "a" * 64
 # The image name for SHA: lane, date, package set id and image id.
-IMAGE_NAME = f"omarchy-mac-edge-2026.10.14-0123456789ab-{SHA[:12]}"
-RUN_URL = "https://github.com/omacom/omarchy-mac-installer/actions/runs/1"
+IMAGE_NAME = f"sigmaos-mac-edge-2026.10.14-0123456789ab-{SHA[:12]}"
+RUN_URL = "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/1"
 
 
 def load(name: str, path: Path):
@@ -199,7 +199,7 @@ class Lanes(unittest.TestCase):
     an rc run, which builds the rc image for that tag and publishes to catalog-rc after acceptance."""
 
     def plan(self, tag: str = "", revision: str = "", ref: str = "refs/heads/main", final_on_rc: str = "false") -> tuple[int, str]:
-        directory = Path(tempfile.mkdtemp(prefix="omarchy-pipeline-plan-"))
+        directory = Path(tempfile.mkdtemp(prefix="sigmaos-pipeline-plan-"))
         self.addCleanup(shutil.rmtree, directory)
         output = directory / "output"
         output.write_text("")
@@ -326,7 +326,7 @@ class Secrets(unittest.TestCase):
         mirror = text(WORKFLOWS / "mac-mirror.yml")
         self.assertEqual(triggers(WORKFLOWS / "mac-mirror.yml"), {"workflow_dispatch"})
         job = jobs(WORKFLOWS / "mac-mirror.yml")["mirror"]
-        self.assertEqual(field(job, "if"), "github.repository == 'omacom/omarchy-mac-installer' && github.ref == 'refs/heads/main'")
+        self.assertEqual(field(job, "if"), "github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer' && github.ref == 'refs/heads/main'")
         self.assertEqual(field(job, "environment"), "publish")
         self.assertEqual(field(job, "runs-on"), "ubuntu-24.04")
         self.assertIn("\npermissions: {}\n", mirror)
@@ -453,14 +453,14 @@ class AcceptanceJobs(unittest.TestCase):
         self.assertTrue(hosted(self.jobs["guard"]))
         self.assertTrue(hosted(self.jobs["attest"]))
         self.assertEqual(runs_on(self.jobs["acceptance"]), "${{ fromJSON(needs.guard.outputs.runner) }}")
-        self.assertEqual(field(self.jobs["guard"], "if"), "github.repository == 'omacom/omarchy-mac-installer'")
+        self.assertEqual(field(self.jobs["guard"], "if"), "github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'")
 
     def test_every_job_off_github_hosted_runners_refuses_pull_requests(self):
         # Namespace's runners are ours. A job on one either waits for a
         # GitHub-hosted guard (acceptance's, which also checks its inputs and
         # picks the runner) or carries the same refusal in its own condition,
         # which GitHub evaluates before the job reaches a runner.
-        refusal = ("github.repository == 'omacom/omarchy-mac-installer'",
+        refusal = ("github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'",
                    "github.event_name != 'pull_request'", "github.event_name != 'pull_request_target'")
         for workflow in sorted(WORKFLOWS.glob("*.yml")):
             for job, body in jobs(workflow).items():
@@ -486,7 +486,7 @@ class AcceptanceJobs(unittest.TestCase):
             with self.subTest(workflow.name):
                 for job, body in jobs(workflow).items():
                     self.assertTrue(hosted(body) or field(body, "uses").startswith("./"), f"{job} runs on {runs_on(body)}")
-                self.assertNotIn("omarchy-m2-lab", text(workflow))
+                self.assertNotIn("sigmaos-m2-lab", text(workflow))
                 self.assertNotIn("self-hosted", text(workflow))
                 self.assertNotIn("mac-acceptance.yml", text(workflow))
 
@@ -512,19 +512,19 @@ class AcceptanceJobs(unittest.TestCase):
         match = re.search(r"(?m)^  HARNESS_COMMIT: ([0-9a-f]+)$", text(ACCEPTANCE))
         self.assertIsNotNone(match)
         self.assertRegex(match.group(1), r"^[0-9a-f]{40}$")
-        self.assertIn("HARNESS_REPOSITORY: omacom/omarchy-mac-pkgs", text(ACCEPTANCE))
+        self.assertIn("HARNESS_REPOSITORY: AaryanSinghChauhan09/sigmaos-mac-pkgs", text(ACCEPTANCE))
 
     def test_the_harness_runs_on_the_checked_image_with_run_scoped_state(self):
         vm = self.jobs["acceptance"]
-        for line in ("OMARCHY_VM_CPUS: 8", "OMARCHY_VM_MEMORY_MB: 8192", "OMARCHY_VM_IMAGE_STATE_DIR: ${{ env.ROOT }}/state",
-                     "OMARCHY_VM_EVIDENCE_DIR: ${{ env.ROOT }}/evidence", "OMARCHY_VM_RUN_ID: ${{ env.VM_RUN_ID }}",
-                     "ROOT: /var/tmp/omarchy-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}"):
+        for line in ("SIGMAOS_VM_CPUS: 8", "SIGMAOS_VM_MEMORY_MB: 8192", "SIGMAOS_VM_IMAGE_STATE_DIR: ${{ env.ROOT }}/state",
+                     "SIGMAOS_VM_EVIDENCE_DIR: ${{ env.ROOT }}/evidence", "SIGMAOS_VM_RUN_ID: ${{ env.VM_RUN_ID }}",
+                     "ROOT: /var/tmp/sigmaos-mac-acceptance/${{ github.run_id }}-${{ github.run_attempt }}"):
             self.assertIn(line, vm)
         script = step_script(ACCEPTANCE, "Run the harness")
         self.assertIn('scripts/mac-acceptance-container "$ROOT/harness/tools/acceptance/mac-image/run" \\\n'
                       '  --image "$ROOT/image" --scenario "$SCENARIOS"', script)
         # The serial socket lives under the run directory and must stay under 100 bytes.
-        root = "/var/tmp/omarchy-mac-acceptance/99999999999-99"
+        root = "/var/tmp/sigmaos-mac-acceptance/99999999999-99"
         self.assertLess(len(f"{root}/state/runs/99999999999-99/serial.sock"), 100)
 
     def test_the_image_is_downloaded_checked_and_attested_before_the_harness(self):
@@ -558,8 +558,8 @@ class AcceptanceJobs(unittest.TestCase):
 
     def test_cleanup_refuses_any_directory_but_this_runs(self):
         script = step_script(ACCEPTANCE, "Remove the image and the run's disks")
-        self.assertLess(script.index("^/var/tmp/omarchy-mac-acceptance/"), script.index("rm -rf"))
-        for root in ("/", "/var/tmp", "/var/tmp/omarchy-mac-acceptance/../x", "/home/owner"):
+        self.assertLess(script.index("^/var/tmp/sigmaos-mac-acceptance/"), script.index("rm -rf"))
+        for root in ("/", "/var/tmp", "/var/tmp/sigmaos-mac-acceptance/../x", "/home/owner"):
             with self.subTest(root):
                 result = subprocess.run([shutil.which("bash"), "--noprofile", "--norc", "-c", script],
                                         env={"PATH": "/nonexistent", "ROOT": root, "VM_RUN_ID": "1-1"},
@@ -594,7 +594,7 @@ class Guard(unittest.TestCase):
     def guard(self, event: str = "workflow_dispatch", ref: str = "refs/heads/main", runner: str = DEFAULT_RUNNER,
               scenarios: str = "fresh-install", image: str = IMAGE_NAME,
               sha: str = SHA, run_id: str = "") -> tuple[int, str]:
-        directory = Path(tempfile.mkdtemp(prefix="omarchy-acceptance-guard-"))
+        directory = Path(tempfile.mkdtemp(prefix="sigmaos-acceptance-guard-"))
         self.addCleanup(shutil.rmtree, directory)
         output = directory / "output"
         output.write_text("")
@@ -642,7 +642,7 @@ class Gate(unittest.TestCase):
     """The VM job's last decision: it fails unless the record passes."""
 
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-release-pipeline-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-release-pipeline-"))
         self.addCleanup(shutil.rmtree, self.directory)
         self.record = self.directory / "acceptance-evidence.json"
 
@@ -676,11 +676,11 @@ class Record(unittest.TestCase):
     """scripts/mac-acceptance-record.py, from the harness's run.txt to the record."""
 
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-acceptance-record-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-acceptance-record-"))
         self.addCleanup(shutil.rmtree, self.directory)
 
     def write(self, run_txt: str | None, status: str, scenarios: str = "fresh-install", reason: str = "",
-              runner: str = "runs-on [\"omarchy-m2-lab\"], runner lab, host omarchy-m2") -> tuple[int, dict]:
+              runner: str = "runs-on [\"sigmaos-m2-lab\"], runner lab, host sigmaos-m2") -> tuple[int, dict]:
         args = [sys.executable, "-I", str(SCRIPTS / "mac-acceptance-record.py"), "--sha256", SHA, "--scenarios", scenarios,
                 "--harness-status", status, "--harness-commit", HARNESS_COMMIT, "--runner", runner, "--run-url", RUN_URL,
                 "--image", IMAGE_NAME, "--reason", reason,
@@ -1003,7 +1003,7 @@ class CatalogInputs(unittest.TestCase):
     whether a real run may make anything public."""
 
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-release-pipeline-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-release-pipeline-"))
         self.addCleanup(shutil.rmtree, self.directory)
         self.engine = json.loads(CONFIG.read_text())["engine"]
         self.pinned = catalog.pipeline_engine(self.engine)

@@ -5,7 +5,7 @@
 # runtime whose Tk/Tcl frameworks, tkinter, idlelib, turtledemo and static
 # linking objects Apple notarization rejects (broken or absent Developer ID
 # signatures), and the console installer imports none of them. This is the
-# same procedure that produced sigmaos.7 from sigmaos.6, made reusable:
+# same procedure that produced omarchy.7 from omarchy.6, made reusable:
 # prune those components,
 # re-sign every remaining Mach-O with the Developer ID (hardened runtime,
 # secure timestamp), and repack under a new, version-bumped name so the
@@ -46,7 +46,7 @@ echo "pruned unused GUI/static-link components"
 # engine tree through DYLD_FRAMEWORK_PATH, and a hardened-runtime binary
 # ignores that variable without the entitlement, then fails to launch because
 # its install name is the system /Library/Frameworks path. A plain re-sign
-# strips them; sigmaos.9 shipped that way and could not start.
+# strips them; omarchy.9 shipped that way and could not start.
 count=0
 while IFS= read -r -d '' f; do
   if file -b "$f" 2>/dev/null | grep -q "Mach-O"; then
@@ -60,7 +60,7 @@ while IFS= read -r -d '' f; do
 done < <(find . -type f -print0)
 # Every file is inspected rather than a name/mode filter: the framework's
 # top-level "Python" dylib carries neither an extension nor the execute bit
-# in the locked build and was skipped by the sigmaos.7 filter.
+# in the locked build and was skipped by the omarchy.7 filter.
 echo "re-signed $count Mach-O files with Developer ID"
 # Re-seal the Python framework bundle: its CodeResources still describe the
 # binaries as python.org shipped them, so every per-file re-sign above

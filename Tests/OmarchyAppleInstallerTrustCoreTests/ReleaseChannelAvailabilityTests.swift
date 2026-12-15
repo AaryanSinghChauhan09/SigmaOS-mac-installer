@@ -135,7 +135,7 @@
         trustRoot: try trustRoot(),
         validationTime: now,
         stagingDirectory: FileManager.default.temporaryDirectory
-          .appendingPathComponent("omarchy-no-release-\(UUID().uuidString.lowercased())")
+          .appendingPathComponent("sigmaos-no-release-\(UUID().uuidString.lowercased())")
       )
 
       do {
@@ -155,7 +155,7 @@
         trustRoot: try trustRoot(),
         validationTime: now,
         stagingDirectory: FileManager.default.temporaryDirectory
-          .appendingPathComponent("omarchy-not-listed-\(UUID().uuidString.lowercased())")
+          .appendingPathComponent("sigmaos-not-listed-\(UUID().uuidString.lowercased())")
       )
 
       do {

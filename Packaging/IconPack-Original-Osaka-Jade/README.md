@@ -1,4 +1,4 @@
-# Original Omarchy icon on Osaka Jade
+# Original SigmaOS icon on Osaka Jade
 
 Uses the original project icon.png, including its original green and transparency.
 The mark is 576px square on a 1024px canvas, centered at (224, 224).
@@ -11,7 +11,7 @@ No generated image or recoloring of the original symbol is used.
 Source SHA-256: edd69e61d711d8b423555f27a5afc64935c299f6e7f779112d2ce970ec0236e4
 
 Regenerate:
-swift compose.swift original-icon.png Omarchy-Osaka-Jade-1024.png 111c18
+swift compose.swift original-icon.png SigmaOS-Osaka-Jade-1024.png 111c18
 
 The iconset contains ten standard macOS sizes (16px through1024px).
-Compile: iconutil -c icns OmarchyInstaller.iconset -o OmarchyInstaller.icns
+Compile: iconutil -c icns SigmaOSInstaller.iconset -o SigmaOSInstaller.icns

@@ -61,7 +61,7 @@ class ReleaseGuardTest(unittest.TestCase):
         })
         self.write_plist(contents / f"Library/LaunchDaemons/{HELPER_ID}.plist", {
             "Label": HELPER_ID,
-            "EnvironmentVariables": {"OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT": team_requirement(APP_ID)},
+            "EnvironmentVariables": {"SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT": team_requirement(APP_ID)},
         })
         (contents / "MacOS/OmarchyAppleInstallerApp").write_bytes(b"\xcf\xfa\xed\xfe" + b"\0" * 64 + b"app code")
         (contents / f"Library/LaunchServices/{HELPER_ID}").write_bytes(b"\xcf\xfa\xed\xfe" + b"\0" * 64)
@@ -120,7 +120,7 @@ class ReleaseGuardTest(unittest.TestCase):
         (app / "Contents/MacOS").mkdir(parents=True)
         (app / "Contents/Resources").mkdir()
         self.write_plist(app / "Contents/Info.plist", {
-            "CFBundleIdentifier": "org.aurorasilicon.omarchy.recovery.recovery",
+            "CFBundleIdentifier": "org.aurorasilicon.sigmaos.recovery.recovery",
             "CFBundleExecutable": "OmarchyRecovery",
             "CFBundleDisplayName": VALUES["INSTALLER_RECOVERY_APP_NAME"],
             "OmarchyRecoveryBuildMode": "recovery",
@@ -260,7 +260,7 @@ class ReleaseGuardTest(unittest.TestCase):
 
     def test_a_lab_host_name_in_a_binary_is_refused(self) -> None:
         binary = self.app / "Contents/MacOS/OmarchyAppleInstallerApp"
-        binary.write_bytes(binary.read_bytes() + b"\0ssh lab@omarchy-m2-max.local\0")
+        binary.write_bytes(binary.read_bytes() + b"\0ssh lab@sigmaos-m2-max.local\0")
         self.assertRefused("a lab host name")
 
     def test_the_lab_thunderbolt_network_is_refused(self) -> None:
@@ -277,8 +277,8 @@ class ReleaseGuardTest(unittest.TestCase):
         self.assertRefused("a lab access file")
 
     def test_lab_access_inside_the_bundled_engine_is_refused(self) -> None:
-        self.write_engine({"etc/sudoers.d/omarchy-lab": b"lab ALL=(ALL) NOPASSWD: ALL\n"})
-        self.assertRefused("installer-test.tar.gz!etc/sudoers.d/omarchy-lab: a lab file")
+        self.write_engine({"etc/sudoers.d/sigmaos-lab": b"lab ALL=(ALL) NOPASSWD: ALL\n"})
+        self.assertRefused("installer-test.tar.gz!etc/sudoers.d/sigmaos-lab: a lab file")
         self.assertRefused("lab access (NOPASSWD)")
 
     def test_a_private_test_profile_is_refused(self) -> None:
@@ -304,7 +304,7 @@ class ReleaseGuardTest(unittest.TestCase):
 
     def test_a_switched_off_client_check_is_refused(self) -> None:
         self.edit_plist(f"Contents/Library/LaunchDaemons/{HELPER_ID}.plist", lambda daemon: daemon.update(
-            EnvironmentVariables={"OMARCHY_CLIENT_CODE_SIGNING_REQUIREMENT": "never"}))
+            EnvironmentVariables={"SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT": "never"}))
         self.assertRefused("client requirement")
 
     def test_a_catalog_outside_the_catalog_base_is_refused(self) -> None:

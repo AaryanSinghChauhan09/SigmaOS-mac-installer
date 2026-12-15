@@ -1,10 +1,10 @@
 #!/bin/bash
 
-# The image-only edits of an Apple Silicon Omarchy root: what an installer's
+# The image-only edits of an Apple Silicon SigmaOS root: what an installer's
 # configurator would otherwise write (identity, locale, keyboard, time, name
 # resolution, GRUB defaults, the boot splash, the login screen), for the image
 # builder to apply to the root it builds. Installed Macs never run it. Ported
-# from omarchy-pkgs' mac-image-finalize.
+# from sigmaos-pkgs' mac-image-finalize.
 
 set -euo pipefail
 umask 022
@@ -59,7 +59,7 @@ symlink() {
   ln -s -- "$2" "$target"
 }
 
-# omarchy-iso's _set_shell_assignment: replace the first NAME= or #NAME= line,
+# sigmaos-iso's _set_shell_assignment: replace the first NAME= or #NAME= line,
 # else trim trailing whitespace and append.
 set_assignment() {
   local file=$1 final_newline=1
@@ -88,7 +88,7 @@ configure_grub_defaults() {
   grub=$(path etc/default/grub)
   mkdir -p -- "${grub%/*}"
   [[ -e $grub ]] || : >"$grub"
-  set_assignment "$grub" GRUB_DISTRIBUTOR Omarchy
+  set_assignment "$grub" GRUB_DISTRIBUTOR SigmaOS
   # Hidden for one second: Esc or Shift still reaches the menu for recovery,
   # and the kernel line carries the same silence the x86 Limine entry does.
   set_assignment "$grub" GRUB_TIMEOUT 1
@@ -100,29 +100,29 @@ configure_grub_defaults() {
   set_assignment "$grub" GRUB_CMDLINE_LINUX_DEFAULT "quiet splash loglevel=0 systemd.show_status=false rd.udev.log_level=0 vt.global_cursor_default=0 plymouth.ignore-serial-consoles"
 }
 
-# omarchy-settings leaves /etc/plymouth/plymouthd.conf to Arch Linux ARM on
+# sigmaos-settings leaves /etc/plymouth/plymouthd.conf to Arch Linux ARM on
 # Apple Silicon, whose default theme is bgrt: the encrypted Mac's unlock screen
 # would be a generic prompt. Every initramfs the image builds after this shows
-# the Omarchy theme.
+# the SigmaOS theme.
 configure_splash() {
-  [[ -f $(path usr/share/plymouth/themes/omarchy/omarchy.plymouth) ]] ||
-    fail "the omarchy Plymouth theme is not installed in $root/"
+  [[ -f $(path usr/share/plymouth/themes/sigmaos/sigmaos.plymouth) ]] ||
+    fail "the sigmaos Plymouth theme is not installed in $root/"
   if [[ -n $root ]]; then
-    chroot "$root" plymouth-set-default-theme omarchy
+    chroot "$root" plymouth-set-default-theme sigmaos
   else
-    plymouth-set-default-theme omarchy
+    plymouth-set-default-theme sigmaos
   fi
 }
 
 configure_login() {
-  write_file 0644 etc/sddm.conf.d/99-omarchy-login.conf \
-    $'[Theme]\nCurrent=omarchy\n\n[Users]\nRememberLastUser=true\nRememberLastSession=true\n'
+  write_file 0644 etc/sddm.conf.d/99-sigmaos-login.conf \
+    $'[Theme]\nCurrent=sigmaos\n\n[Users]\nRememberLastUser=true\nRememberLastSession=true\n'
   # No owner exists yet; provisioning writes autologin once one does.
   rm -f -- "$(path etc/sddm.conf.d/autologin.conf)" "$(path etc/systemd/system/getty@tty1.service.d/autologin.conf)"
 }
 
 configure_identity() {
-  write_file 0644 etc/hostname $'omarchy\n'
+  write_file 0644 etc/hostname $'sigmaos\n'
 }
 
 configure_locale() {
@@ -158,7 +158,7 @@ configure_locale() {
   write_file 0644 etc/locale.conf $'LANG=en_US.UTF-8\n'
 }
 
-# systemd-firstboot --keymap=us output; the FONT= line survives the rewrite, as in omarchy-iso.
+# systemd-firstboot --keymap=us output; the FONT= line survives the rewrite, as in sigmaos-iso.
 configure_keyboard() {
   local vconsole font=""
   vconsole=$(path etc/vconsole.conf)
@@ -178,7 +178,7 @@ configure_time() {
   symlink etc/localtime /usr/share/zoneinfo/UTC
 }
 
-# omarchy-mac ships NetworkManager's iwd backend; only name resolution is the image's.
+# sigmaos-mac ships NetworkManager's iwd backend; only name resolution is the image's.
 configure_network() {
   symlink etc/resolv.conf ../run/systemd/resolve/stub-resolv.conf
 }

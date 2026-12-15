@@ -1,12 +1,12 @@
 # Private Aurora pilot integration
 
-This plan predates the one image producer: the `image-builder/` paths below are the omarchy-iso-derived builder at #2's head, `5274846`, which this repository no longer holds (see [One image producer](image-producer.md)).
+This plan predates the one image producer: the `image-builder/` paths below are the sigmaos-iso-derived builder at #2's head, `5274846`, which this repository no longer holds (see [One image producer](image-producer.md)).
 
-The Aurora package prototype lives in [omarchy-mac/omarchy-pkgs-aarch64 #67](https://github.com/omarchy-mac/omarchy-pkgs-aarch64/pull/67). Its kernel, headers and compatible m1n1 are independently rebuilt candidates. A successful build does not qualify them for installation. The tested Asahi/Limine build 25 remains the baseline; do not replace its product pins, branding manifest, tester bundle or instructions with unqualified Aurora output.
+The Aurora package prototype lives in [sigmaos-mac/sigmaos-pkgs-aarch64 #67](https://github.com/sigmaos-mac/sigmaos-pkgs-aarch64/pull/67). Its kernel, headers and compatible m1n1 are independently rebuilt candidates. A successful build does not qualify them for installation. The tested Asahi/Limine build 25 remains the baseline; do not replace its product pins, branding manifest, tester bundle or instructions with unqualified Aurora output.
 
 ## Repository responsibilities
 
-The package repository owns reusable recipes, pinned source inputs, native ARM builds, archive verification and retained build evidence. The installer repository owns authenticated consumption, image composition, the private product and installation qualification. Core changes that are generally applicable belong in `omacom/omarchy-mac` targeting `quattro-upstream`; Mac hardware behavior should remain in the hardware package wherever practical. Aurora release ownership and signing responsibilities still need agreement with Aurora. The prototype does not claim to be an official Aurora channel.
+The package repository owns reusable recipes, pinned source inputs, native ARM builds, archive verification and retained build evidence. The installer repository owns authenticated consumption, image composition, the private product and installation qualification. Core changes that are generally applicable belong in `AaryanSinghChauhan09/sigmaos-mac` targeting `quattro-upstream`; Mac hardware behavior should remain in the hardware package wherever practical. Aurora release ownership and signing responsibilities still need agreement with Aurora. The prototype does not claim to be an official Aurora channel.
 
 ## Required image contract
 
@@ -22,7 +22,7 @@ Freeze verified input copies before Docker starts and verify them again inside t
 
 All paths below are relative to `image-builder/`.
 
-- `bin/omarchy-iso-make`: explicit overlay input, private product allowlist, input validation, frozen copies and Docker mounts.
+- `bin/sigmaos-iso-make`: explicit overlay input, private product allowlist, input validation, frozen copies and Docker mounts.
 - `builder/quattro-candidate-packages.sh` and `builder/build-asahi-os-package.sh`: explicit private product admission, preserving the existing Asahi contract.
 - `builder/private-limine-qualification.py`: a separate Aurora contract requiring measured pins; never a general kernel-name bypass.
 - `builder/quattro-dependencies.py` and `builder/quattro-dependencies.sh`: authenticated overlay composition, exact platform replacement and transaction evidence.

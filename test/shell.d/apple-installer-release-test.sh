@@ -90,7 +90,7 @@ app=$test_tmp/$INSTALLER_APP_NAME.app
 mkdir -p "$app/Contents/Library/LaunchServices" "$app/Contents/Helpers"
 : >"$app/Contents/Library/LaunchServices/$INSTALLER_HELPER_IDENTIFIER"
 helper=$app/Contents/Library/LaunchServices/$INSTALLER_HELPER_IDENTIFIER
-decoder=$app/Contents/Helpers/sigmaos-restore-image
+decoder=$app/Contents/Helpers/omarchy-restore-image
 : >"$decoder"
 
 sign() {
@@ -279,7 +279,7 @@ plistlib.dump({"EnvironmentVariables": {"SIGMAOS_CLIENT_CODE_SIGNING_REQUIREMENT
               open(os.path.join(c, f"Library/LaunchDaemons/{helper_id}.plist"), "wb"))
 open(os.path.join(c, "MacOS/app"), "wb").write(b"app")
 open(os.path.join(c, f"Library/LaunchServices/{helper_id}"), "wb").write(b"helper")
-open(os.path.join(c, "Helpers/sigmaos-restore-image"), "wb").write(b"\xcf\xfa\xed\xfe decoder")
+open(os.path.join(c, "Helpers/omarchy-restore-image"), "wb").write(b"\xcf\xfa\xed\xfe decoder")
 key = bytes(range(1, 33))
 open(os.path.join(c, "Resources/Release/trust-root.ed25519.pub"), "wb").write(key)
 json.dump({"channels": {ch: {"catalog_url": f"{base}/catalog-{ch}.signed.json"} for ch in ("stable", "rc", "edge")},
@@ -316,7 +316,7 @@ STUB
   output=$(package env NOTARY_STATUS=Accepted) || fail "sign-and-package notarizes an accepted app and dmg" "$output"
   steps=$(grep -E -e '--sign |notarytool submit|stapler staple|stapler validate .*/mount/|spctl' "$flow/log" |
     sed -E -e "s|$INSTALLER_APP_NAME.app/Contents/Library/LaunchServices/||" -e "s|$INSTALLER_APP_NAME.app/Contents/Helpers/||" -e 's|/[^ ]*/||g' -e 's/ --(key|key-id|issuer) [^ ]+//g' -e 's/^codesign --force --sign [^(]*\([^)]*\) /codesign /')
-  expected="codesign --options runtime --timestamp --keychain k.keychain-db --identifier $INSTALLER_RESTORE_IMAGE_IDENTIFIER sigmaos-restore-image
+  expected="codesign --options runtime --timestamp --keychain k.keychain-db --identifier $INSTALLER_RESTORE_IMAGE_IDENTIFIER omarchy-restore-image
 codesign --options runtime --timestamp --keychain k.keychain-db --identifier $INSTALLER_HELPER_IDENTIFIER $INSTALLER_HELPER_IDENTIFIER
 codesign --options runtime --timestamp --keychain k.keychain-db $INSTALLER_APP_NAME.app
 xcrun notarytool submit app.zip --wait --timeout 1h --output-format json

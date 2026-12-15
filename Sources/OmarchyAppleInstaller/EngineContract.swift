@@ -488,6 +488,6 @@ struct EngineTranscriptDecoder: Sendable {
     "awaiting_recovery": 4,
     "boot_policy": 5,
     "media_handoff": 6,
-    "omarchy_install": 7,
+    "sigmaos_install": 7,
   ]
 }

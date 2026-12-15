@@ -63,7 +63,7 @@
         ))
 
       let result = try ValidationEngineArtifactLocator().locate(
-        environment: ["OMARCHY_VALIDATION_ENGINE_ARCHIVE": archive.path],
+        environment: ["SIGMAOS_VALIDATION_ENGINE_ARCHIVE": archive.path],
         currentDirectory: root,
         resourceDirectory: nil
       )
@@ -99,7 +99,7 @@
 
     private func makeDirectory() throws -> URL {
       let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-validation-artifact-\(UUID().uuidString.lowercased())",
+        "sigmaos-validation-artifact-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
       try FileManager.default.createDirectory(

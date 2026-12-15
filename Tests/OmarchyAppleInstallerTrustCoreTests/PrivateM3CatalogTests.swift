@@ -6,8 +6,8 @@
 
   final class PrivateM3CatalogTests: XCTestCase {
     func testActualDraftThroughSealedCatalogTrustPath() async throws {
-      guard let catalogPath = ProcessInfo.processInfo.environment["OMARCHY_PRIVATE_CATALOG"] else {
-        throw XCTSkip("Set OMARCHY_PRIVATE_CATALOG to the pinned private M3 catalog")
+      guard let catalogPath = ProcessInfo.processInfo.environment["SIGMAOS_PRIVATE_CATALOG"] else {
+        throw XCTSkip("Set SIGMAOS_PRIVATE_CATALOG to the pinned private M3 catalog")
       }
       let payload = try Data(contentsOf: URL(fileURLWithPath: catalogPath))
       XCTAssertEqual(

@@ -16,7 +16,7 @@ enum SigningToolError: Error {
 // copy of the CI key, which can be pasted into a password manager). Every
 // channel catalog is signed by this one long-lived key, so a shipped app can
 // accept catalogs published after it.
-let keychainAccount = "omarchy"
+let keychainAccount = "sigmaos"
 
 func keychainQuery(service: String) -> [String: Any] {
     [

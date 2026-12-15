@@ -74,13 +74,13 @@ struct StatusBadge: View {
 
 struct DiskBar: View {
   let macOSBytes: UInt64
-  let omarchyBytes: UInt64
+  let sigmaosBytes: UInt64
   var unallocatedBytes: UInt64 = 0
   var macOSSpaceCaution: String?
   /// When set, the divider between the segments is draggable and reports the
-  /// Omarchy share of the disk (0...1) as it moves.
+  /// SigmaOS share of the disk (0...1) as it moves.
   var onAdjustOmarchyFraction: ((Double) -> Void)?
-  /// Called once when the drag ends, with the final Omarchy share.
+  /// Called once when the drag ends, with the final SigmaOS share.
   var onCommitOmarchyFraction: ((Double) -> Void)?
   /// While set, the divider is drawn but drags are ignored (a re-plan is in
   /// flight). Keeping the handle on screen avoids it flashing off and on.
@@ -88,9 +88,9 @@ struct DiskBar: View {
 
   var body: some View {
     GeometryReader { geometry in
-      let total = max(1, Double(macOSBytes + omarchyBytes + unallocatedBytes))
+      let total = max(1, Double(macOSBytes + sigmaosBytes + unallocatedBytes))
       let width = geometry.size.width
-      let omarchyWidth = width * Double(omarchyBytes) / total
+      let omarchyWidth = width * Double(sigmaosBytes) / total
       ZStack(alignment: .leading) {
         HStack(spacing: 0) {
           segment(
@@ -102,8 +102,8 @@ struct DiskBar: View {
               ? OmarchyTheme.secondaryText : OmarchyTheme.accentText
           )
           segment(
-            name: "Omarchy",
-            bytes: omarchyBytes,
+            name: "SigmaOS",
+            bytes: sigmaosBytes,
             width: omarchyWidth,
             background: OmarchyTheme.accent,
             foreground: OmarchyTheme.accentText
@@ -142,19 +142,19 @@ struct DiskBar: View {
     .accessibilityElement(children: .combine)
     .accessibilityLabel("Disk space")
     .accessibilityValue(
-      "macOS \(PlainLanguage.bytes(macOSBytes)), Omarchy \(PlainLanguage.bytes(omarchyBytes)), unallocated \(PlainLanguage.bytes(unallocatedBytes))"
+      "macOS \(PlainLanguage.bytes(macOSBytes)), SigmaOS \(PlainLanguage.bytes(sigmaosBytes)), unallocated \(PlainLanguage.bytes(unallocatedBytes))"
         + (macOSSpaceCaution.map { ". " + $0 } ?? "")
     )
     .accessibilityAdjustableAction { direction in
       guard !isFrozen else { return }
-      let total = max(1, Double(macOSBytes + omarchyBytes + unallocatedBytes))
+      let total = max(1, Double(macOSBytes + sigmaosBytes + unallocatedBytes))
       let change: Double
       switch direction {
       case .increment: change = 1_000_000_000
       case .decrement: change = -1_000_000_000
       @unknown default: return
       }
-      onCommitOmarchyFraction?(min(1, max(0, (Double(omarchyBytes) + change) / total)))
+      onCommitOmarchyFraction?(min(1, max(0, (Double(sigmaosBytes) + change) / total)))
     }
   }
 
@@ -235,7 +235,7 @@ struct RecoveryStepRow: View {
           .font(OmarchyTheme.heading)
         if let detail = step.detail {
           Text(detail)
-            .omarchyHelpText()
+            .sigmaosHelpText()
         }
       }
       Spacer(minLength: 0)
@@ -271,7 +271,7 @@ struct TechnicalDetailText: View {
   }
 }
 
-/// Try Omarchy's buttons: bold uppercase monospace on a rounded rectangle.
+/// Try SigmaOS's buttons: bold uppercase monospace on a rounded rectangle.
 /// The system's large bordered styles render as capsules, which the approved
 /// look rejects. Labels stay in sentence case in source; only the drawing is
 /// uppercase, so VoiceOver reads them normally.
@@ -344,11 +344,11 @@ private struct OmarchyButtonBody: View {
 }
 
 extension View {
-  func omarchyPrimaryButton() -> some View {
+  func sigmaosPrimaryButton() -> some View {
     buttonStyle(OmarchyButtonStyle(kind: .primary))
   }
 
-  func omarchySecondaryButton() -> some View {
+  func sigmaosSecondaryButton() -> some View {
     buttonStyle(OmarchyButtonStyle(kind: .secondary))
   }
 

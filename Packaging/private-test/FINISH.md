@@ -5,9 +5,9 @@ The user explicitly chose a private test without Developer ID signing or notariz
 Build the private app and package on an arm64 Mac with Xcode, using the same pinned engine and sealed public release inputs from the maintainer handoff:
 
 ```bash
-OMARCHY_APP_BUILD_NUMBER=24 bash Packaging/private-test/build-adhoc-app.sh /absolute/release-inputs /absolute/new-app-directory
-bash Packaging/private-test/build-tester-pkg.sh '/absolute/new-app-directory/Omarchy Installer.app' /absolute/new-package.pkg
-bash test/macos-private-package.sh '/absolute/new-app-directory/Omarchy Installer.app' /absolute/new-package.pkg
+SIGMAOS_APP_BUILD_NUMBER=24 bash Packaging/private-test/build-adhoc-app.sh /absolute/release-inputs /absolute/new-app-directory
+bash Packaging/private-test/build-tester-pkg.sh '/absolute/new-app-directory/SigmaOS Installer.app' /absolute/new-package.pkg
+bash test/macos-private-package.sh '/absolute/new-app-directory/SigmaOS Installer.app' /absolute/new-package.pkg
 ```
 
 These scripts do not install or register anything. `build-adhoc-app.sh` pins the helper's exact cdhash in the app, disables the embedded daemon path with `never`, and seals the app. `build-tester-pkg.sh` requires that profile, installs the helper under `/Library/PrivilegedHelperTools`, derives the exact app pin only after signing, and binds the entire daemon plist hash into postinstall. The generic and earlier review package builders do not provide this private delivery contract.
@@ -22,4 +22,4 @@ The package refuses existing app/helper/state, an already registered service, ma
 
 ## Separate Limine candidate
 
-The encryption-capable private candidate uses the separately documented [Limine profile](../../docs/private-limine-packaging.md), `OMARCHY_PRIVATE_LIMINE_TEST=1`, a fresh sealed catalog/input receipt, and new outputs. It must not use this page's baseline staging pins, unencrypted instructions or Chris's existing bundle. The plain commands above retain their behavior.
+The encryption-capable private candidate uses the separately documented [Limine profile](../../docs/private-limine-packaging.md), `SIGMAOS_PRIVATE_LIMINE_TEST=1`, a fresh sealed catalog/input receipt, and new outputs. It must not use this page's baseline staging pins, unencrypted instructions or Chris's existing bundle. The plain commands above retain their behavior.

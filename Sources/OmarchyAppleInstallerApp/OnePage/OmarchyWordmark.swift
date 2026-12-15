@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The omarchy.org pixel wordmark, drawn from its cell grid so it stays crisp
+/// The sigmaos.org pixel wordmark, drawn from its cell grid so it stays crisp
 /// at any size, coloured with the cyan-to-purple gradient of the site's hero
 /// art. No image file is involved.
 struct OmarchyWordmark: View {
@@ -70,7 +70,7 @@ struct OmarchyWordmark: View {
       }
     }
     .aspectRatio(CGFloat(Self.columns) / CGFloat(Self.rows), contentMode: .fit)
-    .accessibilityLabel("Omarchy")
+    .accessibilityLabel("SigmaOS")
   }
 
   nonisolated private static func rgb(_ hex: Int) -> Color {

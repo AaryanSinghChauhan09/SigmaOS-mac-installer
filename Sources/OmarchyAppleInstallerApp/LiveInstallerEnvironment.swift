@@ -232,7 +232,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
   // MARK: Plan preparation
 
   func preparePlan(
-    omarchyBytes: UInt64?,
+    sigmaosBytes: UInt64?,
     progress: @escaping @Sendable (AssetProgressUpdate) -> Void
   ) async throws -> PlanPreparationDisplay {
     let (host, hasTranscript) = lock.withLock {
@@ -330,7 +330,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     }
     let recommendation = try InstallerAllocationRecommendation(
       inventory: inventory,
-      targetBytes: omarchyBytes ?? InstallerAllocationRecommendation.balancedTargetBytes,
+      targetBytes: sigmaosBytes ?? InstallerAllocationRecommendation.balancedTargetBytes,
       reservedBytes: planningReserve,
       snapshotConstraint: {
         APFSSnapshotInspector().constraint(in: host.storage)
@@ -606,7 +606,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
       "\(host.identity.chip) · \(PlainLanguage.bytes(host.storage.containerFreeBytes)) free"
     var chipAndSpace = chipAndFreeSpace
     if case .fits(let maximumBytes) = space {
-      chipAndSpace += " · up to \(PlainLanguage.bytes(maximumBytes)) for Omarchy"
+      chipAndSpace += " · up to \(PlainLanguage.bytes(maximumBytes)) for SigmaOS"
     }
 
     return HostDisplay(
@@ -632,7 +632,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
   }
 
   /// Runs the allocation recommendation on the bundled engine's inventory, so
-  /// a disk that cannot hold Omarchy is reported before the catalog is fetched
+  /// a disk that cannot hold SigmaOS is reported before the catalog is fetched
   /// or the release downloaded. The handoff reserve is not known yet, so this
   /// can only be more generous than the check after the download.
   private static func spaceCheck(
@@ -655,7 +655,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
     }
   }
 
-  /// Existing Omarchy installs the bundled engine's inventory reports as
+  /// Existing SigmaOS installs the bundled engine's inventory reports as
   /// replace candidates. Read at the welcome stage, so the installer can
   /// refuse before it fetches the catalog or downloads anything.
   static func existingInstalls(
@@ -698,7 +698,7 @@ final class LiveInstallerEnvironment: InstallerEnvironment, @unchecked Sendable 
 
     return PlanDisplay(
       diskTotalBytes: total,
-      omarchyBytes: length,
+      sigmaosBytes: length,
       bindingDigest: review.identity.bindingDigest,
       isResizable: review.plan.candidateKind != "replace",
       minimumBytes: recommendation.minimumBytes,

@@ -4,7 +4,7 @@ The installation engine is pinned in one place: `Engine/source-lock.json`. `down
 
 ## Names
 
-New engines are named `v0.9.2-omarchy.<YYYYMMDD>.<content id>`, for example `v0.9.2-omarchy.20261014.3f9a1c2e07b4`.
+New engines are named `v0.9.2-sigmaos.<YYYYMMDD>.<content id>`, for example `v0.9.2-omarchy.20261014.3f9a1c2e07b4`.
 
 - The date is the day the name was chosen. It only helps people see which engine is newer.
 - The content id is the first 12 hex characters of a SHA-256 over the lock's build inputs: the upstream installer and metadata, the downstream overlay (its files, patch, capability and modes, but not its name), the incremental base and upstream delta, the build inputs, toolchain and recipe, and the engine metadata digest. Two branches that change the engine differently get different names, so nobody has to coordinate the next number, and a rebase that changes no input keeps the id.

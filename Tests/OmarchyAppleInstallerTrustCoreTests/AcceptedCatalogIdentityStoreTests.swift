@@ -69,7 +69,7 @@
       let names = ReleaseChannel.allCases.map(AcceptedCatalogIdentityStore.fileName(for:))
       XCTAssertEqual(Set(names).count, ReleaseChannel.allCases.count)
       for name in names {
-        XCTAssertTrue(name.hasPrefix("accepted-catalog-omarchy-mac-"), name)
+        XCTAssertTrue(name.hasPrefix("accepted-catalog-sigmaos-mac-"), name)
         XCTAssertFalse(AcceptedCatalogIdentityStore.mxMacFileNames.contains(name), name)
       }
     }
@@ -111,7 +111,7 @@
       defer { try? FileManager.default.removeItem(at: directory) }
       let external = directory.deletingLastPathComponent()
         .appendingPathComponent(
-          "omarchy-catalog-external-\(UUID().uuidString.lowercased())"
+          "sigmaos-catalog-external-\(UUID().uuidString.lowercased())"
         )
       defer { try? FileManager.default.removeItem(at: external) }
       try Data("{}".utf8).write(
@@ -161,7 +161,7 @@
     private func privateDirectory() throws -> URL {
       let directory = FileManager.default.temporaryDirectory
         .appendingPathComponent(
-          "omarchy-catalog-store-\(UUID().uuidString.lowercased())",
+          "sigmaos-catalog-store-\(UUID().uuidString.lowercased())",
           isDirectory: true
         )
       try FileManager.default.createDirectory(

@@ -10,7 +10,7 @@
 set -uo pipefail
 
 readonly DEFAULT_REPO_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-readonly DEFAULT_REFERENCE_CANDIDATE="/private/tmp/sigmaos-mx-mac-candidate-v7.bXXpzZ"
+readonly DEFAULT_REFERENCE_CANDIDATE="/private/tmp/omarchy-mx-mac-candidate-v7.bXXpzZ"
 readonly APP_PACKAGE_RELATIVE="."
 readonly REFERENCE_SIGNING_TOOL_DIGEST="af52a6f38d110ef2684a0114abe13928b7e9414857a25b07ce16d4807b825f96"
 readonly DEFAULT_APP_VERSION="0.8.0"
@@ -311,7 +311,7 @@ main() {
     "$out/app/build" \
     "$out/app/transfer" \
     "$out/dist" \
-    "$out/evidence/sigmaos-mx-mac" \
+    "$out/evidence/omarchy-mx-mac" \
     "$out/evidence/sigmaos-iso" ||
     die "cannot create candidate tree at $out"
   chmod 0700 "$out" || die "cannot restrict $out"

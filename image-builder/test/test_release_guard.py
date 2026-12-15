@@ -52,7 +52,7 @@ class ImageTreeTest(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory()
         cls.base = Path(cls.tmp.name)
         cls.candidate = fixtures.Signer(cls.base / "candidate")
-        cls.channel = fixtures.Signer(cls.base / "channel", "Omarchy fixture <pkgs@example.invalid>")
+        cls.channel = fixtures.Signer(cls.base / "channel", "SigmaOS fixture <pkgs@example.invalid>")
         cls.trust = fixtures.channel_trust(cls.base, cls.candidate, cls.channel)
         database, sha256 = fixtures.make_channel(cls.base / "edge", cls.channel)
         channel_set = fixtures.load("channel_set", "builder/channel_set.py")
@@ -101,13 +101,13 @@ class ImageTreeTest(unittest.TestCase):
         fixtures.write(self.root, "usr/lib/systemd/system/sshd.service", "[Service]\n")
         lab_access.apply(lab_access.load(lab_access_dir(self.work)), self.root)
         found = dict(self.scan())
-        self.assertEqual(found["etc/sudoers.d/omarchy-lab"], "a passwordless sudo grant for every command")
+        self.assertEqual(found["etc/sudoers.d/sigmaos-lab"], "a passwordless sudo grant for every command")
         self.assertIn("an authorized_keys file", found.values())
         self.assertIn("sshd enabled", found.values())
         self.assertIn("a lab host (10.77.0.3)", found.values())
         result = run_guard("tree", str(self.root))
         self.assertEqual(result.returncode, 1)
-        self.assertIn("/etc/sudoers.d/omarchy-lab (a passwordless sudo grant for every command)", result.stderr)
+        self.assertIn("/etc/sudoers.d/sigmaos-lab (a passwordless sudo grant for every command)", result.stderr)
         self.assertIn("refused", result.stderr)
 
     def test_a_test_image_of_a_candidate_set_is_refused(self):
@@ -121,14 +121,14 @@ class ImageTreeTest(unittest.TestCase):
             "a passwordless sudo grant": ("etc/sudoers.d/10-builder", b"builder ALL=(ALL) NOPASSWD: ALL\n"),
             "a passwordless sudo grant of a shell": ("etc/sudoers.d/10-lab", b"maralc ALL=(root) NOPASSWD: /usr/bin/bash\n"),
             "an authorized_keys file": ("home/maralc/.ssh/authorized_keys", b"ssh-ed25519 AAAA x\n"),
-            "a lab file": ("run/omarchy-lab/authorized_keys", b"ssh-ed25519 AAAA x\n"),
+            "a lab file": ("run/sigmaos-lab/authorized_keys", b"ssh-ed25519 AAAA x\n"),
             "Tailscale state": ("var/lib/tailscale/tailscaled.state", b"{}"),
-            "a lab host (omarchy-m2-max)": ("etc/hosts", b"127.0.0.1 localhost\n10.0.0.9 omarchy-m2-max\n"),
+            "a lab host (sigmaos-m2-max)": ("etc/hosts", b"127.0.0.1 localhost\n10.0.0.9 sigmaos-m2-max\n"),
             "a lab host (10.77.0.4)": ("etc/NetworkManager/system-connections/bridge.nmconnection",
                                        b"[ipv4]\naddress1=10.77.0.4/24\n"),
             "a lab host (box.tail1234.ts.net)": ("root/.ssh/config", b"Host box\n  HostName box.tail1234.ts.net\n"),
             "a lab host (192.168.0.197)": ("usr/local/bin/bootstrap", b"curl http://192.168.0.197:8765/s | bash\n"),
-            "a lab host (omarchy-m1-pro)": ("boot/efi/limine.conf", b"comment: built on omarchy-m1-pro\n"),
+            "a lab host (sigmaos-m1-pro)": ("boot/efi/limine.conf", b"comment: built on sigmaos-m1-pro\n"),
         }
         for what, (relative, body) in cases.items():
             with self.subTest(what=what):
@@ -169,15 +169,15 @@ class ImageTreeTest(unittest.TestCase):
         fixtures.write(root, "usr/bin/tool", b"\0" * (guard.TEXT_LIMIT + 1) + TEST_KEY_ARMORED)
         self.assertFinds("the test candidate key (armored)", root)
         fixtures.write(root, "usr/bin/tool", b"\0" * (guard.TEXT_LIMIT + 1)
-                       + (ROOT / "builder/candidate-trust/omarchy-channel.asc").read_bytes())
+                       + (ROOT / "builder/candidate-trust/sigmaos-channel.asc").read_bytes())
         self.assertEqual(self.scan(root), [])
 
     def test_the_lab_catalog_key_in_any_form_and_any_file(self):
         cases = {
-            "raw": ("usr/share/omarchy/catalog.pub", LAB_KEY),
-            "hex": ("usr/lib/python3/omarchy.py", b"KEY = '" + LAB_KEY.hex().encode() + b"'\n"),
-            "base64": ("etc/omarchy/release.json", b'{"key": "' + base64.b64encode(LAB_KEY) + b'"}\n'),
-            "fingerprint": ("usr/share/doc/omarchy/README", b"sha256:" + guard.hashlib.sha256(LAB_KEY).hexdigest().encode()),
+            "raw": ("usr/share/sigmaos/catalog.pub", LAB_KEY),
+            "hex": ("usr/lib/python3/sigmaos.py", b"KEY = '" + LAB_KEY.hex().encode() + b"'\n"),
+            "base64": ("etc/sigmaos/release.json", b'{"key": "' + base64.b64encode(LAB_KEY) + b'"}\n'),
+            "fingerprint": ("usr/share/doc/sigmaos/README", b"sha256:" + guard.hashlib.sha256(LAB_KEY).hexdigest().encode()),
         }
         for form, (relative, body) in cases.items():
             with self.subTest(form=form):
@@ -206,21 +206,21 @@ class ImageTreeTest(unittest.TestCase):
 
     def test_the_channel_key_is_not_a_finding(self):
         root = Path(tempfile.mkdtemp(dir=self.work))
-        fixtures.write(root, "usr/share/pacman/keyrings/omarchy.asc",
-                       (ROOT / "builder/candidate-trust/omarchy-channel.asc").read_bytes())
-        fixtures.write(root, "usr/share/pacman/keyrings/omarchy-trusted",
+        fixtures.write(root, "usr/share/pacman/keyrings/sigmaos.asc",
+                       (ROOT / "builder/candidate-trust/sigmaos-channel.asc").read_bytes())
+        fixtures.write(root, "usr/share/pacman/keyrings/sigmaos-trusted",
                        POLICY["channel"]["primary_fingerprint"] + ":4:\n")
         self.assertEqual(self.scan(root), [])
 
     def test_test_candidate_pins(self):
         conf = (self.root / "etc/pacman.conf").read_text()
         cases = {
-            "a pin of the runtime": ("etc/pacman.conf", conf.replace("[options]", "[options]\nIgnorePkg = omarchy-dev", 1)),
+            "a pin of the runtime": ("etc/pacman.conf", conf.replace("[options]", "[options]\nIgnorePkg = sigmaos-dev", 1)),
             "the candidate repository": ("etc/pacman.d/candidates.conf",
-                                         "[omarchy-candidates]\nServer = file:///var/cache/candidates\n"),
+                                         "[sigmaos-candidates]\nServer = file:///var/cache/candidates\n"),
             "an image target with the lab profile": (
-                "var/lib/omarchy/image/target",
-                (self.root / "var/lib/omarchy/image/target").read_text().replace("image_profile=release", "image_profile=lab")),
+                "var/lib/sigmaos/image/target",
+                (self.root / "var/lib/sigmaos/image/target").read_text().replace("image_profile=release", "image_profile=lab")),
         }
         for what, (relative, body) in cases.items():
             with self.subTest(what=what):
@@ -231,7 +231,7 @@ class ImageTreeTest(unittest.TestCase):
 
     def test_get_task_allow(self):
         root = Path(tempfile.mkdtemp(dir=self.work))
-        fixtures.write(root, "usr/lib/omarchy/tool.entitlements", ENTITLEMENTS)
+        fixtures.write(root, "usr/lib/sigmaos/tool.entitlements", ENTITLEMENTS)
         self.assertFinds("a get-task-allow entitlement", root)
 
     def test_lab_hosts_count_only_where_an_image_keeps_configuration_and_state(self):
@@ -240,12 +240,12 @@ class ImageTreeTest(unittest.TestCase):
 
     def test_the_initramfs_and_command_line(self):
         initrd = fixtures.initramfs({"etc/ssh/authorized_keys": b"ssh-ed25519 AAAA x\n",
-                                     "etc/hosts": b"10.77.0.2 omarchy-m1-thunderbolt\n"})
-        uki = self.work / "omarchy_linux-aurora.efi"
+                                     "etc/hosts": b"10.77.0.2 sigmaos-m1-thunderbolt\n"})
+        uki = self.work / "sigmaos_linux-aurora.efi"
         uki.write_bytes(fixtures.pe_image({".cmdline": b"quiet splash ip=10.77.0.5\0", ".initrd": initrd}))
         found = {what for _, what in guard.uki_findings(uki, self.patterns)}
         self.assertIn("lab access in the initramfs", found)
-        self.assertIn("a lab host (omarchy-m1-thunderbolt)", found)
+        self.assertIn("a lab host (sigmaos-m1-thunderbolt)", found)
         self.assertIn("a lab host (10.77.0.5)", found)
         uki.write_bytes(fixtures.pe_image({".cmdline": b"quiet splash\0", ".initrd": fixtures.good_initramfs()}))
         self.assertEqual(guard.uki_findings(uki, self.patterns), [])
@@ -269,7 +269,7 @@ class RecordsTest(unittest.TestCase):
             shutil.rmtree(self.out)
         self.out.mkdir()
         settings = dict(packages=records.CHANNEL_PACKAGES, candidates=records.CHANNEL_PACKAGES[:2],
-                        inputs=self.inputs, pin="", sources=(("omarchy-mac", "b" * 40),), recovery_app=self.recovery)
+                        inputs=self.inputs, pin="", sources=(("sigmaos-mac", "b" * 40),), recovery_app=self.recovery)
         records.build(self.out, **{**settings, **options})
 
     def test_a_public_build_passes(self):
@@ -281,11 +281,11 @@ class RecordsTest(unittest.TestCase):
     def test_lab_and_test_builds_are_refused(self):
         cases = {
             "names a candidate set": dict(inputs=records.INPUTS, packages=records.PACKAGES,
-                                          candidates=records.PACKAGES[:2], sources=(("omarchy", "a" * 40),), pin=None,
+                                          candidates=records.PACKAGES[:2], sources=(("sigmaos", "a" * 40),), pin=None,
                                           recovery_app=None),
             "lab profile for a channel image": dict(profile=records.LAB),
-            "test image pin for a channel image": dict(pin="omarchy omarchy-mac omarchy-settings"),
-            "not signed by the Omarchy package key": dict(
+            "test image pin for a channel image": dict(pin="sigmaos sigmaos-mac sigmaos-settings"),
+            "not signed by the SigmaOS package key": dict(
                 inputs=dict(self.inputs, channel_signer=POLICY["primary_fingerprint"])),
             "pins no native Recovery app": dict(inputs=records.CHANNEL_INPUTS, recovery_app=None),
             "Recovery metadata does not match the pinned inputs": dict(recovery_app=None),

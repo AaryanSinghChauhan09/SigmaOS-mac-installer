@@ -17,9 +17,9 @@
   /// cannot be talked into preview mode by any environment variable: the code
   /// that reads it does not exist in the binary.
   public enum InstallerPreviewSelection {
-    public static let environmentKey = "OMARCHY_INSTALLER_UI_PREVIEW"
+    public static let environmentKey = "SIGMAOS_INSTALLER_UI_PREVIEW"
     public static let journalEnvironmentKey =
-      "OMARCHY_INSTALLER_UI_PREVIEW_JOURNAL"
+      "SIGMAOS_INSTALLER_UI_PREVIEW_JOURNAL"
 
     public static func scenario(
       from environment: [String: String]

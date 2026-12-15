@@ -2,9 +2,9 @@ Exploration is complete and all anchors verified. Here is the implementation pla
 
 ---
 
-# Omarchy Apple Installer UX Redesign — Implementation Plan
+# SigmaOS Apple Installer UX Redesign — Implementation Plan
 
-Package root: `/Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer` (all relative paths below are under this root unless absolute).
+Package root: `/Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer` (all relative paths below are under this root unless absolute).
 
 ## 0. Verified ground truth (corrections and load-bearing facts)
 
@@ -15,7 +15,7 @@ Package root: `/Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy
 - `EngineTranscriptDecoder.decode` accepts a **prefix** transcript: it requires trailing `\n`, contiguous sequence from 1, inspection@1/inventory@2/plan@3 order, monotonic phases — but does *not* require a completion message (`EngineContract.swift:127-370`). A complete-lines-only buffer therefore validates incrementally via the public `AppleInstallerTrustCore().validateEngineTranscript(_:)`.
 - Username charset is `[A-Za-z0-9._-]`, 1–255 bytes; password 1–1024 bytes UTF-8, no NUL/LF/CR (`MachineOwnerAuthorization.swift:27-49`). OpenDirectory rejection surfaces today as `ClosedEngineHelperError.invalidMachineOwnerCredentials` bridged to a generic `helperRejected(domain:code:)` NSError on the app side.
 - Downloads use `URLSession.shared.download(from:)` with no progress (`VerifiedArtifactStager.swift:308-321`); expected byte sizes are pinned per artifact from the signed catalog (`PinnedInstallerArtifact.expectedSizeBytes`).
-- Fixture `/Users/maralc/dev/omarchy/omarchy-mx-mac-integration/evidence/apple-silicon/2026-08-29-m1-fresh-install-v6/execution-journal.jsonl` is a 10-line, fully valid `awaiting_recovery` transcript for `apple,j314s` (resize candidate) — it decodes through the real trust core, so the mock can derive every display model from it.
+- Fixture `/Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/evidence/apple-silicon/2026-08-29-m1-fresh-install-v6/execution-journal.jsonl` is a 10-line, fully valid `awaiting_recovery` transcript for `apple,j314s` (resize candidate) — it decodes through the real trust core, so the mock can derive every display model from it.
 - Tests use `@testable import OmarchyAppleInstallerTrustCore` and already pass in debug and release, so testability is enabled for release test builds in this toolchain; a new library test target will behave the same.
 - This dev machine is the explicitly blocked `apple,j614s` M4 (`MacHostInspection.swift:53`), which produces the locked state; keep it fail-closed.
 
@@ -266,7 +266,7 @@ public protocol InstallerEnvironment: Sendable {
 ### Copy movement
 
 - Move to `PlainLanguage.swift`: `executionMessage(_:)` strings (`OmarchyAppleInstallerApp.swift:464-479`), all status-banner strings (`:221-247`), credential explainer (`:288-291`), confirmation-dialog bodies (`:120-152`), preflight row labels (`:176-183`), error strings from `prepareSignedPlan`/`performApprovedPlan`/`inspectThisMac` catch blocks.
-- New tables in `PlainLanguage.swift`: phase → short title ("Checking this Mac", "Making room on the disk", "Installing the starter boot system", "Waiting for Recovery", "Setting the boot policy", "Handing off installation media", "Installing Omarchy"); event/checkpoint names → one-liners; `EngineCompletionOutcome` → next-step instructions; `requiredHumanSteps` tokens (`enterOneTrueRecovery`, `authenticateMachineOwner`) → numbered plain-language Recovery steps for Screen E; error mapping `(headline, plainDetail, technicalDetail, remedy)` for `EngineXPCSubmissionError`, `ClosedEngineHelperError` domains, `InstallerPlanPreparationError`, `ArtifactStageError`, `InstallerReleaseConfigurationError.releaseResourcesUnavailable`, `InstallerAppError`. `technicalDetail` always preserves `String(describing: error)` for the Details disclosure.
+- New tables in `PlainLanguage.swift`: phase → short title ("Checking this Mac", "Making room on the disk", "Installing the starter boot system", "Waiting for Recovery", "Setting the boot policy", "Handing off installation media", "Installing SigmaOS"); event/checkpoint names → one-liners; `EngineCompletionOutcome` → next-step instructions; `requiredHumanSteps` tokens (`enterOneTrueRecovery`, `authenticateMachineOwner`) → numbered plain-language Recovery steps for Screen E; error mapping `(headline, plainDetail, technicalDetail, remedy)` for `EngineXPCSubmissionError`, `ClosedEngineHelperError` domains, `InstallerPlanPreparationError`, `ArtifactStageError`, `InstallerReleaseConfigurationError.releaseResourcesUnavailable`, `InstallerAppError`. `technicalDetail` always preserves `String(describing: error)` for the Details disclosure.
 - `Sources/OmarchyAppleInstaller/InstallerWorkflow.swift` is **not touched** (public API pinned by `InstallerWorkflowTests`); the new UI reads `AppleSiliconHostInspection.eligibility` directly and stops consuming the step copy.
 
 ### Trust-core files touched (complete list)
@@ -346,15 +346,15 @@ UI (PreparingScreen): per-artifact rows (engine ~tens of MB, metadata, payload m
 
 ## 5. Debug-only mock / preview mode (M4 demo)
 
-- `Sources/OmarchyAppleInstallerApp/PreviewInstallerEnvironment.swift`, the entire file wrapped in `#if DEBUG … #endif`. Selection at startup: `InstallerEnvironmentFactory.make()` returns the live environment unless (`#if DEBUG` only) `ProcessInfo.processInfo.environment["OMARCHY_INSTALLER_UI_PREVIEW"]` is set. In release the env check does not compile; the factory unconditionally returns live.
-- The preview environment reads the fixture path from `OMARCHY_INSTALLER_UI_PREVIEW_JOURNAL` (no fixture is bundled into app resources — nothing ships), decodes it with the real `AppleInstallerTrustCore().validateEngineTranscript(_:)`, and derives `HostDisplay`/`PlanDisplay` from the fixture's inspection/inventory/plan lines. `execute` drips the fixture's raw lines through the same `journal:` callback on a timer (800 ms/line), exercising `LiveInstallJournalModel` and Screen D exactly as production does, then returns the `awaiting_recovery` completion. Trust types with non-public initializers (`InstallerPlanReview`, `CandidateBoundPlanApproval`) are never fabricated — the display-model seam makes that unnecessary, which keeps fail-closed properties intact.
+- `Sources/OmarchyAppleInstallerApp/PreviewInstallerEnvironment.swift`, the entire file wrapped in `#if DEBUG … #endif`. Selection at startup: `InstallerEnvironmentFactory.make()` returns the live environment unless (`#if DEBUG` only) `ProcessInfo.processInfo.environment["SIGMAOS_INSTALLER_UI_PREVIEW"]` is set. In release the env check does not compile; the factory unconditionally returns live.
+- The preview environment reads the fixture path from `SIGMAOS_INSTALLER_UI_PREVIEW_JOURNAL` (no fixture is bundled into app resources — nothing ships), decodes it with the real `AppleInstallerTrustCore().validateEngineTranscript(_:)`, and derives `HostDisplay`/`PlanDisplay` from the fixture's inspection/inventory/plan lines. `execute` drips the fixture's raw lines through the same `journal:` callback on a timer (800 ms/line), exercising `LiveInstallJournalModel` and Screen D exactly as production does, then returns the `awaiting_recovery` completion. Trust types with non-public initializers (`InstallerPlanReview`, `CandidateBoundPlanApproval`) are never fabricated — the display-model seam makes that unnecessary, which keeps fail-closed properties intact.
 - Scenarios via the env var's value: `fresh-install` (A→B→C→D→E replay), `unsupported` (locked screen — also the real M4 behavior with no env), `credential-reject` (first submit returns `.machineOwnerCredentialsRejected`), `recovery-retry` (throws a retry-eligible error after the stub-and-esp checkpoint), `degraded-journal` (injects one corrupt line to demo indeterminate fallback).
 - Demo procedure (M4, zero privileged actions, single instance — the `InstallerAppInstanceLease` enforces it; never `open -n`, ensure no packaged app instance is running first):
 
 ```
-cd /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer
-OMARCHY_INSTALLER_UI_PREVIEW=fresh-install \
-OMARCHY_INSTALLER_UI_PREVIEW_JOURNAL=/Users/maralc/dev/omarchy/omarchy-mx-mac-integration/evidence/apple-silicon/2026-08-29-m1-fresh-install-v6/execution-journal.jsonl \
+cd /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer
+SIGMAOS_INSTALLER_UI_PREVIEW=fresh-install \
+SIGMAOS_INSTALLER_UI_PREVIEW_JOURNAL=/Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/evidence/apple-silicon/2026-08-29-m1-fresh-install-v6/execution-journal.jsonl \
 swift run OmarchyAppleInstallerApp
 ```
 
@@ -384,7 +384,7 @@ Keeping the existing suite green: every trust-core change is additive with defau
 Commands (run from the package root):
 - Format: `xcrun swift-format format --in-place --recursive Sources Tests Package.swift`
 - Lint (strict): `xcrun swift-format lint --strict --recursive Sources Tests Package.swift`
-- Tests: `swift test --jobs 10` and `swift test -c release --jobs 10` (both required; `OMARCHY_BUILD_JOBS` default 10 per `AGENTS.md`)
+- Tests: `swift test --jobs 10` and `swift test -c release --jobs 10` (both required; `SIGMAOS_BUILD_JOBS` default 10 per `AGENTS.md`)
 - No commits/pushes; no helper registration or privileged runs on this machine (owner-gated).
 
 ---
@@ -420,8 +420,8 @@ Total ≈ 22–28 h across 11 packages, with the trust-core diff isolated to WP7
 
 ### Critical Files for Implementation
 
-- /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer/Sources/OmarchyAppleInstaller/ClosedEngineHelperServer.swift
-- /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer/Sources/OmarchyAppleInstaller/AuthenticatedEngineXPCSubmitter.swift
-- /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer/Sources/OmarchyAppleInstallerApp/OmarchyAppleInstallerApp.swift
-- /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer/Sources/OmarchyAppleInstaller/PinnedAsahiEngineExecutor.swift (read-only reference: journal path convention and fail-closed file validation to mirror in the tailer)
-- /Users/maralc/dev/omarchy/omarchy-mx-mac-integration/apps/omarchy-apple-installer/Package.swift
+- /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer/Sources/OmarchyAppleInstaller/ClosedEngineHelperServer.swift
+- /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer/Sources/OmarchyAppleInstaller/AuthenticatedEngineXPCSubmitter.swift
+- /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer/Sources/OmarchyAppleInstallerApp/OmarchyAppleInstallerApp.swift
+- /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer/Sources/OmarchyAppleInstaller/PinnedAsahiEngineExecutor.swift (read-only reference: journal path convention and fail-closed file validation to mirror in the tailer)
+- /Users/maralc/dev/sigmaos/omarchy-mx-mac-integration/apps/sigmaos-apple-installer/Package.swift

@@ -7,7 +7,7 @@
 #
 #   scripts/mac-acceptance-container <command> [args...]
 #
-# Env: ROOT (the run directory, required) and the harness's OMARCHY_VM_*
+# Env: ROOT (the run directory, required) and the harness's SIGMAOS_VM_*
 # settings, passed through. The command runs as a user with the runner's uid
 # and passwordless sudo, as the harness expects.
 #
@@ -22,21 +22,21 @@
 set -euo pipefail
 [[ $# -ge 1 ]] || { sed -n '2,22p' "$0" >&2; exit 2; }
 : "${ROOT:?ROOT is required}"
-[[ $ROOT =~ ^/var/tmp/omarchy-mac-acceptance/ ]] || { echo "mac-acceptance-container: unexpected ROOT $ROOT" >&2; exit 2; }
+[[ $ROOT =~ ^/var/tmp/sigmaos-mac-acceptance/ ]] || { echo "mac-acceptance-container: unexpected ROOT $ROOT" >&2; exit 2; }
 
-# The image omarchy-iso builds its aarch64 ISO in, pinned by digest.
+# The image sigmaos-iso builds its aarch64 ISO in, pinned by digest.
 image=menci/archlinuxarm@sha256:3e1074c407fc1a57c2a2117af6920c96a7cc906fa6f1f2da8a4a7fd3aa2c2f4e
 docker=(docker)
 docker version >/dev/null 2>&1 || docker=(sudo -n docker)
 
 env_args=(-e ROOT -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)")
-for name in $(compgen -e | grep '^OMARCHY_VM_' || true); do env_args+=(-e "$name"); done
+for name in $(compgen -e | grep '^SIGMAOS_VM_' || true); do env_args+=(-e "$name"); done
 
 exec "${docker[@]}" run --rm --privileged -v /dev:/dev -v "$ROOT:$ROOT" "${env_args[@]}" \
   "$image" bash -euo pipefail -c '
     # A kernel without Landlock: pacman cannot fence its downloads there.
     sed -i "/^\[options\]/a DisableSandboxFilesystem" /etc/pacman.conf
-    echo "Server = https://arm-mirror.omarchy.org/\$arch/\$repo" >/etc/pacman.d/mirrorlist
+    echo "Server = https://arm-mirror.sigmaos.org/\$arch/\$repo" >/etc/pacman.d/mirrorlist
     pacman-key --init >/dev/null 2>&1 && pacman-key --populate archlinuxarm >/dev/null 2>&1
     for attempt in 1 2 3; do
       pacman -Syu --noconfirm --needed qemu-system-aarch64 qemu-img dtc socat gptfdisk dosfstools mtools \
@@ -58,7 +58,7 @@ exec "${docker[@]}" run --rm --privileged -v /dev:/dev -v "$ROOT:$ROOT" "${env_a
     echo "runner ALL=(ALL) NOPASSWD: ALL" >/etc/sudoers.d/runner
     chown "$HOST_UID:$HOST_GID" "$ROOT/state"
     status=0
-    sudo -u runner --preserve-env=ROOT,$(compgen -e | grep "^OMARCHY_VM_" | paste -sd, -) HOME=/home/runner "$@" || status=$?
+    sudo -u runner --preserve-env=ROOT,$(compgen -e | grep "^SIGMAOS_VM_" | paste -sd, -) HOME=/home/runner "$@" || status=$?
     umount "$ROOT/state" || true
     exit "$status"
   ' mac-acceptance-container "$@"

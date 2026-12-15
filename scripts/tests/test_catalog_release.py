@@ -65,17 +65,17 @@ def artifact(tag: str, name: str, data: bytes) -> dict:
 PAYLOAD_PARTS = [b"payload-part-zero" * 50, b"payload-part-one" * 40]
 PAYLOAD = b"".join(PAYLOAD_PARTS)
 # The image name: lane, date, package set id and image id (the payload's sha256).
-IMAGE = f"omarchy-mac-edge-2026.10.14-0123456789ab-{sha(PAYLOAD)[:12]}"
+IMAGE = f"sigmaos-mac-edge-2026.10.14-0123456789ab-{sha(PAYLOAD)[:12]}"
 # An image named before image ids were added: its release and the catalog pinning it are live.
-LEGACY_IMAGE = "omarchy-mac-edge-2026.10.14-0123456789ab"
+LEGACY_IMAGE = "sigmaos-mac-edge-2026.10.14-0123456789ab"
 # An rc-lane image (mac-image-check name rc): its release tag, Mac revision, date and package set id.
-RC_IMAGE = "omarchy-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab"
+RC_IMAGE = "sigmaos-mac-4.5.0-rc2-r1-2026.10.28-0123456789ab"
 # The zips mac-image.yml stages: each lane's, named for the date its inputs were resolved.
-RC_ZIP = "omarchy-2026.10.28-aarch64-apple-silicon-mac-rc-os-package.zip"
-STABLE_IMAGE = "omarchy-mac-4.5.0-r1-2026.10.28-0123456789ab"
-FINAL_ON_RC_IMAGE = "omarchy-mac-4.5.0-rc-r1-2026.10.28-0123456789ab"
-STABLE_ZIP = "omarchy-2026.10.28-aarch64-apple-silicon-mac-stable-os-package.zip"
-EDGE_ZIP = "omarchy-2026.10.28-aarch64-apple-silicon-mac-edge-os-package.zip"
+RC_ZIP = "sigmaos-2026.10.28-aarch64-apple-silicon-mac-rc-os-package.zip"
+STABLE_IMAGE = "sigmaos-mac-4.5.0-r1-2026.10.28-0123456789ab"
+FINAL_ON_RC_IMAGE = "sigmaos-mac-4.5.0-rc-r1-2026.10.28-0123456789ab"
+STABLE_ZIP = "sigmaos-2026.10.28-aarch64-apple-silicon-mac-stable-os-package.zip"
+EDGE_ZIP = "sigmaos-2026.10.28-aarch64-apple-silicon-mac-edge-os-package.zip"
 ENGINE = b"engine-tarball" * 30
 METADATA = b'{"os_list": []}\n'
 ZIP = f"{IMAGE}.zip"
@@ -99,7 +99,7 @@ def engine_document() -> dict:
 
 def installer_document() -> dict:
     return {"minimumVersion": "2.1.0", "latestVersion": "2.1.0",
-            "downloadURL": f"{release_base('app-v2.1.0')}/Omarchy-Installer.dmg"}
+            "downloadURL": f"{release_base('app-v2.1.0')}/SigmaOS-Installer.dmg"}
 
 
 def evidence_document(image_sha256: str = sha(PAYLOAD)) -> dict:
@@ -132,7 +132,7 @@ class ReleaseTestCase(unittest.TestCase):
     """A throwaway key, host tools that record and fail, and the CLI."""
 
     def setUp(self) -> None:
-        self.directory = Path(tempfile.mkdtemp(prefix="omarchy-catalog-release-"))
+        self.directory = Path(tempfile.mkdtemp(prefix="sigmaos-catalog-release-"))
         self.addCleanup(shutil.rmtree, self.directory)
         self.key, self.trust_root = generate_key(self.directory)
         self.bin = self.directory / "bin"
@@ -144,7 +144,7 @@ class ReleaseTestCase(unittest.TestCase):
             shim = self.bin / tool
             shim.write_text(f'#!/bin/bash\nprintf "%s\\n" "{tool} $*" >>"{self.calls}"\nexit 97\n')
             shim.chmod(0o755)
-        self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", OMARCHY_OPENSSL=OPENSSL)
+        self.environment = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", SIGMAOS_OPENSSL=OPENSSL)
         self.environment.pop("CATALOG_SIGNING_KEY", None)
         self.environment.pop("GITHUB_REPOSITORY", None)
 
@@ -336,7 +336,7 @@ class CatalogReleaseTests(ReleaseTestCase):
                                "--engine", "x", "--installer-data", "x", "--installer", "x", "--out", str(self.directory / "o"))
         self.assert_refused(result, "channel must be one of edge, rc, stable")
         with self.assertRaisesRegex(release.Refusal, "image must be"):
-            release.check_image_name("omarchy-mac-edge-latest", "edge")
+            release.check_image_name("sigmaos-mac-edge-latest", "edge")
 
     def test_image_names_with_and_without_an_image_id(self) -> None:
         self.assertEqual(release.check_image_name(IMAGE, "edge", sha(PAYLOAD)), IMAGE)
@@ -344,7 +344,7 @@ class CatalogReleaseTests(ReleaseTestCase):
         with self.assertRaisesRegex(release.Refusal, "names image id"):
             release.check_image_name(IMAGE, "edge", "a" * 64)
         for name in (f"{IMAGE}-0123456789ab", f"{LEGACY_IMAGE}-0123456789AB", f"{LEGACY_IMAGE}-0123456789a",
-                     f"{LEGACY_IMAGE}-", "omarchy-mac-edge-2026.10.14", f" {IMAGE}", 7):
+                     f"{LEGACY_IMAGE}-", "sigmaos-mac-edge-2026.10.14", f" {IMAGE}", 7):
             with self.subTest(name), self.assertRaisesRegex(release.Refusal, "image must be"):
                 release.check_image_name(name, "edge")
         with self.assertRaisesRegex(release.Refusal, "not built for the rc lane"):
@@ -356,8 +356,8 @@ class CatalogReleaseTests(ReleaseTestCase):
             release.check_image_name(IMAGE, "rc", sha(PAYLOAD))
         with self.assertRaisesRegex(release.Refusal, "image must be"):
             release.check_image_name(RC_IMAGE, "edge", sha(PAYLOAD))
-        for name in ("omarchy-mac-4.5.0-r1-2026.10.28-0123456789ab", "omarchy-mac-4.5.0-rc2-r0-2026.10.28-0123456789ab",
-                     "omarchy-mac-v4.5.0-rc2-r1-2026.10.28-0123456789ab", f"{RC_IMAGE}-0123456789ab"):
+        for name in ("sigmaos-mac-4.5.0-r1-2026.10.28-0123456789ab", "sigmaos-mac-4.5.0-rc2-r0-2026.10.28-0123456789ab",
+                     "sigmaos-mac-v4.5.0-rc2-r1-2026.10.28-0123456789ab", f"{RC_IMAGE}-0123456789ab"):
             with self.subTest(name), self.assertRaisesRegex(release.Refusal, "not built for the rc lane"):
                 release.check_image_name(name, "rc")
 
@@ -377,8 +377,8 @@ class CatalogReleaseTests(ReleaseTestCase):
 
     def test_stable_takes_a_stable_lane_image_named_from_its_final_tag(self) -> None:
         self.assertEqual(release.check_image_name(STABLE_IMAGE, "stable", sha(PAYLOAD)), STABLE_IMAGE)
-        for name in (IMAGE, RC_IMAGE, "omarchy-mac-v4.5.0-r1-2026.10.28-0123456789ab",
-                     "omarchy-mac-4.5.0-r0-2026.10.28-0123456789ab", f"{STABLE_IMAGE}-0123456789ab"):
+        for name in (IMAGE, RC_IMAGE, "sigmaos-mac-v4.5.0-r1-2026.10.28-0123456789ab",
+                     "sigmaos-mac-4.5.0-r0-2026.10.28-0123456789ab", f"{STABLE_IMAGE}-0123456789ab"):
             with self.subTest(name), self.assertRaisesRegex(release.Refusal, "not built for the stable lane"):
                 release.check_image_name(name, "stable")
         with self.assertRaisesRegex(release.Refusal, "not built for the rc lane"):
@@ -707,7 +707,7 @@ else:
                      "--trust-root", str(self.trust_root)]
         saved = release.open_url, dict(os.environ)
         release.open_url = fake_open
-        os.environ.update(PATH=self.environment["PATH"], OMARCHY_OPENSSL=OPENSSL)
+        os.environ.update(PATH=self.environment["PATH"], SIGMAOS_OPENSSL=OPENSSL)
         os.environ.pop("GITHUB_REPOSITORY", None)
         try:
             output = io.StringIO()
@@ -955,7 +955,7 @@ else:
         self.assertNotIn("R2_", sign_job)
         self.assertIn("secrets.CATALOG_SIGNING_KEY", sign_job)
         self.assertIn("contents: read", sign_job)
-        self.assertIn("github.repository == 'omacom/omarchy-mac-installer'", sign_job)
+        self.assertIn("github.repository == 'AaryanSinghChauhan09/sigmaos-mac-installer'", sign_job)
         self.assertIn("github.ref == 'refs/heads/main'", sign_job)
         # Each gate runs only for its own channels, before the key is read.
         gate_step = sign_job.split("Check the catalog")[1].split("- name: Sign")[0]
@@ -1222,7 +1222,7 @@ class PromotionTests(ReleaseTestCase):
                      "--out", str(self.directory / "remote")]
         saved = release.open_url, dict(os.environ)
         release.open_url = fake_open
-        os.environ.update(PATH=self.environment["PATH"], OMARCHY_OPENSSL=OPENSSL)
+        os.environ.update(PATH=self.environment["PATH"], SIGMAOS_OPENSSL=OPENSSL)
         os.environ.pop("GITHUB_REPOSITORY", None)
         try:
             output = io.StringIO()
@@ -1340,7 +1340,7 @@ class PromotionTests(ReleaseTestCase):
 
 
 class R2CatalogHostTests(unittest.TestCase):
-    ENDPOINT = release.r2_s3.Endpoint("account.r2.cloudflarestorage.com", "omarchy-mac", "id", "secret")
+    ENDPOINT = release.r2_s3.Endpoint("account.r2.cloudflarestorage.com", "sigmaos-mac", "id", "secret")
     BASE = release.identity()["INSTALLER_CATALOG_BASE"]
 
     def host(self, answer=None):
@@ -1480,7 +1480,7 @@ class ReadBackTests(unittest.TestCase):
             return Response(b"catalog")
         original, release.open_url = release.open_url, recording_open
         self.addCleanup(setattr, release, "open_url", original)
-        host = release.GitHubReleaseHost("omacom/omarchy-mac-installer")
+        host = release.GitHubReleaseHost("AaryanSinghChauhan09/sigmaos-mac-installer")
         self.assertEqual(host.fetch("edge", timeout=release.READBACK_TIMEOUT), b"catalog")
         self.assertEqual(sent, [(host.describe("edge"), release.READBACK_TIMEOUT, release.NO_CACHE)])
         self.assertEqual(release.NO_CACHE["Cache-Control"], "no-cache")
@@ -1500,7 +1500,7 @@ class ReadBackTests(unittest.TestCase):
         self.assertEqual(timeout, 7)
         self.assertEqual(request.get_header("Cache-control"), "no-cache")
         self.assertEqual(request.get_header("Pragma"), "no-cache")
-        self.assertEqual(request.get_header("User-agent"), "omarchy-mac-catalog")
+        self.assertEqual(request.get_header("User-agent"), "sigmaos-mac-catalog")
 
 
 if __name__ == "__main__":

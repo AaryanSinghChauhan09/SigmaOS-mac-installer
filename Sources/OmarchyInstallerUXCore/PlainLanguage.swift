@@ -15,18 +15,18 @@
     // MARK: Screen A — Check
 
     public static let checkSubheadline =
-      "Omarchy installs next to macOS. You can select either one by holding the power button when the Mac starts."
+      "SigmaOS installs next to macOS. You can select either one by holding the power button when the Mac starts."
     public static let checkContinue = "Continue"
     public static let checkAgain = "Check again"
     public static let inspectingHeadline = "Checking this Mac…"
-    public static let inspectingSubheadline = "Making sure this Mac is ready for Omarchy…"
+    public static let inspectingSubheadline = "Making sure this Mac is ready for SigmaOS…"
 
     // MARK: Screen A2 — Existing install
 
-    public static let existingInstallHeadline = "Omarchy is already installed"
+    public static let existingInstallHeadline = "SigmaOS is already installed"
     public static let setUpRecoveryAccount = "Set Up Recovery Password…"
     public static let recoveryAccountDeferredNote =
-      "Optional: you can set up a recovery password that lets you change Omarchy’s startup settings without your macOS password. To set one up, select Installation → Set Up Recovery Password… from the menu bar."
+      "Optional: you can set up a recovery password that lets you change SigmaOS’s startup settings without your macOS password. To set one up, select Installation → Set Up Recovery Password… from the menu bar."
     public static let recoveryAccountSetupHeadline = "Set up a recovery password"
     public static let finishRecoveryAccount = "Finish Recovery Password…"
     public static let recoveryAccountStartedNote =
@@ -76,7 +76,7 @@
       // Disk alignment changes bytes without changing the whole GB the user chose.
       guard requested != actual else { return nil }
       return
-        "Space for Omarchy changed from \(requested) GB to \(actual) GB. Review the updated size before installing."
+        "Space for SigmaOS changed from \(requested) GB to \(actual) GB. Review the updated size before installing."
     }
 
     public static let replanning = "Checking the new size…"
@@ -90,12 +90,12 @@
     public static let planInstall = "Install"
     public static let installHoldAcknowledgement = "Tick the backup box above to continue."
     public static let installHoldDownload = "Install unlocks once the download is verified."
-    public static let downloadingPackagesTitle = "Downloading Omarchy"
+    public static let downloadingPackagesTitle = "Downloading SigmaOS"
     /// One help line under the disk card; there is no encryption choice.
     public static let encryptionNote =
-      "Your first-boot password encrypts Omarchy. Keep it safe: there’s no recovery key."
+      "Your first-boot password encrypts SigmaOS. Keep it safe: there’s no recovery key."
     public static let encryptionChoiceNotRecorded =
-      "The encryption choice wasn’t saved, so Omarchy will encrypt its disk at first boot."
+      "The encryption choice wasn’t saved, so SigmaOS will encrypt its disk at first boot."
     public static let encryptionOptOutRecorded =
       "Disk encryption is off, and that choice was saved."
     public static let encryptionChoiceUnconfirmed =
@@ -130,7 +130,7 @@
     ) -> String {
       switch stage {
       case .fetchingCatalog: "Checking the release signature…"
-      case .downloading: "Downloading Omarchy…"
+      case .downloading: "Downloading SigmaOS…"
       case .inspectingEngine: "Checking disk compatibility…"
       case .planning: "Planning the disk layout…"
       }
@@ -144,7 +144,7 @@
     public static let authorizeUsernameLabel = "macOS user"
     public static let authorizeChecking = "Checking your macOS account…"
     public static let authorizeStillWorking =
-      "This can take a few minutes. Once your account is confirmed, the installer prepares Omarchy’s files."
+      "This can take a few minutes. Once your account is confirmed, the installer prepares SigmaOS’s files."
     public static let authorizePasswordLabel = "macOS password"
     public static let authorizeCancel = "Cancel"
     public static let authorizeRetryAction = "Authorize"
@@ -152,14 +152,14 @@
       "The user name or password was incorrect."
     /// Shown on the sheet when authorizing will install the helper.
     public static let authorizeBackgroundItemNotice =
-      "macOS will show a notice that \(windowTitle) added a background item. That’s the installation service; it’s removed along with Omarchy."
+      "macOS will show a notice that \(windowTitle) added a background item. That’s the installation service; it’s removed along with SigmaOS."
     public static let authorizeHelperCancelled =
       "The installation service wasn’t set up, so nothing was changed. Try again, and approve the macOS password prompt if it appears."
     public static let authorizeHelperSwitchedOff =
       "The installation service is switched off in Login Items. Turn it back on here with your password, or switch it on in Login Items and try again."
     /// Shown on the sheet when the person switched the helper off.
     public static let authorizeHelperSwitchedOffNotice =
-      "You switched the installation service off in Login Items, and \(windowTitle) needs it to change your disk. Authorizing turns it back on with the password you enter here; it’s removed along with Omarchy. You can switch it on in Login Items yourself instead."
+      "You switched the installation service off in Login Items, and \(windowTitle) needs it to change your disk. Authorizing turns it back on with the password you enter here; it’s removed along with SigmaOS. You can switch it on in Login Items yourself instead."
     public static let authorizeTurnOnAndInstall = "Turn On & Install"
     public static let authorizeTurnOnAndRetry = "Turn On & Authorize"
     public static let openLoginItems = "Open Login Items"
@@ -171,7 +171,7 @@
       "Another copy of the installer is replacing the installation service, so this request didn't start and nothing was changed. Try again in a moment."
     public static let earlierRemovalUnfinishedHeadline = "An earlier removal didn’t finish"
     public static let earlierRemovalUnfinishedDetail =
-      "The installer’s record of an earlier Omarchy removal stops before it finished, so the disk may not be in the layout the installer expects. Installation didn’t start and nothing was changed."
+      "The installer’s record of an earlier SigmaOS removal stops before it finished, so the disk may not be in the layout the installer expects. Installation didn’t start and nothing was changed."
     public static let earlierRemovalUnfinishedRemedy =
       "Check the disk layout in Disk Utility, and keep the removal record in \(InstallerProductIdentity.helperWorkingDirectory) for support. The installer won’t install until that record is resolved."
     public static let earlierInstallRecordUnclearedHeadline =
@@ -182,7 +182,7 @@
       "Try again: each attempt tries to set the record aside first. If this keeps happening, keep the records in \(InstallerProductIdentity.helperWorkingDirectory) for support."
     public static let helperRetiringHeadline = "The installation service was just removed"
     public static let helperRetiringDetail =
-      "Omarchy's removal finished and its installation service is removing itself. Nothing was changed. Try again in a moment; the app sets the service up again with your password."
+      "SigmaOS's removal finished and its installation service is removing itself. Nothing was changed. Try again in a moment; the app sets the service up again with your password."
     public static let authorizeNotAdministrator =
       "This account isn’t a macOS administrator, and setting up the installation service needs one. Use an administrator account."
     public static let authorizeHelperBusy =
@@ -211,20 +211,20 @@
     public static func installPhaseTitle(forPhase phase: String?) -> String {
       switch phase {
       case "preflight": "Checking the disk…"
-      case "existing_removal": "Removing the previous Omarchy installation…"
+      case "existing_removal": "Removing the previous SigmaOS installation…"
       case "apfs_preparation": "Preparing disk space…"
       case "stub_and_esp": "Writing boot files…"
       case "awaiting_recovery": "Preparing final setup…"
       case "boot_policy": "Authorizing startup…"
       case "media_handoff": "Preparing installation media…"
-      case "omarchy_install": "Installing Omarchy…"
+      case "sigmaos_install": "Installing SigmaOS…"
       default: installVerifyingOwner
       }
     }
 
     public static func installPhaseTitle(forEvent event: String?) -> String? {
       switch event {
-      case "existing_removal_started": "Removing the previous Omarchy installation…"
+      case "existing_removal_started": "Removing the previous SigmaOS installation…"
       case "apfs_preparation_started": "Preparing disk space…"
       case "stub_and_esp_started": "Writing boot files…"
       case "recovery_handoff_started": "Preparing final setup…"
@@ -234,8 +234,8 @@
 
     public static func checkpointSummary(_ identifier: String) -> String {
       switch identifier {
-      case "existing-install-removed": "Previous Omarchy installation removed"
-      case "apfs-target-prepared": "Disk space reserved for Omarchy"
+      case "existing-install-removed": "Previous SigmaOS installation removed"
+      case "apfs-target-prepared": "Disk space reserved for SigmaOS"
       case "stub-and-esp-installed": "Boot files written"
       case "recovery-handoff-prepared": "Ready to finish setup"
       default: "Additional installation activity (\(identifier))"
@@ -244,7 +244,7 @@
 
     public static func eventSummary(_ name: String) -> String {
       switch name {
-      case "existing_removal_started": "Started removing the previous Omarchy installation"
+      case "existing_removal_started": "Started removing the previous SigmaOS installation"
       case "apfs_preparation_started": "Started preparing disk space"
       case "stub_and_esp_started": "Started writing boot files"
       case "recovery_handoff_started": "Started preparing final setup"
@@ -276,7 +276,7 @@
       func authenticate() {
         append(
           "Finish installation",
-          "Choose Omarchy, click Continue, then sign in with your macOS account.")
+          "Choose SigmaOS, click Continue, then sign in with your macOS account.")
       }
       for token in requiredHumanSteps {
         switch token {
@@ -299,7 +299,7 @@
 
     // MARK: Screen F — Boot / completion
 
-    public static let doneHeadline = "Omarchy is installed"
+    public static let doneHeadline = "SigmaOS is installed"
     public static let startOver = "Start over"
     public static let downloadInstaller = "Download the installer"
     public static let rcBadge = "Release candidate"
@@ -386,11 +386,11 @@
         base = "Your approved plan was accepted. Installation is continuing."
       case .enterRecovery:
         base =
-          "Omarchy’s files are in place. Finish setup at startup so this Mac can start Omarchy."
+          "SigmaOS’s files are in place. Finish setup at startup so this Mac can start SigmaOS."
       case .attachInstallationMedia:
         base = "Preparation is complete. Connect the verified installation media to continue."
       case .verifyInstalledSystem:
-        base = "Installation is complete. Start Omarchy and check that it works."
+        base = "Installation is complete. Start SigmaOS and check that it works."
       case .manualRecovery:
         base = "Installation needs manual recovery before it can continue."
       }
@@ -475,7 +475,7 @@
       FailureDisplay(
         headline: "No Mac release on this channel yet",
         plainDetail:
-          "This release channel is verified but doesn’t offer Omarchy for any Mac yet. No installation files were downloaded and the disk has not been changed.",
+          "This release channel is verified but doesn’t offer SigmaOS for any Mac yet. No installation files were downloaded and the disk has not been changed.",
         technicalDetail: technicalDetail,
         remedy: "Choose another channel from the Release channel menu, or check again later."
       )
@@ -509,7 +509,7 @@
       switch notice.reason {
       case .approvedSpaceChanged:
         return FailureDisplay(
-          headline: "The space available for Omarchy changed",
+          headline: "The space available for SigmaOS changed",
           plainDetail:
             "The size you approved no longer fits the space this Mac can provide now, so the installer stopped before using it. \(diskState)",
           technicalDetail: technicalDetail,
@@ -534,7 +534,7 @@
           headline: "The prepared installation no longer matches its saved checkpoint",
           plainDetail: unchanged
             ? "The current disk no longer matches the saved checkpoint. No disk changes were made."
-            : "The installation already prepared disk space for Omarchy. That disk space no longer matches the saved checkpoint. No further installation step was started by this resume attempt; earlier disk changes are not undone.",
+            : "The installation already prepared disk space for SigmaOS. That disk space no longer matches the saved checkpoint. No further installation step was started by this resume attempt; earlier disk changes are not undone.",
           technicalDetail: technicalDetail,
           remedy:
             "Keep the installation journal and copy the error details. Review the saved checkpoints to see whether file installation also completed. Restore the expected disk state or get help reconciling it before resuming; do not delete the journal or start a fresh install over it. \(engineDiagnosticsLocation)"
@@ -551,7 +551,7 @@
         let required = EngineFailureReason.requiredMacOSVersion(inSummary: notice.summary)
         let named = required.map { "macOS \($0)" } ?? "a newer version of macOS"
         return FailureDisplay(
-          headline: "Update macOS to install Omarchy",
+          headline: "Update macOS to install SigmaOS",
           plainDetail:
             "This Mac’s firmware is older than \(named), which the installation needs. \(diskState)",
           technicalDetail: technicalDetail,
@@ -815,9 +815,9 @@
           let shortfall = bytesRoundedUp(required - min(required, available))
           return FailureDisplay(
             headline:
-              "Free up at least \(shortfall) to install Omarchy",
+              "Free up at least \(shortfall) to install SigmaOS",
             plainDetail:
-              "Omarchy needs \(bytes(required)); only \(bytes(available)) can be made available within the current safety limits. Free space shown in macOS is not necessarily space available for installation. The disk has not been changed.",
+              "SigmaOS needs \(bytes(required)); only \(bytes(available)) can be made available within the current safety limits. Free space shown in macOS is not necessarily space available for installation. The disk has not been changed.",
             technicalDetail: technical,
             remedy:
               "Remove files you no longer need in macOS and empty the Trash, then choose Check again. The installer will check the available space again before allowing installation."

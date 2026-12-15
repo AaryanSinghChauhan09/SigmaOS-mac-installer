@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Write the acceptance evidence record from a VM harness run.
 
-`.github/workflows/mac-acceptance.yml` runs the omarchy-mac-pkgs harness
+`.github/workflows/mac-acceptance.yml` runs the sigmaos-mac-pkgs harness
 (`tools/acceptance/mac-image/run`) on one image and then calls this to turn
 the harness's `run.txt` and exit status into `acceptance-evidence.json`
 (docs/mac-acceptance-evidence.md). It always writes a record: when the image

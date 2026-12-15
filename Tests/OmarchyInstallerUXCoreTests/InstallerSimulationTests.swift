@@ -13,18 +13,18 @@
       await session.continueToPlan()
       session.continueToPlanReview()
       for size: UInt64 in [42_000_000_000, 43_000_000_000, 42_000_000_000] {
-        await session.replan(omarchyBytes: size)
+        await session.replan(sigmaosBytes: size)
         guard case .planReview(let plan, _) = session.phase else {
           return XCTFail("Expected disk review")
         }
-        XCTAssertEqual(plan.omarchyBytes, size)
+        XCTAssertEqual(plan.sigmaosBytes, size)
         XCTAssertEqual(plan.macOSSpaceCaution(for: size) != nil, size > 42_000_000_000)
       }
     }
 
     func testMacOSAlreadyBelowItsReserveIsRefusedWithTheDeficit() async {
       // As in the planner: no space can be taken from macOS, so the shortfall
-      // is Omarchy's 40 GB minimum plus the 3 GB below the 38 GB reserve.
+      // is SigmaOS's 40 GB minimum plus the 3 GB below the 38 GB reserve.
       let session = InstallerSession(
         environment: InstallerSimulationEnvironment(scenario: .lowReserve, delay: .zero))
       await session.inspect()
@@ -32,7 +32,7 @@
       guard case .failed(let failure) = session.phase else {
         return XCTFail("Expected a refusal")
       }
-      XCTAssertEqual(failure.headline, "Free up at least 43 GB to install Omarchy")
+      XCTAssertEqual(failure.headline, "Free up at least 43 GB to install SigmaOS")
       XCTAssertFalse(session.hasExecutionStarted)
     }
 
@@ -42,19 +42,19 @@
       await session.inspect()
       await session.continueToPlan()
       session.continueToPlanReview()
-      await session.replan(omarchyBytes: 55_000_000_000)
+      await session.replan(sigmaosBytes: 55_000_000_000)
       guard case .planReview(let plan, _) = session.phase else {
         return XCTFail("Expected disk review")
       }
       XCTAssertEqual(plan.maximumBytes, 42_000_000_000)
-      XCTAssertEqual(plan.omarchyBytes, plan.maximumBytes)
-      XCTAssertEqual(plan.macOSFreeBeforeAllocationBytes! - plan.omarchyBytes, 38_000_000_000)
+      XCTAssertEqual(plan.sigmaosBytes, plan.maximumBytes)
+      XCTAssertEqual(plan.macOSFreeBeforeAllocationBytes! - plan.sigmaosBytes, 38_000_000_000)
     }
 
     func testGenericAndQuantifiedPlanningFailuresRemainDistinct() async {
       for (scenario, headline) in [
         (InstallerSimulationScenario.planFailure, "There isn’t enough usable disk space"),
-        (.insufficientSpace, "Free up at least 6 GB to install Omarchy"),
+        (.insufficientSpace, "Free up at least 6 GB to install SigmaOS"),
       ] {
         let session = InstallerSession(
           environment: InstallerSimulationEnvironment(scenario: scenario, delay: .zero))
@@ -73,12 +73,12 @@
       await session.continueToPlan()
       session.continueToPlanReview()
       session.setAcknowledged(true)
-      await session.replan(omarchyBytes: 180_000_000_000)
+      await session.replan(sigmaosBytes: 180_000_000_000)
       guard case .planReview(let plan, let acknowledged) = session.phase else {
         return XCTFail("Expected disk review")
       }
-      XCTAssertNotEqual(plan.omarchyBytes, 180_000_000_000)
-      XCTAssertEqual(DiskSizeInput().display(plan.omarchyBytes), "180")
+      XCTAssertNotEqual(plan.sigmaosBytes, 180_000_000_000)
+      XCTAssertEqual(DiskSizeInput().display(plan.sigmaosBytes), "180")
       XCTAssertNil(session.allocationNotice)
       XCTAssertFalse(acknowledged)
     }
@@ -175,12 +175,12 @@
         session.continueToPlanReview()
         if scenario == .allocationClamped {
           session.setAcknowledged(true)
-          await session.replan(omarchyBytes: 650_000_000_000)
+          await session.replan(sigmaosBytes: 650_000_000_000)
           guard case .planReview(let plan, let acknowledged) = session.phase else {
             return XCTFail(scenario.title)
           }
-          XCTAssertEqual(plan.omarchyBytes, 137_438_953_472)
-          XCTAssertEqual(plan.maximumBytes, plan.omarchyBytes)
+          XCTAssertEqual(plan.sigmaosBytes, 137_438_953_472)
+          XCTAssertEqual(plan.maximumBytes, plan.sigmaosBytes)
           XCTAssertFalse(acknowledged)
           XCTAssertEqual(session.planRevision, 2)
           XCTAssertNotNil(session.allocationNotice)
@@ -216,12 +216,12 @@
           guard case .planReview(let plan, let acknowledged) = session.phase else {
             return XCTFail(scenario.title)
           }
-          XCTAssertEqual(plan.omarchyBytes, 133_000_000_000)
+          XCTAssertEqual(plan.sigmaosBytes, 133_000_000_000)
           XCTAssertFalse(acknowledged)
           XCTAssertFalse(environment.hasApprovedPlan)
           XCTAssertEqual(
             session.allocationNotice,
-            "Space for Omarchy changed from 137 GB to 133 GB. Review the updated size before installing."
+            "Space for SigmaOS changed from 137 GB to 133 GB. Review the updated size before installing."
           )
           session.setAcknowledged(true)
           session.approve()
@@ -262,17 +262,17 @@
 
     func testFreeExtentCanGrowWithoutChangingMacOSOrTotalCapacity() async throws {
       let environment = InstallerSimulationEnvironment(scenario: .freeSpace, delay: .zero)
-      let first = try await environment.preparePlan(omarchyBytes: nil, progress: { _ in })
+      let first = try await environment.preparePlan(sigmaosBytes: nil, progress: { _ in })
       let next = try await environment.preparePlan(
-        omarchyBytes: 600_000_000_000, progress: { _ in })
+        sigmaosBytes: 600_000_000_000, progress: { _ in })
       guard case .plan(let initial) = first, case .plan(let larger) = next else {
         return XCTFail("Expected plans")
       }
       XCTAssertEqual(initial.diskTotalBytes, larger.diskTotalBytes)
-      XCTAssertEqual(larger.omarchyBytes, 600_000_000_000)
-      XCTAssertEqual(larger.macOSBytes(for: larger.omarchyBytes), 100_000_000_000)
-      XCTAssertEqual(larger.unallocatedBytes(for: larger.omarchyBytes), 200_000_000_000)
-      XCTAssertGreaterThan(larger.maximumBytes, initial.omarchyBytes + 100_000_000_000)
+      XCTAssertEqual(larger.sigmaosBytes, 600_000_000_000)
+      XCTAssertEqual(larger.macOSBytes(for: larger.sigmaosBytes), 100_000_000_000)
+      XCTAssertEqual(larger.unallocatedBytes(for: larger.sigmaosBytes), 200_000_000_000)
+      XCTAssertGreaterThan(larger.maximumBytes, initial.sigmaosBytes + 100_000_000_000)
     }
 
     func testCancelledSimulationCannotPrepareOrExecute() async throws {

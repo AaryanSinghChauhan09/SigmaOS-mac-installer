@@ -988,7 +988,7 @@ final class ProgressReportingArtifactDownloader: NSObject, ArtifactDownloading,
     let key = ObjectIdentifier(downloadTask)
     let fileManager = FileManager.default
     let temporaryURL = fileManager.temporaryDirectory.appendingPathComponent(
-      "omarchy-artifact-download-\(UUID().uuidString.lowercased())",
+      "sigmaos-artifact-download-\(UUID().uuidString.lowercased())",
       isDirectory: false
     )
 
@@ -1149,7 +1149,7 @@ final class RangedArtifactDownloader: NSObject, ArtifactDownloading, URLSessionD
     try Task.checkCancellation()
 
     let output = FileManager.default.temporaryDirectory.appendingPathComponent(
-      "omarchy-artifact-download-\(UUID().uuidString.lowercased())",
+      "sigmaos-artifact-download-\(UUID().uuidString.lowercased())",
       isDirectory: false
     )
     let descriptor = Darwin.open(output.path, O_WRONLY | O_CREAT | O_EXCL, 0o600)

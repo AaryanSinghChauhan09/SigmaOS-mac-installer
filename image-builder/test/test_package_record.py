@@ -16,7 +16,7 @@ class PackageRecordTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.base = Path(self.tmp.name)
-        self.repos = self.base / "repos/omarchy-candidates"
+        self.repos = self.base / "repos/sigmaos-candidates"
         self.repos.mkdir(parents=True)
         self.entries = self.base / "entries"
         self.root = self.base / "root"
@@ -32,7 +32,7 @@ class PackageRecordTest(unittest.TestCase):
                                         f"%SHA256SUM%\n{digest}\n")
             self.packages.append({"name": name, "version": version, "filename": filename, "sha256": digest,
                                   "group": group})
-        subprocess.run(["bsdtar", "-czf", str(self.repos / "omarchy-candidates.db"), "-C", str(self.entries),
+        subprocess.run(["bsdtar", "-czf", str(self.repos / "sigmaos-candidates.db"), "-C", str(self.entries),
                         *sorted(p.name for p in self.entries.iterdir())], check=True)
         (self.base / "import.json").write_text(json.dumps({"packages": self.packages}))
         (self.base / "cache").mkdir()
@@ -49,7 +49,7 @@ class PackageRecordTest(unittest.TestCase):
 
     def record(self):
         return subprocess.run([sys.executable, str(RECORD), "--root", str(self.root), "--repositories",
-                               str(self.base / "repos"), "--order", "omarchy-candidates", "--cache",
+                               str(self.base / "repos"), "--order", "sigmaos-candidates", "--cache",
                                str(self.base / "cache"), "--candidates", str(self.base / "import.json")],
                               capture_output=True, text=True)
 

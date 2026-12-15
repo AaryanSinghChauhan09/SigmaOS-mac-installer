@@ -277,9 +277,9 @@
         ])!,
         defaultChannel: .stable,
         trustRoot: trustRoot,
-        helperMachServiceName: "com.omarchy.apple-installer.helper",
+        helperMachServiceName: "com.sigmaos.apple-installer.helper",
         helperCodeSigningRequirement:
-          #"identifier "com.omarchy.apple-installer.helper""#
+          #"identifier "com.sigmaos.apple-installer.helper""#
       )
       let transcript = planningTranscript()
       let host = AppleSiliconHostInspection(

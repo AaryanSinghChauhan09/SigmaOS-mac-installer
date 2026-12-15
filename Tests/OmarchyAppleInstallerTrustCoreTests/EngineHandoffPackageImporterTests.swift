@@ -389,7 +389,7 @@
       restoreImageCase: RestoreImageCase = .valid
     ) throws -> ImportFixture {
       let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-helper-import-\(UUID().uuidString.lowercased())",
+        "sigmaos-helper-import-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
       let source = root.appendingPathComponent("source", isDirectory: true)
@@ -414,7 +414,7 @@
       let repairManifest = Data("{\"operation\":\"repair-installed-system\"}".utf8)
       let engineURL = source.appendingPathComponent("engine.tar.gz")
       let metadataURL = source.appendingPathComponent("installer-data.json")
-      let payloadURL = source.appendingPathComponent("omarchy.img.zst")
+      let payloadURL = source.appendingPathComponent("sigmaos.img.zst")
       let repairURL = source.appendingPathComponent("repair.json")
       if symlinkEngine {
         let target = source.appendingPathComponent("engine-target")
@@ -476,7 +476,7 @@
         : ",\"restore_image\":{\"file_name\":\"\(restoreImageName)\",\"digest\":\"\(digest(restoreImage))\",\"size_bytes\":\(restoreImage.count)}"
       let manifest = Data(
         """
-        {"format":1,"binding_digest":"\(bindingDigest)","request_file":"request.json","identity_file":"identity.json","engine":{"file_name":"\(engineFileName)","digest":"\(engineDigest)","size_bytes":\(engine.count)},"metadata":{"file_name":"installer-data.json","digest":"\(metadataDigest)","size_bytes":\(metadata.count)},"payload":{"file_name":"omarchy.img.zst","digest":"\(payloadDigest)","size_bytes":\(payload.count)}\(restoreImageField)\(repairManifestField)\(extraField)}
+        {"format":1,"binding_digest":"\(bindingDigest)","request_file":"request.json","identity_file":"identity.json","engine":{"file_name":"\(engineFileName)","digest":"\(engineDigest)","size_bytes":\(engine.count)},"metadata":{"file_name":"installer-data.json","digest":"\(metadataDigest)","size_bytes":\(metadata.count)},"payload":{"file_name":"sigmaos.img.zst","digest":"\(payloadDigest)","size_bytes":\(payload.count)}\(restoreImageField)\(repairManifestField)\(extraField)}
         """.utf8
       )
       let request = Data(

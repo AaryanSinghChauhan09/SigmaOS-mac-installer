@@ -72,7 +72,7 @@
         "a helper that should retire but is still there proves nothing")
       for answer in [RemovalFinalization.unfinished, .installRecordUncleared, nil] {
         let text = PlainLanguage.removalSpaceBackUnconfirmed(freeSpace: false, finalization: answer)
-        XCTAssertTrue(text.hasPrefix("Omarchy’s space is back in macOS, but"), text)
+        XCTAssertTrue(text.hasPrefix("SigmaOS’s space is back in macOS, but"), text)
         XCTAssertFalse(text.contains("have been removed"), text)
         XCTAssertTrue(text.contains("install"), text)
       }
@@ -93,7 +93,7 @@
           reclaimBytes: 0), .unknown)
       XCTAssertTrue(
         PlainLanguage.removalCompletedWithoutReply(freeSpace: false).hasPrefix(
-          "Omarchy and its data have been removed."))
+          "SigmaOS and its data have been removed."))
       XCTAssertTrue(PlainLanguage.removalNotStarted.contains("No disk changes were made."))
     }
 

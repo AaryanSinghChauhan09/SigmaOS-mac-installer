@@ -424,8 +424,8 @@
     func testSystemProbeTreatsAnUnreachableHelperAsNotAnswering() async {
       let probe = SystemInstallerHelperProbe {
         try AuthenticatedEngineXPCSubmitter(
-          machServiceName: "com.omarchy.apple-installer.test.absent",
-          helperCodeSigningRequirement: #"identifier "com.omarchy.apple-installer.helper""#
+          machServiceName: "com.sigmaos.apple-installer.test.absent",
+          helperCodeSigningRequirement: #"identifier "com.sigmaos.apple-installer.helper""#
         )
       }
       // Refused, not timed out: nothing is listening, so it is not "busy".

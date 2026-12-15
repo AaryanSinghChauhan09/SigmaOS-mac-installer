@@ -24,7 +24,7 @@
       "awaiting_recovery": 3,
       "boot_policy": 4,
       "media_handoff": 5,
-      "omarchy_install": 6,
+      "sigmaos_install": 6,
     ]
 
     public private(set) var raw = Data()

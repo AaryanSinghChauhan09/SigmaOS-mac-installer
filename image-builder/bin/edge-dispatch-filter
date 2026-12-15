@@ -1,37 +1,37 @@
 #!/usr/bin/env python3
 """Decide whether an edge publish changed anything the Mac image installs.
 
-omarchy-pkgs' edge publish sends a repository dispatch (edge-mac-changed)
-naming the aarch64 packages it just published into edge's omarchy.db. This
-compares them with the Omarchy packages the image would install, derived the
+sigmaos-pkgs' edge publish sends a repository dispatch (edge-mac-changed)
+naming the aarch64 packages it just published into edge's sigmaos.db. This
+compares them with the SigmaOS packages the image would install, derived the
 way the builder derives its set rather than from a list kept here:
 
   - the channel set: the trust policy's channel runtime and boot packages, as
-    the edge omarchy.db names them (builder/channel_set.py);
+    the edge sigmaos.db names them (builder/channel_set.py);
   - the builder's own package arrays in bin/build-mac-image (BOOTSTRAP,
     PLATFORM_PACKAGES, APPLE_AUDIO);
   - the runtime's base, aarch64 and Apple package lists, read from the edge
-    runtime archive itself (omarchy-dev on edge), as the builder reads them;
+    runtime archive itself (sigmaos-dev on edge), as the builder reads them;
   - what those pull in through dependencies, resolved like the builder's
     pacman: the set first, then the repositories in the order the runtime's
     Apple pacman template for the channel names them (build-mac-image's
     read_repository_order: default/pacman/aarch64-apple/pacman-edge.conf in
-    the omarchy-settings role's archive, [omarchy] first on edge), versions
+    the sigmaos-settings role's archive, [sigmaos] first on edge), versions
     compared as pacman's vercmp does. A name an earlier repository carries at
     a version that meets the dependency comes from there, a dependency an
-    included package already meets adds nothing (omarchy-dev provides
-    omarchy), and a virtual dependency takes the providers of the first
+    included package already meets adds nothing (sigmaos-dev provides
+    sigmaos), and a virtual dependency takes the providers of the first
     repository that has any.
 
 Without the other repositories' databases (--repos), every dependency is
-looked up in omarchy.db alone, which can only over-match. When the payload
-reports a different omarchy.db sha256 than the one read here, the publish
+looked up in sigmaos.db alone, which can only over-match. When the payload
+reports a different sigmaos.db sha256 than the one read here, the publish
 counts as relevant. Over-matching costs a build; nothing here publishes
 anything.
 
   edge-dispatch-filter runtime --db FILE
       prints "<role> <filename> <sha256>" for the runtime archives to download:
-      the omarchy role (its package lists) and the omarchy-settings role (its
+      the sigmaos role (its package lists) and the sigmaos-settings role (its
       pacman template)
   edge-dispatch-filter fetch-repos DIR
       downloads asahi-alarm.db, core.db, extra.db, alarm.db and aur.db from
@@ -53,14 +53,14 @@ import urllib.request
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDER_ARRAYS = ('BOOTSTRAP', 'PLATFORM_PACKAGES', 'APPLE_AUDIO')
-APPLE_LISTS = ('omarchy-aarch64-apple', 'omarchy-apple-silicon', 'omarchy-apple')
-LISTS = 'usr/share/omarchy/install/'
-# The repositories the inputs pin besides omarchy, and build-mac-image's
-# repository_order for a candidate set ([omarchy] first).
+APPLE_LISTS = ('sigmaos-aarch64-apple', 'sigmaos-apple-silicon', 'sigmaos-apple')
+LISTS = 'usr/share/sigmaos/install/'
+# The repositories the inputs pin besides sigmaos, and build-mac-image's
+# repository_order for a candidate set ([sigmaos] first).
 OTHER_REPOS = ('asahi-alarm', 'core', 'extra', 'alarm', 'aur')
-PINNED_ORDER = ('omarchy',) + OTHER_REPOS
-# read_repository_order's template, in the archive filling the omarchy-settings role.
-TEMPLATE = 'usr/share/omarchy/default/pacman/aarch64-apple/pacman-{channel}.conf'
+PINNED_ORDER = ('sigmaos',) + OTHER_REPOS
+# read_repository_order's template, in the archive filling the sigmaos-settings role.
+TEMPLATE = 'usr/share/sigmaos/default/pacman/aarch64-apple/pacman-{channel}.conf'
 SECTION = re.compile(r'^[ \t\r\f\v]*\[([^]]*)\][ \t\r\f\v]*$', re.MULTILINE)
 NAME = re.compile(r'[A-Za-z0-9@._+-]+')
 HEX64 = re.compile(r'[0-9a-f]{64}')
@@ -108,7 +108,7 @@ def platform_tools(builder):
 
 
 def builder_seeds(builder, entries):
-    """builder_arrays with the Apple tools named as select_platform_tools names them for this omarchy.db:
+    """builder_arrays with the Apple tools named as select_platform_tools names them for this sigmaos.db:
     aurora-scripts when it carries it, aurora-fwextract only beside it, else asahi-alarm's."""
     tools = platform_tools(builder)
     scripts = 'aurora-scripts' in entries
@@ -122,7 +122,7 @@ def db_url(server, repository):
 
 
 def fetch_repos(directory, inputs=ROOT / 'bin/mac-image-inputs'):
-    """The databases the builder resolves against besides omarchy.db, into the empty DIRECTORY."""
+    """The databases the builder resolves against besides sigmaos.db, into the empty DIRECTORY."""
     directory.mkdir(parents=True, exist_ok=True)
     require(not any(directory.iterdir()), f'{directory} is not empty')
     servers = {'asahi-alarm': bash_value(inputs, 'DEFAULT_ASAHI_ALARM_SERVER')[0]}
@@ -182,9 +182,9 @@ def list_names(text):
 
 def runtime_lists(archive):
     """The runtime's base, aarch64 and Apple list names, as build-mac-image reads them."""
-    base = member(archive, LISTS + 'omarchy-base.packages')
-    require(base is not None, 'the runtime ships no omarchy-base.packages')
-    names = list_names(base) + list_names(member(archive, LISTS + 'omarchy-aarch64.packages') or '')
+    base = member(archive, LISTS + 'sigmaos-base.packages')
+    require(base is not None, 'the runtime ships no sigmaos-base.packages')
+    names = list_names(base) + list_names(member(archive, LISTS + 'sigmaos-aarch64.packages') or '')
     for apple in APPLE_LISTS:
         text = member(archive, LISTS + f'{apple}.packages')
         if text is not None:
@@ -270,14 +270,14 @@ def provisions(name, entry):
 
 def resolve(repositories, chosen_first, targets):
     """(repository, name) pairs pacman installs for TARGETS beside the set CHOSEN_FIRST (names in the
-    omarchy repository), searching REPOSITORIES [(name, entries)] in order, the way libalpm's
+    sigmaos repository), searching REPOSITORIES [(name, entries)] in order, the way libalpm's
     resolvedeps does: every target is resolved first (a literal name from the first repository
     that has it, else a provider, else the group of that name) and is preferred over any search;
     then each target's dependencies, depth first and in order, skip what an installed or preferred
     package already meets at the right version and otherwise take a literal name that meets it from
     the first repository that has one, else the providers that do from the first repository with
     any (all of them: pacman keeps one, so this can only over-match)."""
-    omarchy = dict(repositories)['omarchy']
+    sigmaos = dict(repositories)['sigmaos']
     indexes = []
     for _, entries in repositories:
         index = {}
@@ -307,7 +307,7 @@ def resolve(repositories, chosen_first, targets):
                     found.append((repository, member, entry))
         return found
 
-    preferred = [('omarchy', name, omarchy[name]) for name in chosen_first]
+    preferred = [('sigmaos', name, sigmaos[name]) for name in chosen_first]
     for target in targets:
         name, operator, version = parse_dependency(target)
         if name and not any(n == name for _, n, _ in preferred):
@@ -364,7 +364,7 @@ def read_payload(path):
 
 
 def role_entry(entries, channel, role):
-    """The edge database entry that fills runtime ROLE (omarchy-dev for omarchy on edge)."""
+    """The edge database entry that fills runtime ROLE (sigmaos-dev for sigmaos on edge)."""
     name = channel['runtime_packages'][role]
     entry = entries.get(name)
     require(entry is not None, f'the edge database does not list the runtime {name}')
@@ -395,15 +395,15 @@ def decide(database, runtime, settings, payload_path, repos=None, builder=ROOT /
     payload = read_payload(payload_path)
     policy, channel = channel_set.load_policy(trust)
     entries = channel_set.read_database(database)
-    entry = role_entry(entries, channel, 'omarchy')
+    entry = role_entry(entries, channel, 'sigmaos')
     check_archive(runtime, entry)
-    check_archive(settings, role_entry(entries, channel, 'omarchy-settings'))
+    check_archive(settings, role_entry(entries, channel, 'sigmaos-settings'))
     chosen = [e['NAME'][0] for _, _, e in channel_set.resolve(entries, policy, channel)]
     order = repository_order(settings)
-    repositories = [(r, entries if r == 'omarchy' else read_repo(repos / f'{r}.db')) for r in order] \
-        if repos else [('omarchy', entries)]
+    repositories = [(r, entries if r == 'sigmaos' else read_repo(repos / f'{r}.db')) for r in order] \
+        if repos else [('sigmaos', entries)]
     seeds = builder_seeds(builder, entries) + runtime_lists(runtime)
-    image = sorted(name for repository, name in resolve(repositories, chosen, seeds) if repository == 'omarchy')
+    image = sorted(name for repository, name in resolve(repositories, chosen, seeds) if repository == 'sigmaos')
     published = sorted({p['name'] for p in payload['packages']})
     matched = sorted(set(published) & set(image))
     database_sha256 = channel_set.digest(database)
@@ -444,7 +444,7 @@ def main(argv=None):
         if args.command == 'runtime':
             _, channel = channel_set.load_policy()
             entries = channel_set.read_database(args.db)
-            for role in ('omarchy', 'omarchy-settings'):
+            for role in ('sigmaos', 'sigmaos-settings'):
                 entry = role_entry(entries, channel, role)
                 print(role, entry['FILENAME'][0], entry['SHA256SUM'][0])
         elif args.command == 'fetch-repos':

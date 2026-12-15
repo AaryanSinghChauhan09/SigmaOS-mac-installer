@@ -444,7 +444,7 @@
           )
         )
       }
-      monitor.start(queue: DispatchQueue(label: "omarchy.installer.prefetch.network"))
+      monitor.start(queue: DispatchQueue(label: "sigmaos.installer.prefetch.network"))
     }
 
     deinit {
@@ -513,7 +513,7 @@
       let created = IOPMAssertionCreateWithName(
         kIOPMAssertionTypeNoIdleSleep as CFString,
         IOPMAssertionLevel(kIOPMAssertionLevelOn),
-        "Omarchy installer downloading" as CFString,
+        "SigmaOS installer downloading" as CFString,
         &identifier
       )
       guard created == kIOReturnSuccess else { return }

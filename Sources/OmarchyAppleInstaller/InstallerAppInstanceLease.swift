@@ -59,7 +59,7 @@ public final class InstallerAppInstanceLease {
 
     do {
       try validateLockFile(descriptor)
-      guard omarchy_installer_flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
+      guard sigmaos_installer_flock(descriptor, LOCK_EX | LOCK_NB) == 0 else {
         if errno == EWOULDBLOCK || errno == EAGAIN {
           throw InstallerAppInstanceLeaseError.alreadyRunning
         }
@@ -75,7 +75,7 @@ public final class InstallerAppInstanceLease {
   public func release() {
     guard let descriptor else { return }
     self.descriptor = nil
-    _ = omarchy_installer_flock(descriptor, LOCK_UN)
+    _ = sigmaos_installer_flock(descriptor, LOCK_UN)
     Darwin.close(descriptor)
   }
 

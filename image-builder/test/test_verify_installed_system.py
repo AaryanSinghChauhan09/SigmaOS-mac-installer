@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The installed system's pacman.conf names every repository Omarchy's packages come from;
+"""The installed system's pacman.conf names every repository SigmaOS's packages come from;
 [aur], which carries none of them, may be left out."""
 from pathlib import Path
 import sys
@@ -9,7 +9,7 @@ import unittest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "builder"))
 from verify_installed_system import REQUIRED_PACKAGES, Verification, check_packages, check_pacman
 
-REPOSITORIES = ("omarchy", "asahi-alarm", "core", "extra", "alarm", "aur")
+REPOSITORIES = ("sigmaos", "asahi-alarm", "core", "extra", "alarm", "aur")
 
 
 class CheckPacmanTest(unittest.TestCase):

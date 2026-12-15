@@ -27,9 +27,9 @@ HERE = Path(__file__).resolve().parent
 KERNEL = "linux-aurora"
 PLATFORM = "apple-silicon"
 LIMINE_STEP = "install/hardware/apple/limine-boot.sh"
-# An older runtime's Apple leaf that appends the unsigned [omarchy-aarch64] to pacman.conf.
+# An older runtime's Apple leaf that appends the unsigned [sigmaos-aarch64] to pacman.conf.
 UNSIGNED_REPOSITORY_STEP = "install/hardware/apple/pacman.sh"
-PLYMOUTH_THEME = "omarchy"
+PLYMOUTH_THEME = "sigmaos"
 PLYMOUTH_CONFIG = "etc/plymouth/plymouthd.conf"
 PLYMOUTH_DEFAULTS = "usr/share/plymouth/plymouthd.defaults"
 PLYMOUTH_THEME_FILE = f"usr/share/plymouth/themes/{PLYMOUTH_THEME}/{PLYMOUTH_THEME}.plymouth"
@@ -91,7 +91,7 @@ def require(ok: bool, message: str) -> None:
 class Candidates:
     """The frozen, imported set: import.json and its archives. A candidate set
     (candidate_set.py), or a channel set (channel_set.py, kind "channel"), whose
-    runtime packages name the role they fill (omarchy-dev fills omarchy)."""
+    runtime packages name the role they fill (sigmaos-dev fills sigmaos)."""
 
     def __init__(self, directory: Path) -> None:
         self.directory = directory
@@ -188,7 +188,7 @@ def check_runtime_sources(root: Path, candidates: Candidates, report: dict) -> s
         path = root / candidate_set.REVISION_FILES[name]
         require(path.is_file() and path.read_text().strip() == commit, f"/{candidate_set.REVISION_FILES[name]} does not name {commit}")
         sources[name] = commit
-    require(sources.get("omarchy") == sources.get("omarchy-settings") == candidates.summary["source_commit"],
+    require(sources.get("sigmaos") == sources.get("sigmaos-settings") == candidates.summary["source_commit"],
             "the runtime is not built from the set's source commit")
     report["runtime_sources"] = sources
     others = sorted(f"{name} {commit[:12]}" for name, commit in sources.items() if commit != candidates.summary["source_commit"])
@@ -206,7 +206,7 @@ def check_channel_runtime_sources(root: Path, candidates: Candidates, report: di
         require((root / relative).is_file() and (root / relative).read_text().strip() == commit,
                 f"/{relative} does not name {commit}")
         sources[name] = commit
-    desktop = candidates.packages[candidates.roles["omarchy"]], candidates.packages[candidates.roles["omarchy-settings"]]
+    desktop = candidates.packages[candidates.roles["sigmaos"]], candidates.packages[candidates.roles["sigmaos-settings"]]
     require(desktop[0]["version"] == desktop[1]["version"], "the runtime and its settings are not one version")
     require(sources, "the channel set records no runtime source commit")
     report["runtime_sources"] = sources
@@ -216,8 +216,8 @@ def check_channel_runtime_sources(root: Path, candidates: Candidates, report: di
 
 def check_apple_packages(root: Path, report: dict) -> str:
     """Every package the image's Apple list names is installed, reading the list
-    build-mac-image took: omarchy-aarch64-apple.packages, else an older
-    runtime's omarchy-apple-silicon.packages or omarchy-apple.packages, never a
+    build-mac-image took: sigmaos-aarch64-apple.packages, else an older
+    runtime's sigmaos-apple-silicon.packages or sigmaos-apple.packages, never a
     link."""
     path = next((root / name for name in candidate_set.APPLE_LISTS
                  if (root / name).is_file() and not (root / name).is_symlink()), None)
@@ -253,7 +253,7 @@ def check_minimum_versions(root: Path, policy: dict, loader: dict = candidate_se
     return "; ".join(details)
 
 
-# speakerguardd (omacom/omarchy-pkgs pkgbuilds/speakerguardd) protects the
+# speakerguardd (AaryanSinghChauhan09/sigmaos-pkgs pkgbuilds/speakerguardd) protects the
 # J700's speakers, and speakersafetyd every other Mac's. One image installs
 # both, so each must stand down where the other runs.
 SPEAKER_RULES_DIRS = ("usr/lib/udev/rules.d", "etc/udev/rules.d")
@@ -508,11 +508,11 @@ def check_limine(root: Path, candidates: Candidates, report: dict) -> str:
             "the UKI's kernel is not the set's")
     report["uki"] = {"release": release, "initramfs_bytes": len(sections[".initrd"]),
                      "cmdline": sections[".cmdline"].rstrip(b"\0 \n").decode(errors="replace")}
-    return f"Limine at BOOTAA64.EFI boots omarchy_{KERNEL}.efi ({release}) with the set's kernel"
+    return f"Limine at BOOTAA64.EFI boots sigmaos_{KERNEL}.efi ({release}) with the set's kernel"
 
 
 # The modules the kernel's display gate waits for before the root is up
-# (omarchy-mac-boot 92-omarchy-mac-display-gate.conf). An image's initramfs is
+# (sigmaos-mac-boot 92-sigmaos-mac-display-gate.conf). An image's initramfs is
 # built away from the Mac, so autodetect cannot pick them: without the M4 PHY a
 # J616s's first boot gave up on the gate and its external DCPs failed with -110.
 DISPLAY_GATE_MODULES = ("phy-apple-t6040-usb2", "mux-apple-display-crossbar", "atc-t6050-dp", "phy-apple-atc",
@@ -526,32 +526,32 @@ def module_names(paths) -> set[str]:
             for p in paths if MODULE_SUFFIX.search(PurePosixPath(p).name)}
 
 
-DISPLAY_GATE_DROPIN = "etc/mkinitcpio.conf.d/92-omarchy-mac-display-gate.conf"
+DISPLAY_GATE_DROPIN = "etc/mkinitcpio.conf.d/92-sigmaos-mac-display-gate.conf"
 
 
 def check_display_gate_modules(root: Path, candidates: Candidates) -> str:
-    """With omarchy-mac-boot's display gate drop-in installed, every display gate
+    """With sigmaos-mac-boot's display gate drop-in installed, every display gate
     module the set's kernel ships as a module is in the UKI's initramfs. An image
-    without the drop-in (omarchy-mac-boot before omacom/omarchy-mac-pkgs#174) has
-    no display gate to hold, and no lane's omarchy-mac-boot carries it yet."""
+    without the drop-in (sigmaos-mac-boot before AaryanSinghChauhan09/sigmaos-mac-pkgs#174) has
+    no display gate to hold, and no lane's sigmaos-mac-boot carries it yet."""
     dropin = root / DISPLAY_GATE_DROPIN
     if not dropin.exists() and not dropin.is_symlink():
-        return "no display gate drop-in: the image's omarchy-mac-boot predates the display gate"
+        return "no display gate drop-in: the image's sigmaos-mac-boot predates the display gate"
     shipped = module_names(candidates.listing(KERNEL)) & set(DISPLAY_GATE_MODULES)
     if not shipped:
         return "the kernel ships none of the display gate's modules"
-    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/omarchy_{KERNEL}.efi")
+    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/sigmaos_{KERNEL}.efi")
     names = []
     for chunk in limine.initramfs_archives(sections.get(".initrd") or b""):
         names += [limine.unescape(n) for n in limine._bsdtar(chunk, "-t").decode(errors="replace").splitlines()]
     missing = sorted(shipped - module_names(names))
     require(not missing, "the UKI's initramfs lacks the display gate's " + ", ".join(missing)
-            + " (omarchy-mac-boot 92-omarchy-mac-display-gate.conf)")
+            + " (sigmaos-mac-boot 92-sigmaos-mac-display-gate.conf)")
     return "the UKI's initramfs carries " + ", ".join(sorted(shipped))
 
 
 def check_embedded_initramfs(root: Path, report: dict) -> str:
-    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/omarchy_{KERNEL}.efi")
+    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/sigmaos_{KERNEL}.efi")
     count = limine.validate_initramfs(sections.get(".initrd") or b"")
     report["initramfs_members"] = count
     return f"{count} members, including the encryption and vendor firmware units and their activation links"
@@ -579,11 +579,11 @@ def optional_bytes(path: Path) -> bytes | None:
 
 def check_boot_splash(root: Path, report: dict) -> str:
     """The encrypted Mac's unlock screen is Plymouth in the UKI's initramfs: the
-    Omarchy theme, on a splash boot line that ignores the serial console."""
+    SigmaOS theme, on a splash boot line that ignores the serial console."""
     theme = plymouth_theme(optional_bytes(root / PLYMOUTH_CONFIG), optional_bytes(root / PLYMOUTH_DEFAULTS))
     require(theme == PLYMOUTH_THEME, f"the image's Plymouth theme is {theme or 'unset'}, not {PLYMOUTH_THEME}")
     require((root / PLYMOUTH_THEME_FILE).is_file(), f"/{PLYMOUTH_THEME_FILE} is missing")
-    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/omarchy_{KERNEL}.efi")
+    sections = limine.pe_sections(root / f"boot/efi/EFI/Linux/sigmaos_{KERNEL}.efi")
     words = sections.get(".cmdline", b"").rstrip(b"\0 \n").decode(errors="replace").split()
     missing = [word for word in SPLASH_WORDS if word not in words]
     require(not missing, "the UKI's command line lacks " + " ".join(missing))
@@ -607,7 +607,7 @@ def check_snapshots(root: Path) -> str:
     """Snapper keeps its snapshots in a /.snapshots subvolume nested in @. A copy
     that flattened it leaves a plain directory, and snapper fails on the Mac."""
     snapshots = root / ".snapshots"
-    queue = root / "var/lib/omarchy/image/deferred-steps"
+    queue = root / "var/lib/sigmaos/image/deferred-steps"
     if snapshots.is_symlink() or snapshots.exists():
         require(snapshots.is_dir() and not snapshots.is_symlink(), "/.snapshots is not a directory")
         require(is_subvolume(snapshots), "/.snapshots is a plain directory, not a btrfs subvolume: the copy flattened it")
@@ -662,15 +662,15 @@ def read_image_target(path: Path, known: tuple[str, ...] = TARGET_FIELDS) -> dic
     for line in text.split("\n"):
         if not line or line.startswith("#"):
             continue
-        require("=" in line, f"/var/lib/omarchy/image/target is malformed: {line}")
+        require("=" in line, f"/var/lib/sigmaos/image/target is malformed: {line}")
         key, value = line.split("=", 1)
         if key in known:
-            require(key not in fields, f"/var/lib/omarchy/image/target names {key} twice")
+            require(key not in fields, f"/var/lib/sigmaos/image/target names {key} twice")
             fields[key] = value
     missing = [key for key in known if key not in fields]
     if all(key in missing for key in IDENTITY_FIELDS):
         missing = [key for key in missing if key not in IDENTITY_FIELDS]
-    require(not missing, f"/var/lib/omarchy/image/target does not record {', '.join(missing)}")
+    require(not missing, f"/var/lib/sigmaos/image/target does not record {', '.join(missing)}")
     return fields
 
 
@@ -679,38 +679,38 @@ def read_target_keys(path: Path) -> set[str]:
 
 
 def check_image_target(root: Path, candidates: Candidates, profile: str, report: dict) -> str:
-    directory = root / "var/lib/omarchy/image"
+    directory = root / "var/lib/sigmaos/image"
     root_owned(directory, 0o755)
     path = directory / "target"
-    require(path.is_file(), "/var/lib/omarchy/image/target is missing")
+    require(path.is_file(), "/var/lib/sigmaos/image/target is missing")
     root_owned(path, 0o644)
     known = candidates.target_fields()
     fields = read_image_target(path, known)
     require(fields["format"] == "1" and fields["platform"] == PLATFORM,
-            f"/var/lib/omarchy/image/target does not name {PLATFORM}")
+            f"/var/lib/sigmaos/image/target does not name {PLATFORM}")
     if candidates.kind == "channel":
         require(not set(TARGET_FIELDS[2:4]) & set(read_target_keys(path)),
-                "/var/lib/omarchy/image/target of a channel image names a candidate set")
+                "/var/lib/sigmaos/image/target of a channel image names a candidate set")
     set_fields = candidates.target_set()
     name = next(iter(set_fields))
     require(CANDIDATE_SET_NAME.fullmatch(fields[name]) is not None
             and all(fields[key] == value for key, value in set_fields.items()),
-            f"/var/lib/omarchy/image/target records another {candidates.kind} set")
+            f"/var/lib/sigmaos/image/target records another {candidates.kind} set")
     require(re.fullmatch(r"[0-9a-f]{40}", fields["builder_commit"]) is not None,
-            "/var/lib/omarchy/image/target names no builder commit")
+            "/var/lib/sigmaos/image/target names no builder commit")
     require(fields["builder_tree_clean"] in ("true", "false"),
-            "/var/lib/omarchy/image/target does not say whether the builder tree was clean")
+            "/var/lib/sigmaos/image/target does not say whether the builder tree was clean")
     expected = image_profile(profile, candidates)
-    require(fields["image_profile"] == expected, f"/var/lib/omarchy/image/target does not record the {expected} profile")
+    require(fields["image_profile"] == expected, f"/var/lib/sigmaos/image/target does not record the {expected} profile")
     report["image_target"] = {key: fields[key] for key in known
                               if key in fields and key not in ("format", "platform")}
-    detail = (f"/var/lib/omarchy/image/target names {PLATFORM}, root-owned, {expected} image of "
+    detail = (f"/var/lib/sigmaos/image/target names {PLATFORM}, root-owned, {expected} image of "
               f"{fields[name]} from builder {fields['builder_commit'][:12]}")
     if "built" not in fields:
         return detail + ", built before images recorded their build identity"
     require(re.fullmatch(r"[0-9a-f]{64}", fields["package_set_sha256"]) is not None,
-            "/var/lib/omarchy/image/target names no package set digest")
-    require(build_time(fields["built"]), "/var/lib/omarchy/image/target names no UTC build time")
+            "/var/lib/sigmaos/image/target names no package set digest")
+    require(build_time(fields["built"]), "/var/lib/sigmaos/image/target names no UTC build time")
     return f"{detail}, package set {fields['package_set_sha256'][:12]}, built {fields['built']}"
 
 
@@ -720,12 +720,12 @@ def empty_marker(path: Path, what: str) -> None:
 
 
 def check_first_boot(root: Path, report: dict) -> str:
-    state = root / "var/lib/omarchy"
+    state = root / "var/lib/sigmaos"
     empty_marker(state / "mac-first-boot/pending", "first boot")
     empty_marker(state / "provisioning/pending", "owner provisioning")
     gate = state / "limine.enabled"
     require(gate.is_file() and not gate.is_symlink(), "the Limine gate is missing")
-    first_boot = limine.regular(root / "usr/lib/omarchy/mac-first-boot/omarchy-mac-first-boot").decode()
+    first_boot = limine.regular(root / "usr/lib/sigmaos/mac-first-boot/sigmaos-mac-first-boot").decode()
     steps = state / "mac-first-boot/deferred-steps"
     if f"'{LIMINE_STEP}'" in first_boot:
         require(steps.is_file() and not steps.is_symlink() and steps.read_text() == LIMINE_STEP + "\n",
@@ -734,15 +734,15 @@ def check_first_boot(root: Path, report: dict) -> str:
     else:
         require(not steps.exists(), "deferred-steps is written for a first boot that does not read it")
         contract = "no deferred-steps contract"
-    for unit in ("omarchy-mac-first-boot.service", "omarchy-provision-owner.service"):
+    for unit in ("sigmaos-mac-first-boot.service", "sigmaos-provision-owner.service"):
         require((root / "etc/systemd/system/multi-user.target.wants" / unit).is_symlink(), f"{unit} is not enabled")
     queue = state / "image/deferred-steps"
-    if (root / "usr/bin/omarchy-provision-hardware").exists():
+    if (root / "usr/bin/sigmaos-provision-hardware").exists():
         require(queue.is_file() and (root / "etc/systemd/system/multi-user.target.wants/"
-                                     "omarchy-provision-hardware.service").is_symlink(),
+                                     "sigmaos-provision-hardware.service").is_symlink(),
                 "the runtime defers hardware setup but first boot has no queue to run")
         require(UNSIGNED_REPOSITORY_STEP not in queue.read_text().splitlines(),
-                f"first boot would run {UNSIGNED_REPOSITORY_STEP}, which adds the unsigned [omarchy-aarch64]")
+                f"first boot would run {UNSIGNED_REPOSITORY_STEP}, which adds the unsigned [sigmaos-aarch64]")
         report["hardware_setup"] = "deferred"
     else:
         require(not queue.exists(), "a hardware queue exists that this runtime never runs")
@@ -752,13 +752,13 @@ def check_first_boot(root: Path, report: dict) -> str:
 
 def pacman_templates(root: Path, channel: str) -> tuple[str, Path, Path]:
     # The Apple template as build-mac-image picks it: the runtime's
-    # aarch64-apple one, else omarchy-mac's, else an older runtime's
+    # aarch64-apple one, else sigmaos-mac's, else an older runtime's
     # apple-silicon one, else an even older runtime's aarch64 one; and the
     # mirror list beside the runtime's aarch64-apple template, else its aarch64
     # one, per channel or single.
-    runtime = root / "usr/share/omarchy/default/pacman"
+    runtime = root / "usr/share/sigmaos/default/pacman"
     choices = (("the runtime's aarch64-apple", runtime / f"aarch64-apple/pacman-{channel}.conf"),
-               ("omarchy-mac's apple-silicon", root / f"usr/share/omarchy-mac/pacman/pacman-{channel}.conf"),
+               ("sigmaos-mac's apple-silicon", root / f"usr/share/sigmaos-mac/pacman/pacman-{channel}.conf"),
                ("the runtime's apple-silicon", runtime / f"apple-silicon/pacman-{channel}.conf"),
                ("the runtime's aarch64", runtime / f"aarch64/pacman-{channel}.conf"))
     kind, template = next((choice for choice in choices if choice[1].is_file()), choices[-1])
@@ -785,11 +785,11 @@ def check_pacman_config(root: Path, channel: str, candidates: Candidates) -> str
 # What a release lane's image records about where it came from (build-mac-image
 # write_install_receipt), in this order: the image, the release it builds, its
 # lane and catalog channel, the lane's install contract, and the build identity.
-RECEIPT = "var/lib/omarchy/install-receipt"
-RECEIPT_FIELDS = ("format", "image", "release_tag", "mac_revision", "lane", "catalog_channel", "omarchy_mirror",
-                  "omarchy_runtime_package", "omarchy_settings_package", "omarchy_image_ref", "package_set_sha256",
+RECEIPT = "var/lib/sigmaos/install-receipt"
+RECEIPT_FIELDS = ("format", "image", "release_tag", "mac_revision", "lane", "catalog_channel", "sigmaos_mirror",
+                  "sigmaos_runtime_package", "sigmaos_settings_package", "sigmaos_image_ref", "package_set_sha256",
                   "built")
-EDGE_RUNTIME = ("omarchy-dev", "omarchy-settings-dev")
+EDGE_RUNTIME = ("sigmaos-dev", "sigmaos-settings-dev")
 
 
 def servers(path: Path) -> list[str]:
@@ -810,7 +810,7 @@ def section_servers(path: Path, section: str) -> list[str]:
 def check_lane_channel(root: Path, lane: str, candidates: Candidates) -> str:
     """A release lane's image installs the clean runtime and names only its own repositories:
     nothing from edge, neither its -dev packages nor its servers."""
-    for role in ("omarchy", "omarchy-settings"):
+    for role in ("sigmaos", "sigmaos-settings"):
         require(candidates.roles.get(role) == role, f"the {lane} set fills {role} with {candidates.roles.get(role)}")
     stray = sorted(set(EDGE_RUNTIME) & set(installed_versions(root)))
     require(not stray, f"the {lane} image installs edge's {', '.join(stray)}")
@@ -819,15 +819,15 @@ def check_lane_channel(root: Path, lane: str, candidates: Candidates) -> str:
             f"the runtime ships no Apple {lane} pacman configuration")
     for path in (root / "etc/pacman.conf", root / "etc/pacman.d/mirrorlist"):
         edge = [server for server in servers(path)
-                if "/edge/" in server or server.startswith("https://arm-mirror.omarchy.org/")]
+                if "/edge/" in server or server.startswith("https://arm-mirror.sigmaos.org/")]
         require(not edge, f"/{path.relative_to(root)} names edge: {', '.join(edge)}")
-    omarchy = section_servers(root / "etc/pacman.conf", "omarchy")
-    require(omarchy and all(f"/{lane}/" in server for server in omarchy),
-            f"/etc/pacman.conf's [omarchy] is not the {lane} repository: {', '.join(omarchy) or 'no server'}")
+    sigmaos = section_servers(root / "etc/pacman.conf", "sigmaos")
+    require(sigmaos and all(f"/{lane}/" in server for server in sigmaos),
+            f"/etc/pacman.conf's [sigmaos] is not the {lane} repository: {', '.join(sigmaos) or 'no server'}")
     mirrors = servers(root / "etc/pacman.d/mirrorlist")
-    require(mirrors and all(server.startswith(f"https://arm-{lane}-mirror.omarchy.org/") for server in mirrors),
+    require(mirrors and all(server.startswith(f"https://arm-{lane}-mirror.sigmaos.org/") for server in mirrors),
             f"/etc/pacman.d/mirrorlist is not the {lane} Arch Linux ARM mirror: {', '.join(mirrors) or 'no server'}")
-    return f"the clean runtime and the runtime's aarch64-apple {lane} repositories ({', '.join(omarchy)}), nothing from edge"
+    return f"the clean runtime and the runtime's aarch64-apple {lane} repositories ({', '.join(sigmaos)}), nothing from edge"
 
 
 def check_install_receipt(root: Path, lane: str, factory: Path | None, trust: Path, report: dict) -> str:
@@ -844,14 +844,14 @@ def check_install_receipt(root: Path, lane: str, factory: Path | None, trust: Pa
         contract = channel_set.lane_inputs(lane, receipt["release_tag"], trust)
     except ValueError as error:
         raise InspectionError(f"the install receipt: {error}") from None
-    require({"omarchy_" + key.removeprefix("OMARCHY_").lower(): value for key, value in contract.items()}
-            == {key: receipt[key] for key in RECEIPT_FIELDS if key.startswith("omarchy_")},
+    require({"sigmaos_" + key.removeprefix("SIGMAOS_").lower(): value for key, value in contract.items()}
+            == {key: receipt[key] for key in RECEIPT_FIELDS if key.startswith("sigmaos_")},
             f"the install receipt does not name the {lane} lane's install contract")
     require(re.fullmatch(r"[1-9][0-9]{0,2}", receipt["mac_revision"]) is not None, "the install receipt names no Mac revision")
-    target = read_image_target(root / "var/lib/omarchy/image/target", CHANNEL_TARGET_FIELDS)
+    target = read_image_target(root / "var/lib/sigmaos/image/target", CHANNEL_TARGET_FIELDS)
     for key in IDENTITY_FIELDS:
         require(receipt[key] == target.get(key), f"the install receipt's {key} is not the image target's")
-    image = (rf"omarchy-mac-{re.escape(channel_set.release_image_label(lane, receipt['release_tag']))}-r{receipt['mac_revision']}"
+    image = (rf"sigmaos-mac-{re.escape(channel_set.release_image_label(lane, receipt['release_tag']))}-r{receipt['mac_revision']}"
              rf"-[0-9]{{4}}\.[0-9]{{2}}\.[0-9]{{2}}-{receipt['package_set_sha256'][:12]}")
     require(re.fullmatch(image, receipt["image"]) is not None, f"the install receipt names another image: {receipt['image']}")
     if factory is not None:
@@ -870,19 +870,19 @@ def check_installed_system(root: Path, report: dict, candidates: Candidates) -> 
 
 
 def check_factory(factory: Path, root: Path, candidates: Candidates) -> str:
-    sealed = factory / "var/lib/omarchy/factory-sealed"
+    sealed = factory / "var/lib/sigmaos/factory-sealed"
     require(sealed.is_file() and not sealed.is_symlink(), "@factory is not sealed")
     body = sealed.read_text()
     require(body == "format=2\n" + "".join(f"{key}={value}\n" for key, value in candidates.target_set().items()),
             f"@factory records another {candidates.kind} set")
-    for rel in ("var/lib/omarchy/mac-first-boot/pending", "var/lib/omarchy/mac-first-boot/deferred-steps",
-                "var/lib/omarchy/provisioning/pending", "etc/pacman.d/gnupg", "boot/efi/omarchy/install.conf"):
+    for rel in ("var/lib/sigmaos/mac-first-boot/pending", "var/lib/sigmaos/mac-first-boot/deferred-steps",
+                "var/lib/sigmaos/provisioning/pending", "etc/pacman.d/gnupg", "boot/efi/sigmaos/install.conf"):
         require(not (factory / rel).exists(), f"@factory carries /{rel}")
-    for rel in ("var/lib/omarchy/image/target", "var/lib/omarchy/limine.enabled", "etc/default/limine"):
+    for rel in ("var/lib/sigmaos/image/target", "var/lib/sigmaos/limine.enabled", "etc/default/limine"):
         require((factory / rel).is_file(), f"@factory lacks /{rel}")
-    target = factory / "var/lib/omarchy/image/target"
+    target = factory / "var/lib/sigmaos/image/target"
     root_owned(target, 0o644)
-    require(target.read_bytes() == (root / "var/lib/omarchy/image/target").read_bytes(),
+    require(target.read_bytes() == (root / "var/lib/sigmaos/image/target").read_bytes(),
             "@factory's image target is not the image's")
     return "sealed for the set, without fresh-image or owner state, keeping the image target and Limine setup"
 

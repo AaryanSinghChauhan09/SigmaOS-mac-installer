@@ -1,18 +1,18 @@
-# Omarchy v8 — full end-to-end test runbook
+# SigmaOS v8 — full end-to-end test runbook
 
 > Historical. This covers the v8 prototype distributed as a GitHub ZIP with the
 > old six-screen flow. Installers up to 2.0.10 were a signed `.pkg` from
-> `https://downloads.aicodelabs.com.au/omarchy-mac/installer/stable/Omarchy-MX-Mac-Installer.pkg`.
+> `https://downloads.aicodelabs.com.au/sigmaos-mac/installer/stable/SigmaOS-MX-Mac-Installer.pkg`.
 > The installer is moving back to a notarized app in a zip,
-> `…/omarchy-mac/installer/<channel>/Omarchy-MX-Mac-Installer.zip`, which installs its own helper the
+> `…/sigmaos-mac/installer/<channel>/SigmaOS-MX-Mac-Installer.zip`, which installs its own helper the
 > first time the person authorizes; `scripts/cutover-wizard` stages 7 to 10 describe building,
 > publishing and checking it. See the [install guide](https://github.com/maralcbr/omarchy-mx-mac/blob/92a9054f4565b37739ac3bd4f0fb4fcf8bd48625/docs/site/content/02-install.md) and the
 > post-install checks in
 > [`apple-silicon-hardware-validation.md`](https://github.com/maralcbr/omarchy-mx-mac/blob/92a9054f4565b37739ac3bd4f0fb4fcf8bd48625/docs/apple-silicon-hardware-validation.md).
 
 This is the whole test, start to finish, in order. It proves that a person who
-was handed nothing but a GitHub link can install Omarchy on an M1 Pro, that the
-hardware works without hand-holding, that macOS is untouched, and that Omarchy
+was handed nothing but a GitHub link can install SigmaOS on an M1 Pro, that the
+hardware works without hand-holding, that macOS is untouched, and that SigmaOS
 boots twice.
 
 Two people are involved:
@@ -44,14 +44,14 @@ Anything can be stopped at any point. Nothing writes to the M1 until step 5.
 
 ## Step 1 — Pre-clean the M1
 
-Removes the old Omarchy install and every trace of the old app, so the test
+Removes the old SigmaOS install and every trace of the old app, so the test
 starts from a genuinely clean machine. macOS, Recovery, and your files are
 never touched.
 
 **First, look at the plan without changing anything:**
 
 ```bash
-/Users/maralc/dev/omarchy/iteration2/preclean-m1.sh
+/Users/maralc/dev/sigmaos/iteration2/preclean-m1.sh
 ```
 
 Read what it prints. It shows the live partition table, which partitions it has
@@ -63,17 +63,17 @@ and erases nothing.
 
 1. The protected list contains the big macOS partition and the Recovery
    partition.
-2. The deletion list contains only Omarchy things: the Omarchy APFS stub, the
+2. The deletion list contains only SigmaOS things: the SigmaOS APFS stub, the
    ESP named `EFI - OMARC`, and the two Linux partitions.
 3. The sizes look right — macOS should still be roughly 857 GB.
 
 **OWNER: say go.** Then:
 
 ```bash
-/Users/maralc/dev/omarchy/iteration2/preclean-m1.sh --confirm
+/Users/maralc/dev/sigmaos/iteration2/preclean-m1.sh --confirm
 ```
 
-It deletes the Omarchy APFS container, frees each Omarchy partition by its
+It deletes the SigmaOS APFS container, frees each SigmaOS partition by its
 UUID (not by name — names shift as space is released), clears the installer's
 staging and state folder, and removes old copies of the app from
 `/Applications` and `~/Downloads`. It prints what it did.
@@ -92,7 +92,7 @@ On the M1, in Safari, open `$RELEASE`, and download the app zip from the
 Assets list into `~/Downloads`. Do not copy anything over the cable.
 
 Double-click the zip to unpack it. You should get
-`Omarchy Installer.app` (releases built before the rename unpack to `Omarchy MX Mac Installer.app`).
+`SigmaOS Installer.app` (releases built before the rename unpack to `SigmaOS MX Mac Installer.app`).
 
 ---
 
@@ -149,12 +149,12 @@ The app cannot do this part; Apple requires a human in Recovery mode.
 
 ---
 
-## Step 6 — OWNER: first Omarchy boot
+## Step 6 — OWNER: first SigmaOS boot
 
-The M1 should come up in Omarchy and reach a usable desktop. Complete any
+The M1 should come up in SigmaOS and reach a usable desktop. Complete any
 first-run setup it asks for.
 
-**Then tell me the machine's IP address on your network.** On the Omarchy
+**Then tell me the machine's IP address on your network.** On the SigmaOS
 desktop, open a terminal and run:
 
 ```bash
@@ -163,7 +163,7 @@ hostname
 ```
 
 Read me the address. Everything in steps 7-9 runs over SSH to that address.
-(The Thunderbolt bridge alias `omarchy-m1-thunderbolt` reaches the *macOS*
+(The Thunderbolt bridge alias `sigmaos-m1-thunderbolt` reaches the *macOS*
 side only; the Linux side has no pinned alias, which is why WiFi has to work
 before I can check anything.)
 
@@ -172,7 +172,7 @@ before I can check anything.)
 ## Step 7 — Verify the hardware
 
 Each block below is one thing that was broken or manual in v7. Run them over
-SSH to the Omarchy machine.
+SSH to the SigmaOS machine.
 
 ### WiFi — must be up with no manual command
 
@@ -183,7 +183,7 @@ an IP address over WiFi at all, this is already most of the proof.
 ```bash
 ls /lib/firmware/brcm | wc -l
 ls /lib/firmware/brcm | head -20
-systemctl status omarchy-vendor-firmware.service --no-pager
+systemctl status sigmaos-vendor-firmware.service --no-pager
 nmcli device status
 nmcli -f ACTIVE,SSID,SIGNAL device wifi list | head -5
 ```
@@ -231,7 +231,7 @@ yes`, and rfkill shows it is not blocked.
 
 ### Boot-selection tools
 
-These let you switch back to macOS from inside Omarchy without Recovery mode.
+These let you switch back to macOS from inside SigmaOS without Recovery mode.
 
 ```bash
 pacman -Q asahi-bless startup-disk
@@ -255,8 +255,8 @@ which asahi-bless startup-disk
   echo "## boot tools"; pacman -Q asahi-bless startup-disk alsa-ucm-conf-asahi
   echo "## packages"; pacman -Q | wc -l
   echo "## mounts"; findmnt -no SOURCE,TARGET,FSTYPE /
-} > /tmp/omarchy-v8-hardware.txt
-cat /tmp/omarchy-v8-hardware.txt
+} > /tmp/sigmaos-v8-hardware.txt
+cat /tmp/sigmaos-v8-hardware.txt
 ```
 
 I copy that file back and store it beside the v6/v7 evidence, in the same
@@ -268,7 +268,7 @@ digest and result, plus the raw capture.
 ## Step 8 — OWNER: reboot into macOS
 
 Restart and hold the power button again to pick macOS (or use `asahi-bless` /
-`startup-disk` from Omarchy if you want to prove those work too).
+`startup-disk` from SigmaOS if you want to prove those work too).
 
 macOS must come up normally, with your files and settings exactly as before.
 
@@ -279,25 +279,25 @@ macOS must come up normally, with your files and settings exactly as before.
 Over the Thunderbolt cable again:
 
 ```bash
-ssh omarchy-m1-thunderbolt '/usr/sbin/diskutil list /dev/disk0'
-ssh omarchy-m1-thunderbolt '/usr/sbin/diskutil apfs list'
-ssh omarchy-m1-thunderbolt 'sudo /usr/sbin/bputil -d' 2>/dev/null || true
+ssh sigmaos-m1-thunderbolt '/usr/sbin/diskutil list /dev/disk0'
+ssh sigmaos-m1-thunderbolt '/usr/sbin/diskutil apfs list'
+ssh sigmaos-m1-thunderbolt 'sudo /usr/sbin/bputil -d' 2>/dev/null || true
 ```
 
 **Pass:** the macOS partition UUID and the Recovery partition UUID are exactly
 the ones the pre-clean printed in step 1. The macOS partition is still its full
-size — it must never have been shrunk. New Omarchy partitions are present with
+size — it must never have been shrunk. New SigmaOS partitions are present with
 new UUIDs.
 
 ---
 
-## Step 10 — OWNER: boot Omarchy a second time
+## Step 10 — OWNER: boot SigmaOS a second time
 
 This is the step the old evidence never captured. A first boot can succeed on
 leftover state; a second boot proves the installed system is genuinely
 self-sufficient.
 
-Restart into Omarchy again. It must reach the desktop, and WiFi must come up on
+Restart into SigmaOS again. It must reach the desktop, and WiFi must come up on
 its own with no commands typed.
 
 Re-run the short version of step 7 to confirm nothing regressed:

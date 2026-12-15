@@ -189,10 +189,10 @@ jobs:
           # Signing changes its bytes, so the source binding is checked here,
           # before the sign job, on the copy that job will sign.
           source Packaging/identity.conf
-          decoder="$RUNNER_TEMP/app/$INSTALLER_APP_NAME.app/Contents/Helpers/sigmaos-restore-image"
+          decoder="$RUNNER_TEMP/app/$INSTALLER_APP_NAME.app/Contents/Helpers/omarchy-restore-image"
           DEVELOPER_DIR=/Applications/Xcode_26.5.app/Contents/Developer \
             bash Engine/RestoreImage/build.sh "$RUNNER_TEMP/restore-image"
-          cmp "$RUNNER_TEMP/restore-image/sigmaos-restore-image" "$decoder"
+          cmp "$RUNNER_TEMP/restore-image/omarchy-restore-image" "$decoder"
           python3 Engine/verify-restore-image.py "$decoder"
       - name: Guard the unsigned app
         run: |

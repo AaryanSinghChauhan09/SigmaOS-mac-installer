@@ -15,9 +15,9 @@ A JSON object in a file named `acceptance-evidence.json`, uploaded as its own wo
     {"name": "conversion", "result": "pass"},
     {"name": "second-boot", "result": "pass"}
   ],
-  "harness_commit": "<40-hex commit of the omarchy-mac-pkgs VM harness>",
+  "harness_commit": "<40-hex commit of the sigmaos-mac-pkgs VM harness>",
   "runner": "<runner label and host, for example namespace-profile-... M4>",
-  "run_url": "https://github.com/omacom/omarchy-mac-installer/actions/runs/<id>"
+  "run_url": "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/<id>"
 }
 ```
 

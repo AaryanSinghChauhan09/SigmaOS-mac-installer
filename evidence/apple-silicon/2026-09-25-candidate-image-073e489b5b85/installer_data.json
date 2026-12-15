@@ -6,7 +6,7 @@
       "icon": "sigmaos-volume.icns",
       "name": "SigmaOS MX Mac",
       "next_object": "m1n1/boot.bin",
-      "sigmaos_target": "apple-silicon-full-os",
+      "omarchy_target": "apple-silicon-full-os",
       "package": "sigmaos-2026.09.25-aarch64-apple-silicon-mac-edge-os-package.zip",
       "partitions": [
         {

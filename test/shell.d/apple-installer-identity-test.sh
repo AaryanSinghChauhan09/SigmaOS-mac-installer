@@ -141,7 +141,7 @@ for file in "${tracked[@]}"; do
   scanned+=("$file")
 done
 (( ${#scanned[@]} > 100 )) || fail "the repeated-value scan covers the repository" "${#scanned[@]} files"
-python3 - "$ROOT/Engine/overlay/src/sigmaos_recovery.py" "$ROOT/Recovery/Resources/en.lproj/InfoPlist.strings" "$INSTALLER_RECOVERY_APP_NAME" "$ROOT/image-builder/builder/recovery_app.py" <<'PYCODE'
+python3 - "$ROOT/Engine/overlay/src/omarchy_recovery.py" "$ROOT/Recovery/Resources/en.lproj/InfoPlist.strings" "$INSTALLER_RECOVERY_APP_NAME" "$ROOT/image-builder/builder/recovery_app.py" <<'PYCODE'
 import ast
 from pathlib import Path
 import sys
@@ -169,7 +169,7 @@ for value in "${guarded[@]}"; do
   for file in "${scanned[@]}"; do
     if [[ $value == "$INSTALLER_RECOVERY_APP_NAME" ]]; then
       case "$file" in
-        Recovery/*|image-builder/builder/recovery_app.py|Engine/overlay/src/sigmaos_recovery.py|Engine/overlay/tests/test_sigmaos_asahi.py|Engine/overlay/tests/test_sigmaos_recovery.py|Packaging/build-app.sh)
+        Recovery/*|image-builder/builder/recovery_app.py|Engine/overlay/src/omarchy_recovery.py|Engine/overlay/tests/test_omarchy_asahi.py|Engine/overlay/tests/test_omarchy_recovery.py|Packaging/build-app.sh)
           continue ;;
       esac
     fi

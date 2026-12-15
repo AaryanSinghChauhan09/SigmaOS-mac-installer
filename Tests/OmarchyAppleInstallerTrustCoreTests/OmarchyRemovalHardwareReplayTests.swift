@@ -6,7 +6,7 @@
 
   /// Replays what diskutil, bless and nvram printed on the M1 Pro lab Mac
   /// (macOS 27.0, 2026-09-28) through the real disk operator. `legacy` is an
-  /// older omarchy-mac install made by asahi-alarm v0.9.2, `converged-before` is
+  /// older sigmaos-mac install made by asahi-alarm v0.9.2, `converged-before` is
   /// this app's own layout, and `after-make-space` and `legacy-removed` are what
   /// removal left on that Mac. Account names and UUIDs, SMART data and build
   /// paths were redacted, and installer.log keeps only its "New partition:"
@@ -38,7 +38,7 @@
       let mac = try CapturedMac("converged-before")
       let plan = try OmarchyRemovalPlan(disks: mac.makeOperator())
       XCTAssertEqual(plan.kind, .installation)
-      XCTAssertEqual(plan.installation?.name, "Omarchy")
+      XCTAssertEqual(plan.installation?.name, "SigmaOS")
       XCTAssertEqual(
         plan.members.map(\.identifier), ["disk0s3", "disk0s4", "disk0s5", "disk0s6"])
       XCTAssertEqual(plan.macOS.identifier, "disk0s2")
@@ -49,25 +49,25 @@
         mac.log.filter { ["mount", "openFAT", "unmount"].contains($0[0]) },
         [["openFAT", "disk0s4", "4096", "524288000"]])
       XCTAssertEqual(mac.createdMountPoints, [])
-      XCTAssertEqual(mac.opened, [["/Volumes/Omarchy", "disk2s2"]])
+      XCTAssertEqual(mac.opened, [["/Volumes/SigmaOS", "disk2s2"]])
       assertReadOnly(mac)
     }
 
-    /// The same Mac on 2026-11-20 (macOS 27.2.1), set to start up from Omarchy,
+    /// The same Mac on 2026-11-20 (macOS 27.2.1), set to start up from SigmaOS,
     /// after Software Update gave the stub a permanent Update volume (disk3s5).
     func testConvergedInstallWithTheUpdateVolumeSoftwareUpdateAdded() throws {
       let mac = try CapturedMac("update-volume", capture: "m1-pro-2026-11-20")
       let plan = try OmarchyRemovalPlan(disks: mac.makeOperator())
       XCTAssertEqual(plan.kind, .installation)
-      XCTAssertEqual(plan.installation?.name, "Omarchy")
+      XCTAssertEqual(plan.installation?.name, "SigmaOS")
       XCTAssertEqual(
         plan.members.map(\.identifier), ["disk0s3", "disk0s4", "disk0s5", "disk0s6"])
       XCTAssertEqual(plan.macOS.identifier, "disk0s2")
       XCTAssertEqual(plan.reclaimBytes, 500_999_127_040)
-      XCTAssertEqual(plan.startup, .other("Omarchy"))
+      XCTAssertEqual(plan.startup, .other("SigmaOS"))
       try assertConfirmed(plan, esp: "a18f074b-b866-4c19-85be-8efb5f991868")
       XCTAssertEqual(mac.createdMountPoints, [])
-      XCTAssertEqual(mac.opened, [["/Volumes/Omarchy", "disk3s2"]])
+      XCTAssertEqual(mac.opened, [["/Volumes/SigmaOS", "disk3s2"]])
       assertReadOnly(mac)
     }
 
@@ -83,12 +83,12 @@
       let mac = try CapturedMac("converged-before")
       mac.startupDevice = "/dev/disk2s2\n"
       let plan = try OmarchyRemovalPlan(disks: mac.makeOperator())
-      XCTAssertEqual(plan.startup, .other("Omarchy"))
+      XCTAssertEqual(plan.startup, .other("SigmaOS"))
       XCTAssertEqual(
         plan.ticket(id: UUID()).startupDisk,
         OmarchyRemovalItem(
           title: "Set macOS “Macintosh HD” as the startup disk",
-          detail: "Your Mac starts up from “Omarchy” now", bytes: 0))
+          detail: "Your Mac starts up from “SigmaOS” now", bytes: 0))
       assertReadOnly(mac)
     }
 

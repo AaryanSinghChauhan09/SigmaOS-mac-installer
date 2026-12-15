@@ -53,7 +53,7 @@
       session.continueToPlanReview()
       session.setAcknowledged(true)
       session.setSizeEditing(true)
-      await session.replan(omarchyBytes: 250_000_000_000)
+      await session.replan(sigmaosBytes: 250_000_000_000)
       XCTAssertFalse(session.isEditingSize)
       XCTAssertFalse(session.isBusy)
       guard case .planReview(_, let acknowledged) = session.phase else {

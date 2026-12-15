@@ -28,21 +28,21 @@ INITRD_EXECUTABLES = (
 )
 INITRD_FILES = (
     *INITRD_EXECUTABLES,
-    "usr/lib/omarchy/initcpio/omarchy-mac-encrypt",
-    "usr/lib/systemd/system/omarchy-mac-encrypt.service",
+    "usr/lib/sigmaos/initcpio/sigmaos-mac-encrypt",
+    "usr/lib/systemd/system/sigmaos-mac-encrypt.service",
     "usr/lib/systemd/system/cryptsetup.target",
-    r"usr/lib/systemd/system/run-systemd-cryptsetup-keydev\x2droot.mount.d/omarchy-mac-encrypt.conf",
-    "usr/lib/omarchy/initcpio/omarchy-vendorfw-initrd.sh",
-    "usr/lib/systemd/system/omarchy-vendorfw-initrd.service",
-    "usr/lib/systemd/system/omarchy-vendorfw.service",
-    "usr/lib/systemd/system/systemd-cryptsetup@.service.d/omarchy-vendorfw-initrd.conf",
+    r"usr/lib/systemd/system/run-systemd-cryptsetup-keydev\x2droot.mount.d/sigmaos-mac-encrypt.conf",
+    "usr/lib/sigmaos/initcpio/sigmaos-vendorfw-initrd.sh",
+    "usr/lib/systemd/system/sigmaos-vendorfw-initrd.service",
+    "usr/lib/systemd/system/sigmaos-vendorfw.service",
+    "usr/lib/systemd/system/systemd-cryptsetup@.service.d/sigmaos-vendorfw-initrd.conf",
 )
 INITRD_LINKS = {
-    "usr/lib/systemd/system/initrd-root-device.target.requires/omarchy-mac-encrypt.service": "../omarchy-mac-encrypt.service",
-    "usr/lib/systemd/system/initrd.target.wants/omarchy-vendorfw.service": "../omarchy-vendorfw.service",
-    "usr/lib/systemd/system/cryptsetup-pre.target.wants/omarchy-vendorfw-initrd.service": "../omarchy-vendorfw-initrd.service",
-    "usr/lib/systemd/system/initrd-root-device.target.wants/omarchy-vendorfw-initrd.service": "../omarchy-vendorfw-initrd.service",
-    "usr/lib/systemd/system/sysinit.target.wants/omarchy-vendorfw-initrd.service": "../omarchy-vendorfw-initrd.service",
+    "usr/lib/systemd/system/initrd-root-device.target.requires/sigmaos-mac-encrypt.service": "../sigmaos-mac-encrypt.service",
+    "usr/lib/systemd/system/initrd.target.wants/sigmaos-vendorfw.service": "../sigmaos-vendorfw.service",
+    "usr/lib/systemd/system/cryptsetup-pre.target.wants/sigmaos-vendorfw-initrd.service": "../sigmaos-vendorfw-initrd.service",
+    "usr/lib/systemd/system/initrd-root-device.target.wants/sigmaos-vendorfw-initrd.service": "../sigmaos-vendorfw-initrd.service",
+    "usr/lib/systemd/system/sysinit.target.wants/sigmaos-vendorfw-initrd.service": "../sigmaos-vendorfw-initrd.service",
 }
 # The pacman hooks and helpers that rebuild the UKI and redeploy Limine on a
 # later update, and the package each must come from.
@@ -55,21 +55,21 @@ MAINTENANCE_HOOKS = {
         "limine-mkinitcpio-hook",
         ("When = PostTransaction", "NeedsTargets",
          "Exec = /usr/share/libalpm/scripts/limine-apple-gate --mac /usr/share/libalpm/scripts/mkinitcpio install")),
-    "etc/pacman.d/hooks/81-omarchy-mac-limine-deploy.hook": (
+    "etc/pacman.d/hooks/81-sigmaos-mac-limine-deploy.hook": (
         None, ("Target = usr/share/limine/BOOTAA64.EFI", "When = PostTransaction",
-               "Exec = /usr/bin/omarchy-mac-limine-deploy")),
-    "usr/share/libalpm/hooks/91-omarchy-mac-boot-initramfs.hook": (
-        "omarchy-mac-boot", ("Target = usr/lib/omarchy/initcpio/*",
+               "Exec = /usr/bin/sigmaos-mac-limine-deploy")),
+    "usr/share/libalpm/hooks/91-sigmaos-mac-boot-initramfs.hook": (
+        "sigmaos-mac-boot", ("Target = usr/lib/sigmaos/initcpio/*",
                              "Exec = /usr/share/libalpm/scripts/mkinitcpio install", "NeedsTargets")),
 }
 MAINTENANCE_HELPERS = {
     "usr/share/libalpm/scripts/limine-apple-gate": "limine-mkinitcpio-hook",
     "usr/share/libalpm/scripts/limine-mkinitcpio-install": "limine-mkinitcpio-hook",
     "usr/bin/limine-update": "limine-mkinitcpio-hook",
-    "usr/lib/omarchy/mac-boot/limine-ready": "omarchy-mac-boot",
-    "etc/boot/hooks/pre.d/05-omarchy-mac-limine-gate": "omarchy-mac-boot",
-    "usr/bin/omarchy-mac-limine-deploy": "omarchy-mac-boot",
-    "usr/bin/omarchy-mac-limine-cmdline": "omarchy-mac-boot",
+    "usr/lib/sigmaos/mac-boot/limine-ready": "sigmaos-mac-boot",
+    "etc/boot/hooks/pre.d/05-sigmaos-mac-limine-gate": "sigmaos-mac-boot",
+    "usr/bin/sigmaos-mac-limine-deploy": "sigmaos-mac-boot",
+    "usr/bin/sigmaos-mac-limine-cmdline": "sigmaos-mac-boot",
 }
 
 
@@ -259,7 +259,7 @@ def validate_artifacts(root: Path, kernel: str) -> dict[str, bytes]:
     if regular(packaged) != regular(loader):
         raise ContractError("ESP loader differs from the installed Limine package")
     pe_sections(loader)
-    uki_path = esp / f"EFI/Linux/omarchy_{kernel}.efi"
+    uki_path = esp / f"EFI/Linux/sigmaos_{kernel}.efi"
     sections = pe_sections(uki_path)
     modules = kernel_release(root, kernel)
     release = modules.name.encode()
@@ -286,9 +286,9 @@ def validate_artifacts(root: Path, kernel: str) -> dict[str, bytes]:
     expected_cmdline = kernel_cmdline(root, kernel, uki_cmdline(sections))
     menu = regular(esp / "limine.conf").decode()
     entry = re.search(r"^\s*//" + re.escape(kernel) + r"\s*\n((?:(?!\s*/).*(?:\n|$))*)", menu, re.M)
-    path_match = re.search(r"^\s*path: boot\(\):/EFI/Linux/omarchy_" + re.escape(kernel)
+    path_match = re.search(r"^\s*path: boot\(\):/EFI/Linux/sigmaos_" + re.escape(kernel)
                            + r"\.efi(?:#([a-fA-F0-9]{128}))?\s*$", entry[1], re.M) if entry else None
-    if ("interface_branding: Omarchy Bootloader" not in menu or not entry
+    if ("interface_branding: SigmaOS Bootloader" not in menu or not entry
             or not re.search(r"^\s*protocol: efi\s*$", entry[1], re.M) or not path_match):
         raise ContractError("Limine menu does not boot the finalized UKI")
     if path_match[1] and path_match[1].lower() != hashlib.blake2b(regular(uki_path)).hexdigest():
@@ -300,7 +300,7 @@ def validate_artifacts(root: Path, kernel: str) -> dict[str, bytes]:
         raise ContractError("Limine menu overrides the verified UKI command line")
     if "machine-id=" in menu:
         raise ContractError("Limine menu carries the builder's machine identity")
-    staging = esp / "omarchy"
+    staging = esp / "sigmaos"
     if staging.is_symlink() or not staging.is_dir() or any(staging.iterdir()):
         raise ContractError("installer ESP staging must be an empty directory")
     return sections

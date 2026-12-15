@@ -33,13 +33,13 @@ def check(template, output):
             database, digest = fixtures.make_channel(work / 'edge', signers[1])
             summary = channel.snapshot(database, digest, 'edge', work / 'edge/packages',
                                        work / 'frozen', trust)
-            assert {'omarchy-dev', 'omarchy-settings-dev', 'm1n1-aurora', 'uboot-aurora'} <= {
+            assert {'sigmaos-dev', 'sigmaos-settings-dev', 'm1n1-aurora', 'uboot-aurora'} <= {
                 package['name'] for package in summary['packages']}
             root = work / 'root'
             fixtures.make_root(root, work / 'frozen')
-            packages = [(p['name'], p['version'], 'omarchy-candidates', p['filename'], p['sha256'])
+            packages = [(p['name'], p['version'], 'sigmaos-candidates', p['filename'], p['sha256'])
                         for p in summary['packages']]
-            target = root / 'var/lib/omarchy/image/target'
+            target = root / 'var/lib/sigmaos/image/target'
             target.write_text(target.read_text().replace(fixtures.PACKAGE_SET_SHA256,
                                                         image.package_set(packages)).replace(
                                                             fixtures.BUILT, image.BUILT))
@@ -54,7 +54,7 @@ def check(template, output):
             recovery.snapshot(template, frozen, before)
             inputs = dict(image.CHANNEL_INPUTS, channel_set=summary['set'],
                           channel_signer=summary['signer'], channel_manifest_sha256=summary['manifest_sha256'],
-                          omarchy_db_sha256=digest, recovery_app_manifest_sha256=before)
+                          sigmaos_db_sha256=digest, recovery_app_manifest_sha256=before)
 
             def inspected_report(record):
                 record.clear()

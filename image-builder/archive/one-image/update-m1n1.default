@@ -6,19 +6,19 @@
 # is rebuilt, which the boot check can then reproduce byte for byte.
 export LC_ALL=C
 
-# Package-owned device tree overlays under /usr/lib/omarchy-mac-boot/dtb-overlays
+# Package-owned device tree overlays under /usr/lib/sigmaos-mac-boot/dtb-overlays
 # (dtb-overlays.sh). With none installed, DTBS keeps update-m1n1's default.
-if [ -r /usr/lib/omarchy-mac/boot/dtb-overlays.sh ]; then
-  . /usr/lib/omarchy-mac/boot/dtb-overlays.sh
+if [ -r /usr/lib/sigmaos-mac/boot/dtb-overlays.sh ]; then
+  . /usr/lib/sigmaos-mac/boot/dtb-overlays.sh
   dtb_overlays_update_m1n1 || :
 fi
 
-# The one Omarchy image for M1-M3 Macs and the MacBook Neo: choose this Mac's
+# The one SigmaOS image for M1-M3 Macs and the MacBook Neo: choose this Mac's
 # m1n1, U-Boot and device trees, or stop update-m1n1 before it writes boot.bin.
-# Everything above is omarchy-mac-boot's packaged file, unchanged.
-if [ -r /usr/lib/omarchy-mac-image/update-m1n1-board ]; then
-  . /usr/lib/omarchy-mac-image/update-m1n1-board
+# Everything above is sigmaos-mac-boot's packaged file, unchanged.
+if [ -r /usr/lib/sigmaos-mac-image/update-m1n1-board ]; then
+  . /usr/lib/sigmaos-mac-image/update-m1n1-board
 else
-  echo "update-m1n1: /usr/lib/omarchy-mac-image/update-m1n1-board is missing, so this Mac's m1n1 is unknown; m1n1/boot.bin is unchanged" >&2
+  echo "update-m1n1: /usr/lib/sigmaos-mac-image/update-m1n1-board is missing, so this Mac's m1n1 is unknown; m1n1/boot.bin is unchanged" >&2
   exit 1
 fi

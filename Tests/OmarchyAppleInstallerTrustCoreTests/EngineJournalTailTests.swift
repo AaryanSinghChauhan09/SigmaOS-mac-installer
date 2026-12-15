@@ -169,7 +169,7 @@
 
     private func temporaryJournalURL() -> URL {
       FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-journal-\(UUID().uuidString.lowercased()).jsonl"
+        "sigmaos-journal-\(UUID().uuidString.lowercased()).jsonl"
       )
     }
 

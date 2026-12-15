@@ -256,7 +256,7 @@
 					<key>Locked</key>
 					<false/>
 					<key>Name</key>
-					<string>Omarchy - Data</string>
+					<string>SigmaOS - Data</string>
 					<key>Roles</key>
 					<array>
 						<string>Data</string>
@@ -282,7 +282,7 @@
 					<key>Locked</key>
 					<false/>
 					<key>Name</key>
-					<string>Omarchy</string>
+					<string>SigmaOS</string>
 					<key>Roles</key>
 					<array>
 						<string>System</string>

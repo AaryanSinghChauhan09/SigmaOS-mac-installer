@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """TEST IMAGES ONLY: keep a candidate set's runtime through a pacman -Syu.
 
-A test candidate set's runtime is built from one omarchy-mac commit and
-versioned 4.0.0.alpha..., which sorts below the channel's omarchy (4.0.2 on
+A test candidate set's runtime is built from one sigmaos-mac commit and
+versioned 4.0.0.alpha..., which sorts below the channel's sigmaos (4.0.2 on
 edge), so a pacman -Syu on the installed Mac would replace it with the
 channel's. An image built from a test set (candidate_only, which is every set
 the importer accepts) therefore ignores upgrades of the packages built from the
@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 import sys
 
-MARK = "# Test image only (omarchy-mac-installer image-builder): keeps the candidate set's runtime,"
+MARK = "# Test image only (sigmaos-mac-installer image-builder): keeps the candidate set's runtime,"
 REASON = "# whose version sorts below the channel's. Keep these three lines: the channel has no Mac packages yet, so removing them can downgrade and break this Mac."
 
 

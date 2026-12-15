@@ -861,7 +861,7 @@ final class VerifiedArtifactStagerTests: XCTestCase {
 
   private func temporaryDirectory() -> URL {
     FileManager.default.temporaryDirectory.appendingPathComponent(
-      "omarchy-artifact-stager-\(UUID().uuidString.lowercased())",
+      "sigmaos-artifact-stager-\(UUID().uuidString.lowercased())",
       isDirectory: true
     )
   }
@@ -878,7 +878,7 @@ private actor FixtureArtifactDownloader: ArtifactDownloading {
   func download(from sourceURL: URL) async throws -> URL {
     downloadCount += 1
     let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-      "omarchy-downloader-\(UUID().uuidString.lowercased())"
+      "sigmaos-downloader-\(UUID().uuidString.lowercased())"
     )
     try data.write(to: fileURL, options: .withoutOverwriting)
     return fileURL
@@ -917,7 +917,7 @@ private actor RoutedFixtureDownloader: ArtifactDownloading {
       onBytes(UInt64(data.count))
     }
     let fileURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-      "omarchy-routed-download-\(UUID().uuidString.lowercased())"
+      "sigmaos-routed-download-\(UUID().uuidString.lowercased())"
     )
     try data.write(to: fileURL, options: .withoutOverwriting)
     return fileURL

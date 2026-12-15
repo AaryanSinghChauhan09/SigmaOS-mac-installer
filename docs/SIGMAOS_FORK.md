@@ -1,3 +1,3 @@
-# SigmaOS Fork of omarchy-mac-installer
+# SigmaOS Fork of sigmaos-mac-installer
 
 SigmaOS component; copyright in LICENSE).

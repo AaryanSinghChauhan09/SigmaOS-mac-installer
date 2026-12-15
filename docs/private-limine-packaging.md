@@ -32,9 +32,9 @@ xcrun swift-format format --in-place --recursive Sources Tests
 xcrun swift-format lint --strict --recursive Sources Tests
 xcrun swift test --filter 'InstallerBuildProfileTests|InstallerSessionTests|InstallerReleaseConfigurationTests|InstallConf'
 xcrun swift test --configuration release --filter 'InstallerBuildProfileTests|InstallerSessionTests|InstallerReleaseConfigurationTests|InstallConf'
-OMARCHY_PRIVATE_LIMINE_TEST=1 OMARCHY_APP_BUILD_NUMBER=25 bash Packaging/private-test/build-adhoc-app.sh /Users/scott/code/quattro-limine-app-validation-20260922/release /Users/scott/code/quattro-limine-app-validation-20260922/app-build-25
-bash Packaging/private-test/build-tester-pkg.sh '/Users/scott/code/quattro-limine-app-validation-20260922/app-build-25/Omarchy MX Mac Installer.app' /Users/scott/code/quattro-limine-app-validation-20260922/Omarchy-M3-Limine-Private-25.pkg
-bash test/macos-private-package.sh '/Users/scott/code/quattro-limine-app-validation-20260922/app-build-25/Omarchy MX Mac Installer.app' /Users/scott/code/quattro-limine-app-validation-20260922/Omarchy-M3-Limine-Private-25.pkg
+SIGMAOS_PRIVATE_LIMINE_TEST=1 SIGMAOS_APP_BUILD_NUMBER=25 bash Packaging/private-test/build-adhoc-app.sh /Users/scott/code/quattro-limine-app-validation-20260922/release /Users/scott/code/quattro-limine-app-validation-20260922/app-build-25
+bash Packaging/private-test/build-tester-pkg.sh '/Users/scott/code/quattro-limine-app-validation-20260922/app-build-25/SigmaOS MX Mac Installer.app' /Users/scott/code/quattro-limine-app-validation-20260922/SigmaOS-M3-Limine-Private-25.pkg
+bash test/macos-private-package.sh '/Users/scott/code/quattro-limine-app-validation-20260922/app-build-25/SigmaOS MX Mac Installer.app' /Users/scott/code/quattro-limine-app-validation-20260922/SigmaOS-M3-Limine-Private-25.pkg
 ```
 
 Apply any formatting changes back to this branch and freeze a new commit before claiming an immutable build. The test entrypoints do not register the helper or mutate a disk. The real sealed-catalog trust path must additionally admit the selected M3 model and reject changed bytes/wrong signatures; the profile UI needs a separate visual check showing the encryption toggle, no channel menu, and Limine completion. Respect the single-review-instance rule. Package layout/code-signature/XPC tests, source tests and image contract checks are not proof of a physical encrypted installation.

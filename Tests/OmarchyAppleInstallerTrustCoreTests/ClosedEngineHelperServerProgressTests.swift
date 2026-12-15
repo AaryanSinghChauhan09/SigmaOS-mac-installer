@@ -104,7 +104,7 @@
 
     private func makeFixture() throws -> ProgressFixture {
       let root = FileManager.default.temporaryDirectory.appendingPathComponent(
-        "omarchy-helper-progress-\(UUID().uuidString.lowercased())",
+        "sigmaos-helper-progress-\(UUID().uuidString.lowercased())",
         isDirectory: true
       )
       let source = root.appendingPathComponent("source", isDirectory: true)
@@ -136,7 +136,7 @@
       )
       try writePrivate(
         payload,
-        to: source.appendingPathComponent("omarchy.img.zst")
+        to: source.appendingPathComponent("sigmaos.img.zst")
       )
 
       let layoutDigest = lengthPrefixedDigest(
@@ -163,7 +163,7 @@
         ",\"restore_image\":{\"file_name\":\"\(RestoreImageHelper.fileName)\",\"digest\":\"\(digest(restoreImage))\",\"size_bytes\":\(restoreImage.count)}"
       let manifest = Data(
         """
-        {"format":1,"binding_digest":"\(bindingDigest)","request_file":"request.json","identity_file":"identity.json","engine":{"file_name":"engine.tar.gz","digest":"\(engineDigest)","size_bytes":\(engine.count)},"metadata":{"file_name":"installer-data.json","digest":"\(metadataDigest)","size_bytes":\(metadata.count)},"payload":{"file_name":"omarchy.img.zst","digest":"\(payloadDigest)","size_bytes":\(payload.count)}\(restoreImageField)}
+        {"format":1,"binding_digest":"\(bindingDigest)","request_file":"request.json","identity_file":"identity.json","engine":{"file_name":"engine.tar.gz","digest":"\(engineDigest)","size_bytes":\(engine.count)},"metadata":{"file_name":"installer-data.json","digest":"\(metadataDigest)","size_bytes":\(metadata.count)},"payload":{"file_name":"sigmaos.img.zst","digest":"\(payloadDigest)","size_bytes":\(payload.count)}\(restoreImageField)}
         """.utf8
       )
       let request = Data(

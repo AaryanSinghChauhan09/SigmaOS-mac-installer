@@ -60,7 +60,7 @@
     public var confirmation: String {
       kind == .freeSpace ? Self.freeSpaceConfirmation : Self.confirmation
     }
-    public static let confirmation = "delete omarchy installation and data"
+    public static let confirmation = "delete sigmaos installation and data"
     public static let freeSpaceConfirmation = "return free space to macos"
   }
 
@@ -169,7 +169,7 @@
   }
 
   /// One installation made by the Asahi installer engine: this app's own
-  /// layout, older omarchy-mac installs and plain Asahi installs alike.
+  /// layout, older sigmaos-mac installs and plain Asahi installs alike.
   struct RemovalInstallation: Codable, Equatable, Sendable {
     let name: String
     let stub: RemovalPartition

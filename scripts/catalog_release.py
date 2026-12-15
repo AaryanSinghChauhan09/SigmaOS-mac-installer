@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build, gate, sign and publish an Omarchy Mac channel catalog.
+"""Build, gate, sign and publish an SigmaOS Mac channel catalog.
 
 The Mac catalog workflow (.github/workflows/mac-catalog.yml) runs each stage
 as its own job, so the job that holds the catalog key does nothing but sign:
@@ -89,7 +89,7 @@ SIGNED_CHANNELS = ("edge", "rc", "stable")
 CHANNEL_ORDER = ("edge", "rc", "stable")
 # The only catalog keys a promotion changes.
 PROMOTION_FIELDS = ("sequence", "issuedAt")
-# The harness's fresh-install scenarios (omarchy-mac-pkgs
+# The harness's fresh-install scenarios (sigmaos-mac-pkgs
 # tools/acceptance/mac-image): every one must pass for the image's sha256.
 REQUIRED_SCENARIOS = ("first-boot", "conversion", "second-boot")
 SCENARIO_RESULTS = ("pass", "fail", "skip")
@@ -103,15 +103,15 @@ ASAHI_TAG = re.compile(r"^v[0-9]+\.[0-9]+\.[0-9]+$")
 ENGINE_VERSION = re.compile(r"^v[0-9A-Za-z+._-]{1,127}$")
 INSTALLER_VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 # An image name (image-builder/bin/mac-image-check name):
-# omarchy-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>, the image id
+# sigmaos-mac-<channel>-<YYYY.MM.DD>-<package set id>-<image id>, the image id
 # being the first 12 hex digits of the payload's sha256. Images built before
 # the image id was added (their releases, and the catalogs that pin them, are
 # live) are named without it, and a catalog may still be prepared for one.
-IMAGE_NAME = re.compile(r"^omarchy-mac-([a-z]+)-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}(?:-([0-9a-f]{12}))?$")
+IMAGE_NAME = re.compile(r"^sigmaos-mac-([a-z]+)-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}(?:-([0-9a-f]{12}))?$")
 # An rc or stable image is named from its release tag (without the v) and Mac
 # revision; its payload's sha256 stays its identity, and a respin takes the
 # next revision rather than replacing a published release.
-_RELEASE_VERSION = r"^omarchy-mac-(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+_RELEASE_VERSION = r"^sigmaos-mac-(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 _RELEASE_SUFFIX = r"-r[1-9][0-9]{0,2}-[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9a-f]{12}$"
 RELEASE_IMAGE_NAMES = {
     # A bare -rc is a final tag built on the rc lane (channel_set.release_image_label).
@@ -327,12 +327,12 @@ def check_image_name(name: object, channel: str, payload_sha256: str | None = No
     if channel in RELEASE_CHANNELS:
         if not isinstance(name, str) or RELEASE_IMAGE_NAMES[channel].fullmatch(name) is None:
             shape = "X.Y.Z-rc[N]" if channel == "rc" else "X.Y.Z"
-            raise Refusal(f"image must be omarchy-mac-<{shape}>-r<revision>-<YYYY.MM.DD>-<12 hex package set id>,"
+            raise Refusal(f"image must be sigmaos-mac-<{shape}>-r<revision>-<YYYY.MM.DD>-<12 hex package set id>,"
                           f" not built for the {channel} lane: {name}")
         return name
     match = IMAGE_NAME.fullmatch(name) if isinstance(name, str) else None
     if match is None:
-        raise Refusal("image must be omarchy-mac-<channel>-<YYYY.MM.DD>-<12 hex package set id>-<12 hex image id>"
+        raise Refusal("image must be sigmaos-mac-<channel>-<YYYY.MM.DD>-<12 hex package set id>-<12 hex image id>"
                       f" (or, for an image built before image ids, without the image id): {name}")
     if match.group(1) != channel:
         raise Refusal(f"image {name} was not built for the {channel} channel")
@@ -355,7 +355,7 @@ def check_release_image(image: str, channel: str, payload: dict, metadata: dict,
     if recorded != image:
         raise Refusal(f"the VM evidence is for {recorded}, not {image}")
     date = re.search(r"-r[1-9][0-9]{0,2}-([0-9]{4}\.[0-9]{2}\.[0-9]{2})-[0-9a-f]{12}$", image).group(1)
-    expected = f"omarchy-{date}-aarch64-apple-silicon-mac-{channel}-os-package.zip"
+    expected = f"sigmaos-{date}-aarch64-apple-silicon-mac-{channel}-os-package.zip"
     if payload["fileName"] != expected:
         raise Refusal(f"the payload {payload['fileName']} is not {image}'s {channel} zip ({expected})")
     urls = [("payload", payload["url"]), *(("payload part", part["url"]) for part in payload.get("parts", [])),
@@ -700,7 +700,7 @@ class HttpsOnlyRedirects(urllib.request.HTTPRedirectHandler):
 
 def open_url(url: str, timeout: float = 60, headers: dict[str, str] | None = None):
     opener = urllib.request.build_opener(HttpsOnlyRedirects())
-    request = urllib.request.Request(url, headers={"User-Agent": "omarchy-mac-catalog", **(headers or {})})
+    request = urllib.request.Request(url, headers={"User-Agent": "sigmaos-mac-catalog", **(headers or {})})
     return opener.open(request, timeout=timeout)
 
 
@@ -788,7 +788,7 @@ def verify_remote_artifact(artifact: dict, field: str) -> None:
 
 
 def find_openssl() -> str:
-    candidates = [os.environ.get("OMARCHY_OPENSSL"), shutil.which("openssl"),
+    candidates = [os.environ.get("SIGMAOS_OPENSSL"), shutil.which("openssl"),
                   "/opt/homebrew/opt/openssl@3/bin/openssl", "/usr/local/opt/openssl@3/bin/openssl"]
     for candidate in candidates:
         if not candidate or not os.access(candidate, os.X_OK):
@@ -796,7 +796,7 @@ def find_openssl() -> str:
         result = subprocess.run([candidate, "version"], capture_output=True, text=True)
         if result.returncode == 0 and re.match(r"OpenSSL [3-9]\.", result.stdout):
             return candidate
-    raise Refusal("OpenSSL 3 or newer is required for Ed25519 raw signing (set OMARCHY_OPENSSL)")
+    raise Refusal("OpenSSL 3 or newer is required for Ed25519 raw signing (set SIGMAOS_OPENSSL)")
 
 
 def decode_private_key(text: bytes, source: str, raw_allowed: bool) -> bytes:
@@ -880,8 +880,8 @@ def make_envelope(catalog: Path, signature: Path, output: Path, trust_root: Path
     if any(any(character.isspace() for character in part) for part in tool):
         raise Refusal("the envelope step needs a Python and checkout path without whitespace")
     environment = {key: value for key, value in os.environ.items() if not key.startswith("CATALOG_SIGNING")}
-    environment["OMARCHY_TRUST_ROOT"] = str(trust_root)
-    environment["OMARCHY_CATALOG_SIGNING_TOOL"] = " ".join(tool)
+    environment["SIGMAOS_TRUST_ROOT"] = str(trust_root)
+    environment["SIGMAOS_CATALOG_SIGNING_TOOL"] = " ".join(tool)
     result = subprocess.run(
         ["bash", str(PUBLISH_CHANNELS), "envelope", "--catalog", str(catalog),
          "--signature", str(signature), "--output", str(output)],
@@ -1018,7 +1018,7 @@ class GitHubReleaseHost:
         if release is None:
             target = os.environ.get("GITHUB_SHA", "main")
             self.gh("release", "create", tag, "--repo", self.repo, "--prerelease", "--latest=false",
-                    "--target", target, "--title", f"Omarchy Mac {channel} catalog",
+                    "--target", target, "--title", f"SigmaOS Mac {channel} catalog",
                     "--notes", f"The signed {channel} channel catalog, replaced in place by the Mac catalog "
                     "workflow. Not a release: images and engines live in their own immutable releases.")
         elif release.get("draft") or not release.get("prerelease"):
@@ -1046,7 +1046,7 @@ class GitHubReleaseHost:
 class R2CatalogHost:
     """The catalog base (INSTALLER_CATALOG_BASE) on R2: catalog-<channel>.signed.json
     under the base's path in the bucket, replaced in place by one PUT, as the
-    x86 side replaces its latest.json and omarchy.db. The publish job's
+    x86 side replaces its latest.json and sigmaos.db. The publish job's
     per-channel concurrency group keeps two publishes apart; a PUT that timed
     out and lands after a newer one leaves an older sequence served, which the
     next publish of the newer catalog repairs. The bucket's lock must not cover
@@ -1063,7 +1063,7 @@ class R2CatalogHost:
     @classmethod
     def from_environment(cls) -> "R2CatalogHost":
         try:
-            endpoint = r2_s3.Endpoint.parse(os.environ.get("R2_BUCKET", "") or "omarchy-mac",
+            endpoint = r2_s3.Endpoint.parse(os.environ.get("R2_BUCKET", "") or "sigmaos-mac",
                                             os.environ.get("R2_ENDPOINT", ""), os.environ.get("R2_ACCESS_KEY_ID", ""),
                                             os.environ.get("R2_SECRET_ACCESS_KEY", ""))
         except r2_s3.R2Error as error:

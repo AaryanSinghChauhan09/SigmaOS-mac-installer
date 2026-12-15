@@ -188,7 +188,7 @@ TOTAL_STAGES=10
 
 APP_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 REPO_DIR="$APP_DIR"
-WORK_DIR="${OMARCHY_CUTOVER_WORK:-$HOME/omarchy-cutover}"
+WORK_DIR="${SIGMAOS_CUTOVER_WORK:-$HOME/sigmaos-cutover}"
 ENV_FILE="$WORK_DIR/cutover-state.env"
 
 # shellcheck source=../Packaging/identity.conf
@@ -201,9 +201,9 @@ SOURCE_TAG="v4.0.2-mac.1.19.090426"
 OS_TAG="os-v4.0.2-mac.1.20260902"
 # The first release that ships the app zip; build numbers only go up (the
 # published 2.0.10 is build 27). Override for a later release.
-APP_VERSION="${OMARCHY_APP_VERSION:-2.1.0}"
-APP_BUILD="${OMARCHY_APP_BUILD_NUMBER:-28}"
-PAYLOAD="omarchy-2026.09.02-aarch64-apple-silicon-asahi-os-package.zip"
+APP_VERSION="${SIGMAOS_APP_VERSION:-2.1.0}"
+APP_BUILD="${SIGMAOS_APP_BUILD_NUMBER:-28}"
+PAYLOAD="sigmaos-2026.09.02-aarch64-apple-silicon-asahi-os-package.zip"
 # The engine is whatever every build pins in Engine/source-lock.json, read from
 # there so a change to the pinned engine never has to be repeated here.
 ENGINE=$(plutil -extract validation_artifact.filename raw -o - "$APP_DIR/Engine/source-lock.json")
@@ -216,10 +216,10 @@ ENGINE_SIZE=$(stat -f %z "$APP_DIR/Engine/artifacts/$ENGINE" 2>/dev/null) || {
   exit 1
 }
 METADATA="installer_data.json"
-PAYLOAD_SOURCE="${OMARCHY_OS_PAYLOAD:-$REPO_DIR/../omarchy-iso/release/$PAYLOAD}"
+PAYLOAD_SOURCE="${SIGMAOS_OS_PAYLOAD:-$REPO_DIR/../sigmaos-iso/release/$PAYLOAD}"
 SIGN_ID="$INSTALLER_APP_SIGNING_IDENTITY"
 TEAM_ID="$INSTALLER_TEAM_ID"
-NOTARY_PROFILE="omarchy-notary"
+NOTARY_PROFILE="sigmaos-notary"
 
 mkdir -p "$WORK_DIR"
 
@@ -237,8 +237,8 @@ link_or_copy() {
 }
 
 r2_env() {
-  AWS_ACCESS_KEY_ID=$(security find-generic-password -s omarchy-r2-access-key-id -w)
-  AWS_SECRET_ACCESS_KEY=$(security find-generic-password -s omarchy-r2-secret-access-key -w)
+  AWS_ACCESS_KEY_ID=$(security find-generic-password -s sigmaos-r2-access-key-id -w)
+  AWS_SECRET_ACCESS_KEY=$(security find-generic-password -s sigmaos-r2-secret-access-key -w)
   export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 }
 
@@ -251,7 +251,7 @@ published_size() {
     tail -1 || true
 }
 
-banner "Omarchy MX Mac — cutover to channel distribution"
+banner "SigmaOS MX Mac — cutover to channel distribution"
 warn "This wizard publishes to $PUBLIC_BASE. Apps built from Release/release.json"
 warn "read their catalogs from $INSTALLER_CATALOG_BASE instead, so they will not"
 warn "see what this wizard publishes until publishing moves there."
@@ -280,7 +280,7 @@ else
     "$WORK_DIR/trust-root.key" "$WORK_DIR/trust-root.ed25519.pub"
   echo
   say "Store BOTH of these in your password manager, in one entry named"
-  say "\"Omarchy channel signing key\":"
+  say "\"SigmaOS channel signing key\":"
   echo
   printf '  %sprivate key (base64):%s %s\n' "$BOLD" "$RESET" "$(base64 <"$WORK_DIR/trust-root.key")"
   printf '  %spublic key  (base64):%s %s\n' "$BOLD" "$RESET" "$(base64 <"$WORK_DIR/trust-root.ed25519.pub")"
@@ -505,11 +505,11 @@ else
   say "Version $APP_VERSION, build $APP_BUILD. This takes a few minutes and"
   say "notarization waits on Apple."
   rm -rf "$WORK_DIR/app"
-  run env OMARCHY_APP_VERSION="$APP_VERSION" OMARCHY_APP_BUILD_NUMBER="$APP_BUILD" \
-    OMARCHY_APP_SIGNING_IDENTITY="$SIGN_ID" OMARCHY_TEAM_ID="$TEAM_ID" \
+  run env SIGMAOS_APP_VERSION="$APP_VERSION" SIGMAOS_APP_BUILD_NUMBER="$APP_BUILD" \
+    SIGMAOS_APP_SIGNING_IDENTITY="$SIGN_ID" SIGMAOS_TEAM_ID="$TEAM_ID" \
     "$APP_DIR/Packaging/build-app.sh" "$APP_DIR/Release" "$WORK_DIR/app"
   echo
-  run env OMARCHY_NOTARY_PROFILE="$NOTARY_PROFILE" \
+  run env SIGMAOS_NOTARY_PROFILE="$NOTARY_PROFILE" \
     "$APP_DIR/Packaging/notarize-app.sh" "$BUILT_APP"
 fi
 pause
@@ -531,11 +531,11 @@ stage "Publish to the rc channel"
 say "Users are untouched by this. Only a Mac switched to rc will see it."
 if confirm "Publish the installer and the catalog to rc?"; then
   r2_env
-  run env OMARCHY_PUBLISH_ASSUME_YES="installer-v$APP_VERSION" \
+  run env SIGMAOS_PUBLISH_ASSUME_YES="installer-v$APP_VERSION" \
     "$APP_DIR/scripts/publish-channels" app-publish \
     --zip "$ZIP" --version "$APP_VERSION" --to rc
   echo
-  run env OMARCHY_PUBLISH_ASSUME_YES="$OS_TAG" \
+  run env SIGMAOS_PUBLISH_ASSUME_YES="$OS_TAG" \
     "$APP_DIR/scripts/publish-channels" os-promote \
     --tag "$OS_TAG" --to rc --minimum-sequence 1788321264
 fi
@@ -545,7 +545,7 @@ pause
 stage "Test on the M1"
 say "This is the only step that proves the release actually installs."
 echo
-step "On the M1, run the preclean if Omarchy is still installed:"
+step "On the M1, run the preclean if SigmaOS is still installed:"
 note "  bash $APP_DIR/scripts/preclean-m1.sh        (dry run first)"
 note "  bash $APP_DIR/scripts/preclean-m1.sh --confirm"
 step "Download the BETA app on the M1 with Safari:"
@@ -561,7 +561,7 @@ note "  ls -l /Library/PrivilegedHelperTools/$INSTALLER_HELPER_IDENTIFIER"
 note "  sudo launchctl print system/$INSTALLER_HELPER_IDENTIFIER | head"
 step "Switch the app to rc: menu bar > Release Channel > RC."
 step "Confirm the BETA banner and badge appear, and the catalog verifies."
-step "Complete an install, boot Omarchy, then run: omarchy debug apple"
+step "Complete an install, boot SigmaOS, then run: sigmaos debug apple"
 step "Switch back to Stable and confirm it is not blocked as a rollback."
 echo
 warn "A helper or app from an earlier com.omarchy.mx build stays installed beside"
@@ -579,11 +579,11 @@ say "This is the moment the public download changes. The same bytes you just"
 say "tested on rc are copied to stable; nothing is rebuilt."
 if confirm "Promote the installer and the catalog to stable?"; then
   r2_env
-  run env OMARCHY_PUBLISH_ASSUME_YES="installer-v$APP_VERSION" \
+  run env SIGMAOS_PUBLISH_ASSUME_YES="installer-v$APP_VERSION" \
     "$APP_DIR/scripts/publish-channels" app-publish \
     --zip "$ZIP" --version "$APP_VERSION" --to stable
   echo
-  run env OMARCHY_PUBLISH_ASSUME_YES="$OS_TAG" \
+  run env SIGMAOS_PUBLISH_ASSUME_YES="$OS_TAG" \
     "$APP_DIR/scripts/publish-channels" os-promote \
     --tag "$OS_TAG" --to stable --minimum-sequence 1788321264
   echo

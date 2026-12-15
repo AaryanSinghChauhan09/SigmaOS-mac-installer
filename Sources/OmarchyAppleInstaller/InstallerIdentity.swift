@@ -76,7 +76,7 @@ public struct CandidateBoundPlanIdentity: Equatable, Sendable {
     lengthBytes = plan.lengthBytes
     bindingDigest =
       InstallerDigest.lengthPrefixedSHA256([
-        "omarchy.apple.candidate-bound-plan",
+        "sigmaos.apple.candidate-bound-plan",
         "1",
         trustRootFingerprint,
         String(catalogIdentity.sequence),

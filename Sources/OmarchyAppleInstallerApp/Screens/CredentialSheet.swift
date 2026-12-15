@@ -44,7 +44,7 @@ struct CredentialSheet: View {
       .fixedSize(horizontal: false, vertical: true)
 
       HStack {
-        Text(isRetry ? "Approved operation" : "Space for Omarchy")
+        Text(isRetry ? "Approved operation" : "Space for SigmaOS")
           .foregroundStyle(OmarchyTheme.secondaryText)
         Spacer()
         Text(isRetry ? "Recovery authorization only" : approvedSize ?? "Reviewed size")
@@ -115,18 +115,18 @@ struct CredentialSheet: View {
           Button(PlainLanguage.openLoginItems) {
             NSWorkspace.shared.open(PlainLanguage.loginItemsSettingsURL)
           }
-          .omarchySecondaryButton()
+          .sigmaosSecondaryButton()
           .fixedSize()
           .focusEffectDisabled()
         }
         Spacer(minLength: 0)
         Button(PlainLanguage.authorizeCancel, action: cancel)
-          .omarchySecondaryButton()
+          .sigmaosSecondaryButton()
           .fixedSize()
           .keyboardShortcut(.cancelAction)
           .focusEffectDisabled()
         Button(primaryTitle, action: submit)
-          .omarchyPrimaryButton()
+          .sigmaosPrimaryButton()
           .fixedSize()
           .keyboardShortcut(.defaultAction)
           .disabled(!input.isValid)

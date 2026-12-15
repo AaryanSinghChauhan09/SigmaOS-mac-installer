@@ -1,13 +1,13 @@
 # Mac catalog release
 
-`.github/workflows/mac-catalog.yml` signs and publishes a channel catalog that pins one uploaded image, its engine and its `installer_data.json` by digest. It is a reusable workflow (`workflow_call`) for the edge publish trigger and can be run by hand (`workflow_dispatch`). It writes `edge` from an edge image, `rc` from an rc-lane image (built from the RC channel for a release tag and named from it, `omarchy-mac-4.5.0-rc2-r1-<date>-<package set id>`) and `stable` from a stable-lane image (built for a final tag, `omarchy-mac-4.5.0-r2-<date>-<package set id>`); each needs passing VM evidence for the payload's sha256. An rc or stable name carries no image id, so catalog-rc and catalog-stable are also tied to the image itself: the evidence must record that image (`image`), the payload must be its zip for the lane (`omarchy-<date>-aarch64-apple-silicon-mac-<channel>-os-package.zip`, the name's date), and the payload, its parts and `installer_data.json` must sit in that image's own release. `prepare` and the signing job's `check-evidence` both refuse anything else, such as an edge payload and its evidence under an rc name. Stable catalogs come from this workflow too: the release pipeline calls it with `channel: stable` for a final tag (stable r2 was first signed that way in [run 41969347232](https://github.com/omacom/omarchy-mac-installer/actions/runs/41969347232), 2026-11-05), and a `workflow_dispatch` with `channel=stable` re-signs a published stable image with new pins ([run 44647538695](https://github.com/omacom/omarchy-mac-installer/actions/runs/44647538695) moved stable r2 to engine `v0.9.2-omarchy.20261106.0f73bea79639` on 2026-11-20). `.github/workflows/mac-promote.yml` (see [Promotion](#promotion-parked), parked) can also write rc and stable, by re-signing another channel's catalog. Both sign through `.github/workflows/mac-catalog-sign.yml`, the only workflow that reads the catalog key.
+`.github/workflows/mac-catalog.yml` signs and publishes a channel catalog that pins one uploaded image, its engine and its `installer_data.json` by digest. It is a reusable workflow (`workflow_call`) for the edge publish trigger and can be run by hand (`workflow_dispatch`). It writes `edge` from an edge image, `rc` from an rc-lane image (built from the RC channel for a release tag and named from it, `sigmaos-mac-4.5.0-rc2-r1-<date>-<package set id>`) and `stable` from a stable-lane image (built for a final tag, `sigmaos-mac-4.5.0-r2-<date>-<package set id>`); each needs passing VM evidence for the payload's sha256. An rc or stable name carries no image id, so catalog-rc and catalog-stable are also tied to the image itself: the evidence must record that image (`image`), the payload must be its zip for the lane (`sigmaos-<date>-aarch64-apple-silicon-mac-<channel>-os-package.zip`, the name's date), and the payload, its parts and `installer_data.json` must sit in that image's own release. `prepare` and the signing job's `check-evidence` both refuse anything else, such as an edge payload and its evidence under an rc name. Stable catalogs come from this workflow too: the release pipeline calls it with `channel: stable` for a final tag (stable r2 was first signed that way in [run 41969347232](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/41969347232), 2026-11-05), and a `workflow_dispatch` with `channel=stable` re-signs a published stable image with new pins ([run 44647538695](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/actions/runs/44647538695) moved stable r2 to engine `v0.9.2-omarchy.20261106.0f73bea79639` on 2026-11-20). `.github/workflows/mac-promote.yml` (see [Promotion](#promotion-parked), parked) can also write rc and stable, by re-signing another channel's catalog. Both sign through `.github/workflows/mac-catalog-sign.yml`, the only workflow that reads the catalog key.
 
 ## The Omacom catalog key
 
 - Ed25519, the format `scripts/catalog-signing.swift generate` writes: 32 raw private-key bytes; the public half is the 32 raw bytes of `Release/trust-root.ed25519.pub`.
 - Public key fingerprint (pinned in `Release/release.json`): `sha256:bb914ffba2a74d05fd8d57013999376654ff9d7489929c76996a7f7716f27ea3`.
-- The private key is the secret `CATALOG_SIGNING_KEY` (base64 of the 32 bytes) of the `catalog-release` environment of omacom/omarchy-mac-installer. The environment deploys from `main` only, needs the owner's approval for every run, and administrators cannot bypass it.
-- The owner keeps a backup: the same base64 text as the Keychain generic password `omacom-catalog-signing-key` (account `omarchy`) on the owner's Mac, copied into 1Password. `catalog-signing.swift sign-keychain omacom-catalog-signing-key ...` signs with it locally (break glass); Keychain asks the owner first.
+- The private key is the secret `CATALOG_SIGNING_KEY` (base64 of the 32 bytes) of the `catalog-release` environment of AaryanSinghChauhan09/sigmaos-mac-installer. The environment deploys from `main` only, needs the owner's approval for every run, and administrators cannot bypass it.
+- The owner keeps a backup: the same base64 text as the Keychain generic password `omacom-catalog-signing-key` (account `sigmaos`) on the owner's Mac, copied into 1Password. `catalog-signing.swift sign-keychain omacom-catalog-signing-key ...` signs with it locally (break glass); Keychain asks the owner first.
 - No other copy exists. Rotating the key means a new trust root, a new `release.json` and a new app build: apps already shipped keep trusting only the old key.
 
 ## Jobs
@@ -24,13 +24,13 @@
 
 ## Callers
 
-Only workflows of omacom/omarchy-mac-installer may call it (the `prepare` job runs only there and `catalog_release.py` refuses another `GITHUB_REPOSITORY`: a caller elsewhere would check out its own code with its own token). Call with `secrets: inherit`: GitHub requires the caller to pass even an environment secret, which otherwise resolves to empty and the signer refuses. The caller must grant `contents: write`. A pipeline in another repository dispatches this workflow instead.
+Only workflows of AaryanSinghChauhan09/sigmaos-mac-installer may call it (the `prepare` job runs only there and `catalog_release.py` refuses another `GITHUB_REPOSITORY`: a caller elsewhere would check out its own code with its own token). Call with `secrets: inherit`: GitHub requires the caller to pass even an environment secret, which otherwise resolves to empty and the signer refuses. The caller must grant `contents: write`. A pipeline in another repository dispatches this workflow instead.
 
 ## Inputs
 
-All JSON inputs are strict: unknown keys are refused. Digests are 64 lowercase hex characters without a prefix. Every URL is https, without query, fragment or escapes, ends with its `fileName`, and lies under an immutable release location: `https://mac.omarchy.org/v1/releases/` or `.../v1/engine/`, or an asset of a release of omacom/omarchy-mac-installer whose tag does not start with `catalog-`.
+All JSON inputs are strict: unknown keys are refused. Digests are 64 lowercase hex characters without a prefix. Every URL is https, without query, fragment or escapes, ends with its `fileName`, and lies under an immutable release location: `https://mac.sigmaos.org/v1/releases/` or `.../v1/engine/`, or an asset of a release of AaryanSinghChauhan09/sigmaos-mac-installer whose tag does not start with `catalog-`.
 
-- `image`: `omarchy-mac-<channel>-<YYYY.MM.DD>-<12 hex package set id>-<12 hex image id>`, the name `mac-image-check name` gives, whose image id must be the first 12 hex digits of `payload`'s `sha256`. A name without the image id, the format of images built before it was added (their releases and the catalogs pinning them are live), is still accepted. It becomes every model's `evidenceRevision`.
+- `image`: `sigmaos-mac-<channel>-<YYYY.MM.DD>-<12 hex package set id>-<12 hex image id>`, the name `mac-image-check name` gives, whose image id must be the first 12 hex digits of `payload`'s `sha256`. A name without the image id, the format of images built before it was added (their releases and the catalogs pinning them are live), is still accepted. It becomes every model's `evidenceRevision`.
 - `payload` (ticket 07's upload output for the image zip): `{"url", "fileName", "sizeBytes", "sha256", "parts"?}`. `parts` (2 to 16, for a host with a file size limit) is a list of `{"url", "fileName", "sizeBytes", "sha256"}` in order; their sizes sum to `sizeBytes` and their bytes join into `sha256`. The whole-file `url` is informational when parts are given.
 - `installer-data`: the image's `installer_data.json` as `{"url", "fileName", "sizeBytes", "sha256"}`.
 - `engine`: `{"version", "url", "fileName", "sizeBytes", "sha256", "downstreamRevision"}`, optionally `asahiInstallerTag`, `asahiInstallerRevision` and `asahiInstallerDataRevision`, which default to `Engine/source-lock.json`.
@@ -51,7 +51,7 @@ The VM acceptance job (`mac-acceptance.yml`) writes and attests it; the upload (
     {"name": "conversion", "result": "pass"},
     {"name": "second-boot", "result": "pass"}
   ],
-  "harness_commit": "<40-hex omarchy-mac-pkgs commit of tools/acceptance/mac-image>",
+  "harness_commit": "<40-hex sigmaos-mac-pkgs commit of tools/acceptance/mac-image>",
   "runner": "<runner label or host description>",
   "run_url": "https://github.com/<owner>/<repo>/actions/runs/<id>"
 }
@@ -68,11 +68,11 @@ The VM acceptance job (`mac-acceptance.yml`) writes and attests it; the upload (
 
 - `github-release` (the stopgap): the asset `catalog-<channel>.signed.json` of the prerelease `catalog-<channel>` of the repository named by `INSTALLER_CATALOG_STOPGAP_REPO`, created on first publish (never marked latest). A publish uploads the new envelope as `catalog-<channel>.signed.json.next`, deletes the old asset only once that upload is on the release, and renames the new one into place, so a failed upload leaves the old catalog served and the only gap is one rename. If the rename fails, the staged `.next` asset stays and every later publish refuses until someone renames it into place or deletes it by hand, so an older catalog can never slip into the gap. A retry of an envelope that is already live succeeds without publishing. It is read back from `https://github.com/<repo>/releases/download/catalog-<channel>/catalog-<channel>.signed.json`.
 - `scratch:DIR`: a directory, for dry runs and tests.
-- `r2` (the catalog base): `catalog-<channel>.signed.json` under `INSTALLER_CATALOG_BASE` (`https://mac.omarchy.org/v1/`), key `v1/catalog-<channel>.signed.json` in the `omarchy-mac` bucket, replaced in place by one PUT and read back at the URL apps fetch. This is how the x86 side publishes its mutable files (`latest.json` in omarchy-iso, `omarchy.db` in omarchy-pkgs): no conditional write and no Cache-Control, with the publish job's per-channel concurrency group as the lock. A PUT that timed out and landed after a newer one leaves an older sequence served, and publishing the newer catalog again repairs it. The bucket lock must not cover these keys. The credentials are the `publish` environment's `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, passed by name from the release pipeline through `mac-catalog.yml` to the publish job, the only catalog job that reads them.
+- `r2` (the catalog base): `catalog-<channel>.signed.json` under `INSTALLER_CATALOG_BASE` (`https://mac.sigmaos.org/v1/`), key `v1/catalog-<channel>.signed.json` in the `sigmaos-mac` bucket, replaced in place by one PUT and read back at the URL apps fetch. This is how the x86 side publishes its mutable files (`latest.json` in sigmaos-iso, `sigmaos.db` in sigmaos-pkgs): no conditional write and no Cache-Control, with the publish job's per-channel concurrency group as the lock. A PUT that timed out and landed after a newer one leaves an older sequence served, and publishing the newer catalog again repairs it. The bucket lock must not cover these keys. The credentials are the `publish` environment's `R2_ENDPOINT`, `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`, passed by name from the release pipeline through `mac-catalog.yml` to the publish job, the only catalog job that reads them.
 
 `catalog-hosts` (`mac-catalog.yml`, `mac-catalog-sign.yml`) defaults to `github-release` until the bucket lock's rules are confirmed to leave the catalogs replaceable; `r2,github-release` is then the default. Promotion (parked) keeps `github-release`.
 
-The app compiled from `Release/` reads `mac.omarchy.org/v1`, so it does not see the stopgap catalogs. Until ticket 13, `mac-app-release.yml` (`APP_CATALOG_HOST: stopgap`) therefore builds every app with a `release.json` from `scripts/make-release-descriptor --stopgap`, naming each channel's stopgap catalog and the trust root in `Release/`; the release guard accepts exactly those URLs besides the catalog base. Ticket 13 sets `APP_CATALOG_HOST: base`, and apps built before then keep reading the stopgap releases, so those must stay in place until such apps are retired.
+The app compiled from `Release/` reads `mac.sigmaos.org/v1`, so it does not see the stopgap catalogs. Until ticket 13, `mac-app-release.yml` (`APP_CATALOG_HOST: stopgap`) therefore builds every app with a `release.json` from `scripts/make-release-descriptor --stopgap`, naming each channel's stopgap catalog and the trust root in `Release/`; the release guard accepts exactly those URLs besides the catalog base. Ticket 13 sets `APP_CATALOG_HOST: base`, and apps built before then keep reading the stopgap releases, so those must stay in place until such apps are retired.
 
 ## Lane holds
 
@@ -84,7 +84,7 @@ A rollback or a deliberate hold keeps another engine only when the owner names i
 
 | Lane | Engine kept | Catalog (as observed 2026-11-20) | Owner | Since | Reason | Effect |
 | --- | --- | --- | --- | --- | --- | --- |
-| rc | `v0.9.2-omarchy.20261022.31425f17fb9b`, `sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5` (the lock pins `v0.9.2-omarchy.20261106.0f73bea79639`, `sha256:a60855716be5cea4f2113a368f784a5fe55a7034602f48fac8bb6e79f796fd7a`) | `catalog-rc.signed.json` sequence 1793801884 (2026-11-04T14:18:04Z), catalog sha256 `12e3bb17c93ca86d4eba4e4b842c6464cf80b7605f3651b921b613e5455bc8b5`; image `omarchy-mac-4.5.0-rc-r1-2026.11.04-f1738add15fc`; `installer.latestVersion` 2.3.14 | maralcbr | 2026-11-20 | Owner decision; stable carries the fix | rc installs can still fail at "Writing boot files" with "native Recovery app differs from its engine manifest", the failure reported in [#213](https://github.com/omacom/omarchy-mac-installer/issues/213) and fixed in engine 20261106 |
+| rc | `v0.9.2-omarchy.20261022.31425f17fb9b`, `sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5` (the lock pins `v0.9.2-omarchy.20261106.0f73bea79639`, `sha256:a60855716be5cea4f2113a368f784a5fe55a7034602f48fac8bb6e79f796fd7a`) | `catalog-rc.signed.json` sequence 1793801884 (2026-11-04T14:18:04Z), catalog sha256 `12e3bb17c93ca86d4eba4e4b842c6464cf80b7605f3651b921b613e5455bc8b5`; image `sigmaos-mac-4.5.0-rc-r1-2026.11.04-f1738add15fc`; `installer.latestVersion` 2.3.14 | maralcbr | 2026-11-20 | Owner decision; stable carries the fix | rc installs can still fail at "Writing boot files" with "native Recovery app differs from its engine manifest", the failure reported in [#213](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/issues/213) and fixed in engine 20261106 |
 
 While the rc hold stands, any rc re-sign that keeps this engine must pass `allow-engine-digest=sha256:5fea6b561e6fb82260f573bae099c70ba2e9998df56d38cf285987432320d4b5`; one on the locked engine passes no input and ends the hold once published and read back.
 
@@ -97,7 +97,7 @@ Known gap: `main`'s lock can move after the owner approves a run, and the run st
 After the workflow is on `main`:
 
 ```bash
-gh workflow run mac-catalog.yml -R omacom/omarchy-mac-installer -f dry-run=true \
+gh workflow run mac-catalog.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f dry-run=true \
   -f image=... -f payload='{...}' -f engine='{...}' -f installer-data='{...}' -f evidence='{...}'
 ```
 
@@ -105,7 +105,7 @@ The `sign` job waits for the owner's approval in the run page, in a dry run too:
 
 ## Release checklist
 
-Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or in an app release reaches users only once their channel's catalog pins it. Installer 2.3.16 shipped with the AppleDouble fix for "native Recovery app differs from its engine manifest" (engine `v0.9.2-omarchy.20261106.0f73bea79639`), while catalog-stable kept pinning `v0.9.2-omarchy.20261022.31425f17fb9b` until it was re-signed on 2026-11-20 ([#213](https://github.com/omacom/omarchy-mac-installer/issues/213)).
+Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or in an app release reaches users only once their channel's catalog pins it. Installer 2.3.16 shipped with the AppleDouble fix for "native Recovery app differs from its engine manifest" (engine `v0.9.2-omarchy.20261106.0f73bea79639`), while catalog-stable kept pinning `v0.9.2-omarchy.20261022.31425f17fb9b` until it was re-signed on 2026-11-20 ([#213](https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/issues/213)).
 
 - [ ] Every engine pin bump in `Engine/source-lock.json` ([Engine versions](engine-versions.md)) re-signs every channel, edge, rc and stable, each with `mac-catalog.yml` and that channel's own image.
 - [ ] A lane that stays on the older engine is recorded in the pull request that bumps the pin: which lane, which engine it keeps, and why.
@@ -113,7 +113,7 @@ Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or i
 
   ```bash
   for c in edge rc stable; do
-    curl -fsSL "https://github.com/omacom/omarchy-mac-installer/releases/download/catalog-$c/catalog-$c.signed.json" |
+    curl -fsSL "https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/download/catalog-$c/catalog-$c.signed.json" |
       jq -r --arg c "$c" '.catalog | @base64d | fromjson | "\($c) app \(.installer.latestVersion) engine \([.models[].engineVersion] | unique | join(","))"'
   done
   ```
@@ -122,7 +122,7 @@ Each catalog pins its own engine, so an engine in `Engine/source-lock.json` or i
 
 > **Parked.** rc and stable catalogs come from images built for their lane (`mac-release-pipeline.yml` with a release tag). Promotion re-signs another channel's image instead, so its runtime and channel stay the source's. rc and stable promotion waits for the kernel work. Run `mac-promote.yml` only as a dry run until the owner unparks it. A real promotion needs `dry-run` off, `confirm` set to `promote-<channel>` and `source-sha256` pinning the source catalog, then the owner's approval in `promote` and again in `catalog-release`.
 
-**What a promotion carries.** A promotion keeps every model, pin, preview note and installer requirement of the edge catalog it re-signs (`promote_catalog` in `scripts/catalog_release.py`). Promoting today's edge catalog to rc or stable would therefore ship the unified Aurora image (on an edge image built after omacom/omarchy-pkgs#3025, aura's Stage 2 with `m1n1-aurora`'s raw Stage 1 for the Neo, and aura's Mach-O Stage 1 on M4 and later; on an earlier one, `m1n1-aurora` for both stages; the Aurora U-Boot and Mesa, `speakerguardd`), the edge `omarchy-dev` runtime, the MacBook Neo, and any preview notes and installer minimum the source catalog carries, all unchanged: a promotion re-signs the source, it does not re-read `supported-models.json`. Nothing narrows that scope. Accepting it is a maintainer decision to record before promotion is unparked.
+**What a promotion carries.** A promotion keeps every model, pin, preview note and installer requirement of the edge catalog it re-signs (`promote_catalog` in `scripts/catalog_release.py`). Promoting today's edge catalog to rc or stable would therefore ship the unified Aurora image (on an edge image built after AaryanSinghChauhan09/sigmaos-pkgs#3025, aura's Stage 2 with `m1n1-aurora`'s raw Stage 1 for the Neo, and aura's Mach-O Stage 1 on M4 and later; on an earlier one, `m1n1-aurora` for both stages; the Aurora U-Boot and Mesa, `speakerguardd`), the edge `sigmaos-dev` runtime, the MacBook Neo, and any preview notes and installer minimum the source catalog carries, all unchanged: a promotion re-signs the source, it does not re-read `supported-models.json`. Nothing narrows that scope. Accepting it is a maintainer decision to record before promotion is unparked.
 
 `.github/workflows/mac-promote.yml` (`workflow_dispatch` only) writes a signed `rc` or `stable` catalog over exactly the bytes a published channel catalog pins. Nothing is built and nothing new is uploaded: the image, engine and `installer_data.json` keep their URLs, sizes and digests; only `sequence` (the current Unix time) and `issuedAt` change. Promotion goes forward only: edge to rc or stable, rc to stable.
 
@@ -138,10 +138,10 @@ The `promote` environment deploys from `main` only and needs the owner's approva
 
 ```bash
 # Dry run (the default): note source_catalog_sha256 in the prepare summary.
-gh workflow run mac-promote.yml -R omacom/omarchy-mac-installer -f channel=rc -f source=edge
+gh workflow run mac-promote.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f channel=rc -f source=edge
 # Real promotion, once unparked:
-gh workflow run mac-promote.yml -R omacom/omarchy-mac-installer -f channel=rc -f source=edge \
+gh workflow run mac-promote.yml -R AaryanSinghChauhan09/sigmaos-mac-installer -f channel=rc -f source=edge \
   -f dry-run=false -f confirm=promote-rc -f source-sha256=<source_catalog_sha256>
 ```
 
-A promoted catalog keeps the source's `evidenceRevision` (the image name, `omarchy-mac-edge-...`): it names the image that passed VM acceptance, not the channel. Released apps read the stopgap catalogs (see [Hosts](#hosts)), so a promoted rc or stable catalog reaches them once it is published.
+A promoted catalog keeps the source's `evidenceRevision` (the image name, `sigmaos-mac-edge-...`): it names the image that passed VM acceptance, not the channel. Released apps read the stopgap catalogs (see [Hosts](#hosts)), so a promoted rc or stable catalog reaches them once it is published.

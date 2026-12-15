@@ -8,7 +8,7 @@ first use:
 - /etc/pacman.conf missing [asahi-alarm] broke Apple package updates;
 - a build-only repository or file:// server left in pacman.conf broke them too;
 - a SigLevel with TrustAll lets pacman install packages signed by keys nobody
-  trusts, which the unsigned [omarchy-aarch64] fork repository relied on;
+  trusts, which the unsigned [sigmaos-aarch64] fork repository relied on;
 - speakersafetyd left disabled keeps the built-in speakers silent;
 - without alsa-ucm-conf-asahi and asahi-audio the default sink is
   stereo-fallback, not the model's DSP convolver;
@@ -32,20 +32,20 @@ import re
 import sys
 from pathlib import Path
 
-# [aur] is not required: ALARM's [aur] carries none of Omarchy's packages, and
+# [aur] is not required: ALARM's [aur] carries none of SigmaOS's packages, and
 # the runtime's templates may leave it out.
-REQUIRED_PACMAN_SECTIONS = ("asahi-alarm", "core", "extra", "alarm", "omarchy")
+REQUIRED_PACMAN_SECTIONS = ("asahi-alarm", "core", "extra", "alarm", "sigmaos")
 # Repositories an image must never be left pointing at: the mx-mac fork's
 # channels and the builder's own candidate repository.
-FORBIDDEN_PACMAN_SECTIONS = ("omarchy-aurora", "omarchy-aarch64", "omarchy-candidates")
+FORBIDDEN_PACMAN_SECTIONS = ("sigmaos-aurora", "sigmaos-aarch64", "sigmaos-candidates")
 REQUIRED_PACKAGES = (
     "linux-aurora",
     "m1n1-aurora",
     "uboot-asahi",
-    "omarchy",
-    "omarchy-settings",
-    "omarchy-mac",
-    "omarchy-mac-boot",
+    "sigmaos",
+    "sigmaos-settings",
+    "sigmaos-mac",
+    "sigmaos-mac-boot",
     "limine",
     "limine-mkinitcpio-hook",
     "limine-snapper-sync",
@@ -62,7 +62,7 @@ REQUIRED_PACKAGES = (
 )
 REQUIRED_MULTI_USER_UNITS = (
     "NetworkManager.service",
-    "omarchy-vendor-firmware.service",
+    "sigmaos-vendor-firmware.service",
 )
 
 
@@ -186,8 +186,8 @@ BLUETOOTH_STEP = "install/hardware/bluetooth.sh"
 
 
 def deferred_steps(root: Path) -> list[str]:
-    """The hardware steps an image queued for the Mac's first boot (omacom/omarchy-mac#528)."""
-    queue = root / "var/lib/omarchy/image/deferred-steps"
+    """The hardware steps an image queued for the Mac's first boot (AaryanSinghChauhan09/sigmaos-mac#528)."""
+    queue = root / "var/lib/sigmaos/image/deferred-steps"
     if queue.is_symlink() or not queue.is_file():
         return []
     return queue.read_text(errors="replace").splitlines()
@@ -222,14 +222,14 @@ def check_enabled_units(verification: Verification, root: Path) -> None:
         else "bluetooth.service is not enabled",
     )
 
-    firmware_unit = system / "omarchy-vendor-firmware.service"
+    firmware_unit = system / "sigmaos-vendor-firmware.service"
     firmware_text = firmware_unit.read_text(errors="replace") if firmware_unit.is_file() else ""
     verification.record(
         "unit-vendor-firmware-content",
         "/boot/efi/vendorfw/firmware.tar" in firmware_text,
         "vendor firmware unit extracts the ESP firmware archive"
         if "/boot/efi/vendorfw/firmware.tar" in firmware_text
-        else "omarchy-vendor-firmware.service is missing or does not reference vendorfw",
+        else "sigmaos-vendor-firmware.service is missing or does not reference vendorfw",
     )
 
 
@@ -253,7 +253,7 @@ AURORA_REPLACEMENTS = {
 }
 
 
-# The names an image built before omarchy-pkgs imported asahi-alarm's tools
+# The names an image built before sigmaos-pkgs imported asahi-alarm's tools
 # carries for them.
 LEGACY_NAMES = {"aurora-scripts": "asahi-scripts", "aurora-fwextract": "asahi-fwextract"}
 
@@ -286,7 +286,7 @@ def installed_provides(root: Path) -> dict[str, set[str]]:
 
 def check_packages(verification: Verification, root: Path, runtime_packages: frozenset[str] = frozenset()) -> None:
     """RUNTIME_PACKAGES are the image's runtime named apart from their role (a
-    channel image's omarchy-dev provides omarchy): they fill the roles they
+    channel image's sigmaos-dev provides sigmaos): they fill the roles they
     provide and are not stray development packages. No other package fills a
     required name by providing it."""
     packages = installed_provides(root)
@@ -301,8 +301,8 @@ def check_packages(verification: Verification, root: Path, runtime_packages: fro
         f"all {len(REQUIRED_PACKAGES)} required packages installed" if not missing
         else "missing packages: " + ", ".join(missing),
     )
-    legacy = sorted(({"linux-asahi", "omarchy-apple-boot", "omarchy-first-boot", "omarchy-dev",
-                      "omarchy-settings-dev"} - runtime_packages) & installed)
+    legacy = sorted(({"linux-asahi", "sigmaos-apple-boot", "sigmaos-first-boot", "sigmaos-dev",
+                      "sigmaos-settings-dev"} - runtime_packages) & installed)
     verification.record("packages-no-legacy", not legacy,
                         "no legacy or development package" if not legacy else "installed: " + ", ".join(legacy))
     versions = []
@@ -322,12 +322,12 @@ def check_packages(verification: Verification, root: Path, runtime_packages: fro
 
 
 def check_identity(verification: Verification, root: Path) -> None:
-    version_file = root / "usr/share/omarchy/version"
+    version_file = root / "usr/share/sigmaos/version"
     version = version_file.read_text(errors="replace").strip() if version_file.is_file() else ""
     verification.record(
-        "omarchy-version",
+        "sigmaos-version",
         version.startswith("4."),
-        f"Omarchy version {version}" if version else "version file is missing",
+        f"SigmaOS version {version}" if version else "version file is missing",
     )
 
 

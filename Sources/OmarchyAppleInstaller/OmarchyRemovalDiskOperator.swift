@@ -531,7 +531,7 @@
     }
     static func privateMountPoint() throws -> URL {
       var template = Array(
-        FileManager.default.temporaryDirectory.appendingPathComponent("omarchy-removal-XXXXXX")
+        FileManager.default.temporaryDirectory.appendingPathComponent("sigmaos-removal-XXXXXX")
           .path.utf8CString)
       guard let created = mkdtemp(&template) else {
         throw RemovalFailure(
@@ -691,7 +691,7 @@
       withRecordType: kODRecordTypeUsers, name: authorization.username, attributes: nil)
     let admin = try node.record(withRecordType: kODRecordTypeGroups, name: "admin", attributes: nil)
     do { try admin.isMemberRecord(user) } catch {
-      throw RemovalFailure(message: "Use a macOS administrator account to remove Omarchy.")
+      throw RemovalFailure(message: "Use a macOS administrator account to remove SigmaOS.")
     }
   }
 #endif

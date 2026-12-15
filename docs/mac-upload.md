@@ -6,7 +6,7 @@
 
 | Input | Meaning |
 |---|---|
-| `image-artifact` | the image build's artifact name, which is the image name `omarchy-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>`, whose image id must be the first 12 hex digits of `image-sha256` |
+| `image-artifact` | the image build's artifact name, which is the image name `sigmaos-mac-<lane>-<YYYY.MM.DD>-<package set id>-<image id>`, whose image id must be the first 12 hex digits of `image-sha256` |
 | `image-sha256` | the expected sha256 of the image zip |
 | `image-run-id` | the run that uploaded the image artifact (empty: this run) |
 | `dry-run` | default `true`; upload to a scratch release and delete it |
@@ -25,7 +25,7 @@ Callers grant `contents: write`, `actions: read` and `attestations: read`.
 4. Lists the destination before writing anything. A file already there with the same bytes is skipped, so an identical re-upload (or a resumed one) is a no-op; a file with different bytes, or a file this upload doesn't have, refuses the whole upload.
 5. Uploads the missing files, downloads every file back and checks its sha256.
 
-The stopgap destination is a draft prerelease on omacom/omarchy-mac-installer, named and tagged after the image, never marked latest. Once it is published the job never adds to it. Only the zip is attested by the image build; the records beside it are trusted as part of the same artifact.
+The stopgap destination is a draft prerelease on AaryanSinghChauhan09/sigmaos-mac-installer, named and tagged after the image, never marked latest. Once it is published the job never adds to it. Only the zip is attested by the image build; the records beside it are trusted as part of the same artifact.
 
 The image id in the name keeps releases one build each. Before it, the name carried only the package set id, so a rebuild of the same packages on the same UTC day (a builder fix, say) was named like the published release and its upload was refused at the first part with different bytes. Now the same bytes always go to the same release, and new bytes to a new one.
 
@@ -46,14 +46,14 @@ The release is `dryrun-<image>-<run id>-<attempt>`. The job runs every step abov
 
 ## Hosts
 
-`host` picks the destination. The release pipeline defaults to `r2`, so edge publishes land on mac.omarchy.org; `mac-upload.yml` called or dispatched on its own, and `mac-upload-dry-run.yml`, default to `github-release`, which works from any branch.
+`host` picks the destination. The release pipeline defaults to `r2`, so edge publishes land on mac.sigmaos.org; `mac-upload.yml` called or dispatched on its own, and `mac-upload-dry-run.yml`, default to `github-release`, which works from any branch.
 
 | `host` | Where | Image | Public |
 |---|---|---|---|
-| `github-release` | a draft prerelease on omacom/omarchy-mac-installer named after the image | `.partNN` files under 2 GiB | once `make-public` publishes the draft |
-| `r2` | `v1/releases/<image>/` in the `omarchy-mac` bucket (`vars.R2_BUCKET` overrides the name) | whole, one PUT of at most 5 GiB | as soon as it is written, at `https://mac.omarchy.org/v1/releases/<image>/` |
+| `github-release` | a draft prerelease on AaryanSinghChauhan09/sigmaos-mac-installer named after the image | `.partNN` files under 2 GiB | once `make-public` publishes the draft |
+| `r2` | `v1/releases/<image>/` in the `sigmaos-mac` bucket (`vars.R2_BUCKET` overrides the name) | whole, one PUT of at most 5 GiB | as soon as it is written, at `https://mac.sigmaos.org/v1/releases/<image>/` |
 
-On R2 every file is written with `If-None-Match: *`, so R2 itself refuses to replace one, and with `Cache-Control: public, max-age=31536000, immutable`. Files are read back through the S3 API, and `SHA256SUMS` must also come back byte for byte from `mac.omarchy.org`, or the upload fails: that is the URL the catalog pins. `make-public` does nothing on R2. `catalog-inputs` gives `mac.omarchy.org` URLs.
+On R2 every file is written with `If-None-Match: *`, so R2 itself refuses to replace one, and with `Cache-Control: public, max-age=31536000, immutable`. Files are read back through the S3 API, and `SHA256SUMS` must also come back byte for byte from `mac.sigmaos.org`, or the upload fails: that is the URL the catalog pins. `make-public` does nothing on R2. `catalog-inputs` gives `mac.sigmaos.org` URLs.
 
 The R2 credentials are the `publish` environment's `R2_ENDPOINT` (the account's S3 endpoint, `https://<account>.r2.cloudflarestorage.com`), `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY`. Callers pass them by name. Because they live in `publish`, an R2 dry run runs in that environment too, so only from `main`. An R2 dry run writes to `dryrun/<release>/` in the bucket, outside the intended `v1/releases/` lock, with `Cache-Control: no-store` so the edge keeps nothing once it is deleted afterwards; only a `dryrun-` release under `dryrun/` is ever deleted. A real R2 upload is public as soon as it is written, and is meant to sit under a bucket lock on `v1/releases/` (the catalogs beside it, `v1/catalog-<channel>.signed.json`, are replaced in place and must stay outside any lock); the first real `host: r2` run was the switch.
 

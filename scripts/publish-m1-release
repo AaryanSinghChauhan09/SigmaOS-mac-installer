@@ -37,7 +37,7 @@ publish-r2 uploads the staged assets to a Cloudflare R2 bucket under
 PREFIX (default STREAM/releases/TAG, STREAM being INSTALLER_STREAM_PATH, where
 publish-channels promotes from) using the aws CLI. Credentials come from
 AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY or the macOS Keychain items
-omarchy-r2-access-key-id / omarchy-r2-secret-access-key. Existing objects
+sigmaos-r2-access-key-id / sigmaos-r2-secret-access-key. Existing objects
 are never replaced: a size mismatch is a hard error. After upload every
 asset is downloaded back from --base-url and checked against SHA256SUMS.
 EOF
@@ -259,8 +259,8 @@ confirm_publication() {
   # Explicit non-interactive opt-in for an owner-authorized publish. The value
   # must name the exact tag being published, so it cannot be a blanket setting
   # left on by accident.
-  if [[ ${OMARCHY_PUBLISH_ASSUME_YES:-} == "$tag" ]]; then
-    echo "publication confirmed for $repo tag $tag via OMARCHY_PUBLISH_ASSUME_YES" >&2
+  if [[ ${SIGMAOS_PUBLISH_ASSUME_YES:-} == "$tag" ]]; then
+    echo "publication confirmed for $repo tag $tag via SIGMAOS_PUBLISH_ASSUME_YES" >&2
     return 0
   fi
   [[ -t 0 || -e /dev/tty ]] || die "publication requires an interactive terminal"
@@ -386,9 +386,9 @@ r2_credentials() {
     return 0
   fi
   [[ $(uname -s) == "Darwin" ]] || die "missing R2 credentials in the environment"
-  AWS_ACCESS_KEY_ID=$(security find-generic-password -s omarchy-r2-access-key-id -w 2>/dev/null) ||
+  AWS_ACCESS_KEY_ID=$(security find-generic-password -s sigmaos-r2-access-key-id -w 2>/dev/null) ||
     die "missing R2 access key in Keychain"
-  AWS_SECRET_ACCESS_KEY=$(security find-generic-password -s omarchy-r2-secret-access-key -w 2>/dev/null) ||
+  AWS_SECRET_ACCESS_KEY=$(security find-generic-password -s sigmaos-r2-secret-access-key -w 2>/dev/null) ||
     die "missing R2 secret key in Keychain"
   export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
 }

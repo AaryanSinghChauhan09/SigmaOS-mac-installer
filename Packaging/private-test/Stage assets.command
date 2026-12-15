@@ -66,11 +66,11 @@ stage_bundle() {
   done <<'PINS'
 ecb61645a9c75ba733425fb300b8b53b09f9dbc297a86acce1e0ee41f36e32e5 17838045 installer-v0.9.2-omarchy.17.tar.gz
 ea9fe5c5b0eed141354ac2f9b8f88d06570a74372be90ccf046ff7f545a7b467 1001 installer_data.json
-161e4273e0885986210b64eb7a9e14756e6bcb3c7a8383f3f58cb43248cdf595 4189468939 omarchy-quattro-1c595bb6030c-development.zip
+161e4273e0885986210b64eb7a9e14756e6bcb3c7a8383f3f58cb43248cdf595 4189468939 sigmaos-quattro-1c595bb6030c-development.zip
 PINS
   echo "All three private-test assets verified and staged. No app or helper was installed or launched."
 }
-if [[ ${OMARCHY_STAGE_SOURCE_ONLY:-0} != "1" ]]; then
+if [[ ${SIGMAOS_STAGE_SOURCE_ONLY:-0} != "1" ]]; then
   [[ $(uname -s) == "Darwin" ]] || { fail "macOS is required"; exit 64; }
   (( EUID != 0 )) || { fail "run as your normal macOS user, not with sudo"; exit 64; }
   umask 077

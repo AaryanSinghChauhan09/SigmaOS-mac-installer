@@ -26,7 +26,7 @@ class PrivateLimineAssetsTests(unittest.TestCase):
         self.catalog = self.root / "catalog.json"
         self.product = self.root / "product.json"
         self.output = self.root / "prepared"
-        payload = "omarchy-private-limine-fixture.zip"
+        payload = "sigmaos-private-limine-fixture.zip"
         values = {"engine": (MODULE.ENGINE_NAME, b"fixture engine"),
                   "metadata": ("installer_data.json", json.dumps({"os_list": [{"omarchy_target": "apple-silicon-full-os", "package": payload}]}).encode()),
                   "payload": (payload, b"fixture Limine image")}
@@ -53,7 +53,7 @@ class PrivateLimineAssetsTests(unittest.TestCase):
         shutil.copytree(self.assets, self.output / "limine-assets")
         home = self.root / "user"
         home.mkdir(mode=0o700)
-        result = subprocess.run(["bash", "-c", 'OMARCHY_STAGE_SOURCE_ONLY=1 source "$1"; stage_bundle "$2" "$3"',
+        result = subprocess.run(["bash", "-c", 'SIGMAOS_STAGE_SOURCE_ONLY=1 source "$1"; stage_bundle "$2" "$3"',
                                  "stage-test", str(self.output / "Stage assets.command"), str(self.output), str(home)],
                                 capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -73,7 +73,7 @@ class PrivateLimineAssetsTests(unittest.TestCase):
 
     def test_grub_product_and_aurora_kernel_are_rejected(self):
         for changed in ({"boot_backend": "asahi-grub"}, {"kernel_package": "linux-aurora"}):
-            product = {"boot_backend": "asahi-limine", "kernel_package": "linux-asahi", "package_filename": "omarchy-private-limine-fixture.zip", **changed}
+            product = {"boot_backend": "asahi-limine", "kernel_package": "linux-asahi", "package_filename": "sigmaos-private-limine-fixture.zip", **changed}
             self.product.write_text(json.dumps(product))
             with self.assertRaisesRegex(ValueError, "Asahi Limine"):
                 self.prepare()

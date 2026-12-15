@@ -2,7 +2,7 @@
 
 `image-builder/` holds the one Apple Silicon image producer: mx-mac's `build-mac-image`, adapted to build from a signed candidate set, with #2's candidate importer, Limine contract and installed-system checks beside it. [One image producer](image-producer.md) records the decision and where each part comes from; [image-builder/README.md](../image-builder/README.md) is how to run it.
 
-The installer application and its image producer are reviewed in this repository. Runtime changes remain in `omacom/omarchy-mac:quattro-upstream`, and package recipes in `omacom/omarchy-pkgs`.
+The installer application and its image producer are reviewed in this repository. Runtime changes remain in `AaryanSinghChauhan09/sigmaos-mac:quattro-upstream`, and package recipes in `AaryanSinghChauhan09/sigmaos-pkgs`.
 
 ## Checks and entrypoints
 

@@ -205,7 +205,7 @@ python3 "$package_directory/Engine/verify-engine-macho.py" "$engine_source" >/de
 # The Swift restore-image decoder ships here, in Contents/Helpers, where the
 # app's signing reaches it. The tracked unsigned build must match its source
 # record; the copy is checked again before anything signs it.
-restore_image_source="$package_directory/Engine/RestoreImage/bin/sigmaos-restore-image"
+restore_image_source="$package_directory/Engine/RestoreImage/bin/omarchy-restore-image"
 python3 "$package_directory/Engine/verify-restore-image.py" >/dev/null \
   || fail "the restore-image decoder differs from its source build record"
 
@@ -217,12 +217,12 @@ final_app="$output_directory/$app_name"
 recovery_template="${SIGMAOS_RECOVERY_TEMPLATE:-}"
 if [[ -z $recovery_template ]]; then
   "$package_directory/Recovery/build-recovery.sh" "$output_directory/recovery-template"
-  recovery_template="$output_directory/recovery-template/SigmaOS Installer.app"
+  recovery_template="$output_directory/recovery-template/Omarchy Installer.app"
 fi
 [[ -d $recovery_template && ! -L $recovery_template ]] || fail "native Recovery template is missing"
-[[ $(/usr/bin/plutil -extract SigmaOSRecoveryBuildMode raw -o - "$recovery_template/Contents/Info.plist") == recovery ]] \
+[[ $(/usr/bin/plutil -extract OmarchyRecoveryBuildMode raw -o - "$recovery_template/Contents/Info.plist") == recovery ]] \
   || fail "Recovery template is not a real Recovery build"
-[[ $(/usr/bin/plutil -extract SigmaOSRecoveryDataLayout raw -o - "$recovery_template/Contents/Info.plist") == external-install-data-v1 ]] \
+[[ $(/usr/bin/plutil -extract OmarchyRecoveryDataLayout raw -o - "$recovery_template/Contents/Info.plist") == external-install-data-v1 ]] \
   || fail "Recovery template uses an unsupported installation data layout"
 [[ ! -e "$recovery_template/Contents/Resources/install-config.json" \
   && ! -e "$recovery_template/Contents/Resources/AuraPayloads" ]] \
@@ -296,20 +296,20 @@ mkdir -p \
 
 install -m 0755 "$app_binary" "$contents/MacOS/$app_executable_name"
 install -m 0755 "$helper_binary" "$helper_path"
-restore_image_path="$contents/Helpers/sigmaos-restore-image"
+restore_image_path="$contents/Helpers/omarchy-restore-image"
 install -m 0755 "$restore_image_source" "$restore_image_path"
 python3 "$package_directory/Engine/verify-restore-image.py" "$restore_image_path" >/dev/null \
   || fail "the bundled restore-image decoder differs from its source build"
-install -m 0444 "$package_directory/Engine/RestoreImage/LICENSE" "$resources/sigmaos-restore-image.LICENSE"
+install -m 0444 "$package_directory/Engine/RestoreImage/LICENSE" "$resources/omarchy-restore-image.LICENSE"
 install -m 0444 "$release_descriptor" "$resources/Release/release.json"
 install -m 0444 "$trust_root" "$resources/Release/trust-root.ed25519.pub"
 install -m 0444 "$package_directory/Design/Assets/MacBookPowerButton.png" "$resources/MacBookPowerButton.png"
 install -m 0444 "$package_directory/Design/Assets/MacDesktopPowerButton.png" "$resources/MacDesktopPowerButton.png"
 mkdir -p "$resources/RecoveryTemplate"
-/usr/bin/ditto "$recovery_template" "$resources/RecoveryTemplate/SigmaOS Installer.app"
+/usr/bin/ditto "$recovery_template" "$resources/RecoveryTemplate/Omarchy Installer.app"
 if [[ $signing_identity != "none" ]]; then
   codesign --force --sign "$signing_identity" "${timestamp_arguments[@]}" --options runtime \
-    "$resources/RecoveryTemplate/SigmaOS Installer.app"
+    "$resources/RecoveryTemplate/Omarchy Installer.app"
 fi
 if [[ ${SIGMAOS_PRIVATE_LIMINE_TEST:-0} == "1" ]]; then
   install -m 0444 "$release_directory/limine-inputs.json" "$resources/Release/limine-inputs.json"

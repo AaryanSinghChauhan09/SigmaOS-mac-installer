@@ -65,7 +65,7 @@ def key_material() -> tuple[bytes, bytes, Path]:
     """The suite's throwaway Ed25519 key, made on first use."""
     global _KEY
     if _KEY is None:
-        directory = Path(tempfile.mkdtemp(prefix="omarchy-pipeline-pins-key-"))
+        directory = Path(tempfile.mkdtemp(prefix="sigmaos-pipeline-pins-key-"))
         atexit.register(shutil.rmtree, directory, True)
         seed, trust_root = make_key()
         _KEY = (seed, trust_root, directory)
@@ -89,7 +89,7 @@ def app_release(version: str = "2.3.9", **changes) -> dict:
         "tag_name": f"v{version}",
         "draft": False,
         "prerelease": True,
-        "html_url": f"https://github.com/omacom/omarchy-mac-installer/releases/tag/v{version}",
+        "html_url": f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/tag/v{version}",
         "assets": [
             {"name": dmg, "digest": f"sha256:{DMG_SHA}", "size": 25_000_000},
             {"name": f"{dmg}.sha256", "digest": f"sha256:{'d' * 64}", "size": 98},
@@ -103,7 +103,7 @@ def engine_release(version: str = ENGINE, **changes) -> dict:
         "tag_name": f"engine-{version}",
         "draft": False,
         "prerelease": True,
-        "html_url": f"https://github.com/omacom/omarchy-mac-installer/releases/tag/engine-{version}",
+        "html_url": f"https://github.com/AaryanSinghChauhan09/sigmaos-mac-installer/releases/tag/engine-{version}",
         "assets": [{"name": ARCHIVE["filename"], "digest": f"sha256:{ARCHIVE['sha256']}",
                     "size": ARCHIVE["size_bytes"]}],
     }
@@ -126,7 +126,7 @@ class Kind(unittest.TestCase):
     def test_only_app_and_engine_releases_move_pins(self):
         self.assertEqual(pins.kind("v2.3.9"), "app")
         self.assertEqual(pins.kind(f"engine-{ENGINE}"), "engine")
-        for tag in ("catalog-edge", "catalog-rc", "omarchy-mac-edge-2026.10.14-0123456789ab-0123456789ab",
+        for tag in ("catalog-edge", "catalog-rc", "sigmaos-mac-edge-2026.10.14-0123456789ab-0123456789ab",
                     "v2.3", "v2.3.9-rc1", "engine-", "recovery-1"):
             with self.subTest(tag):
                 self.assertIsNone(pins.kind(tag))
@@ -317,7 +317,7 @@ class PublishedChannels(unittest.TestCase):
 
 class Main(unittest.TestCase):
     def setUp(self) -> None:
-        self.root = Path(tempfile.mkdtemp(prefix="omarchy-pipeline-pins-"))
+        self.root = Path(tempfile.mkdtemp(prefix="sigmaos-pipeline-pins-"))
         self.addCleanup(shutil.rmtree, self.root)
         (self.root / ".github").mkdir()
         (self.root / "scripts").mkdir()

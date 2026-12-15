@@ -16,7 +16,7 @@ struct OmarchyRemovalSheet: View {
   @State private var busy = false
   @State private var submitted = false
   @State private var completed = false
-  @State private var message = "Checking for an existing Omarchy installation…"
+  @State private var message = "Checking for an existing SigmaOS installation…"
   @State private var client: AuthenticatedEngineXPCSubmitter?
   /// No helper is installed yet: the account is asked for first, to set it
   /// up, and the same password then approves the removal.
@@ -205,7 +205,7 @@ struct OmarchyRemovalSheet: View {
           password = ""
           onClose()
         }
-        .omarchySecondaryButton()
+        .sigmaosSecondaryButton()
         .keyboardShortcut(.cancelAction)
         .focusEffectDisabled()
         .disabled(busy)
@@ -214,21 +214,21 @@ struct OmarchyRemovalSheet: View {
             Button(PlainLanguage.openLoginItems) {
               NSWorkspace.shared.open(PlainLanguage.loginItemsSettingsURL)
             }
-            .omarchySecondaryButton()
+            .sigmaosSecondaryButton()
             .focusEffectDisabled()
           }
           Button(continueTitle) { Task { await setUpHelperThenScan() } }
-            .omarchyPrimaryButton()
+            .sigmaosPrimaryButton()
             .keyboardShortcut(.defaultAction)
             .disabled(busy || username.isEmpty || password.isEmpty)
         }
         if let ticket, !submitted {
-          Button(ticket.kind == .freeSpace ? "Return Space" : "Remove Omarchy", role: .destructive)
+          Button(ticket.kind == .freeSpace ? "Return Space" : "Remove SigmaOS", role: .destructive)
           { Task { await remove() } }
           .omarchyDangerButton()
           .disabled(!canRemove)
-          .accessibilityIdentifier("remove-omarchy")
-          .reportsFrame("remove-omarchy", to: onControlFrame)
+          .accessibilityIdentifier("remove-sigmaos")
+          .reportsFrame("remove-sigmaos", to: onControlFrame)
         }
       }
       .padding(.top, 4)
@@ -245,7 +245,7 @@ struct OmarchyRemovalSheet: View {
 
   private var progressText: String {
     if submitted { return "Keep your Mac on until removal finishes." }
-    return needsAccountFirst ? "Setting up the removal service…" : "Looking for Omarchy…"
+    return needsAccountFirst ? "Setting up the removal service…" : "Looking for SigmaOS…"
   }
 
   private var accountFields: some View {
@@ -269,9 +269,9 @@ struct OmarchyRemovalSheet: View {
   }
 
   nonisolated static func heading(freeSpace: Bool, removing: Bool, completed: Bool) -> String {
-    if completed { return freeSpace ? "Space returned" : "Omarchy removed" }
-    if removing { return freeSpace ? "Returning free space" : "Removing Omarchy" }
-    return freeSpace ? "Return free space" : "Remove Omarchy"
+    if completed { return freeSpace ? "Space returned" : "SigmaOS removed" }
+    if removing { return freeSpace ? "Returning free space" : "Removing SigmaOS" }
+    return freeSpace ? "Return free space" : "Remove SigmaOS"
   }
 
   /// - Parameter keepingAccount: true right after the helper was set up with
@@ -284,7 +284,7 @@ struct OmarchyRemovalSheet: View {
     if !keepingAccount { password = "" }
     submitted = false
     completed = false
-    message = "Checking for an existing Omarchy installation…"
+    message = "Checking for an existing SigmaOS installation…"
     #if DEBUG
       if isSimulation {
         try? await Task.sleep(for: .milliseconds(350))
@@ -539,8 +539,8 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
 #if DEBUG
   enum RemovalPreviewScenario: String, CaseIterable {
     case success = "Complete removal"
-    case asahi = "Older omarchy-mac installation"
-    case startupDisk = "Starts up from Omarchy"
+    case asahi = "Older sigmaos-mac installation"
+    case startupDisk = "Starts up from SigmaOS"
     case startupFailed = "Startup disk not changed"
     case freeSpace = "Free space only"
     case none = "No installation"
@@ -612,7 +612,7 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
             macOS: 678_662_672_384,
             deletions: [
               OmarchyRemovalItem(
-                title: "Startup container “Omarchy”", detail: "disk0s3 · APFS",
+                title: "Startup container “SigmaOS”", detail: "disk0s3 · APFS",
                 bytes: 2_499_805_184),
               OmarchyRemovalItem(
                 title: "EFI partition “EFI - OMARC”", detail: "disk0s4", bytes: 524_288_000),
@@ -623,10 +623,10 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
             startupDisk: startsUpFromOmarchy
               ? OmarchyRemovalItem(
                 title: "Set macOS “Macintosh HD” as the startup disk",
-                detail: "Your Mac starts up from “Omarchy” now", bytes: 0) : nil),
+                detail: "Your Mac starts up from “SigmaOS” now", bytes: 0) : nil),
           startsUpFromOmarchy
-            ? "Found “Omarchy”. Removal first sets macOS as the startup disk, then permanently deletes “Omarchy” and everything stored in it and returns its space to macOS."
-            : "Found “Omarchy”. Removal permanently deletes it and everything stored in it, then returns its space to macOS."
+            ? "Found “SigmaOS”. Removal first sets macOS as the startup disk, then permanently deletes “SigmaOS” and everything stored in it and returns its space to macOS."
+            : "Found “SigmaOS”. Removal permanently deletes it and everything stored in it, then returns its space to macOS."
         )
       }
     }
@@ -634,16 +634,16 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
     var message: String {
       switch self {
       case .success:
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS."
+        "“SigmaOS” and its data have been removed. The freed space is now part of macOS."
       case .asahi:
         "“Arch Linux ARM” and its data have been removed. The freed space is now part of macOS."
       case .freeSpace: "The free space is now part of macOS."
       case .startupDisk:
-        "“Omarchy” and its data have been removed. The freed space is now part of macOS."
+        "“SigmaOS” and its data have been removed. The freed space is now part of macOS."
       case .startupFailed:
         "macOS didn’t set “Macintosh HD” as the startup disk. It reported: “Failed to authenticate owner”. Nothing was deleted."
       case .none:
-        "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+        "No SigmaOS installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       case .ambiguous:
         "Found disk0s4 (EFI partition, “EFI - ARCH”, 524.3 MB); disk0s5 (Linux partition, 29.8 GB) without the startup container every installation made with the Asahi installer has. This looks like a partly removed installation, which needs a manual review. Nothing was changed."
       case .helperUnavailable:
@@ -653,9 +653,9 @@ private struct RemovalSheetHeightCapReader: NSViewRepresentable {
       case .changed:
         "The disk layout changed since you reviewed it. No disk changes were made. Close this window and review removal again."
       case .interrupted:
-        "Removal stopped, and some Omarchy data may already be deleted. Don’t start removal again; the removal record was kept for recovery."
+        "Removal stopped, and some SigmaOS data may already be deleted. Don’t start removal again; the removal record was kept for recovery."
       case .reclaimFailed:
-        "Omarchy was removed, but the installer couldn’t confirm its space went back to macOS. The space may still be unallocated. Don’t start removal again; the removal record was kept for recovery."
+        "SigmaOS was removed, but the installer couldn’t confirm its space went back to macOS. The space may still be unallocated. Don’t start removal again; the removal record was kept for recovery."
       case .disconnected:
         "The connection to the removal service was lost. Removal may still be running. Don’t restart removal or turn off this Mac. Check the removal record before continuing."
       }

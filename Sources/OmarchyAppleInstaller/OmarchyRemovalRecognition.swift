@@ -178,16 +178,16 @@
     let partitions: [RemovalRecordedPartition]?
     let receipt: SHA256Digest?
 
-    /// Engines named `…omarchy.YYYYMMDD.<hash>` from this date record every
+    /// Engines named `…sigmaos.YYYYMMDD.<hash>` from this date record every
     /// partition; only journals of earlier engines may fall back to the extent.
     static let firstReceiptEngineDate = "20261106"
 
     var predatesPartitionReceipts: Bool {
       guard
         let match = engineVersion.range(
-          of: #"-omarchy\.[0-9]{8}\.[0-9a-f]{12}\z"#, options: .regularExpression)
+          of: #"-sigmaos\.[0-9]{8}\.[0-9a-f]{12}\z"#, options: .regularExpression)
       else { return true }
-      let date = String(engineVersion[match].dropFirst("-omarchy.".count).prefix(8))
+      let date = String(engineVersion[match].dropFirst("-sigmaos.".count).prefix(8))
       return date < Self.firstReceiptEngineDate
     }
 
@@ -487,7 +487,7 @@
       return created
     }
 
-    /// Whether a startup container's boot object is one an Omarchy install
+    /// Whether a startup container's boot object is one an SigmaOS install
     /// enrolls: m1n1 (its "##m1n1_ver##" marker, every Mac up to M3 and the
     /// Neo), or, on an execute-window Mac (M4 and later), aura's Mach-O fileset
     /// boot object (aura build/aura-boot.macho, filled by the engine's
@@ -626,10 +626,10 @@
     static func nothingFound(gap: UInt64) -> String {
       if gap == 0 {
         return
-          "No Omarchy installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
+          "No SigmaOS installation, or other installation made with the Asahi installer, was found, and there’s no unallocated space after macOS. Nothing was changed."
       }
       return
-        "No Omarchy installation, or other installation made with the Asahi installer, was found. \(size(gap)) directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
+        "No SigmaOS installation, or other installation made with the Asahi installer, was found. \(size(gap)) directly after macOS is unallocated; that’s too little to return, so it was left as it is. Nothing was changed."
     }
 
     static func otherSystem(_ parts: [RemovalPartition], _ snapshot: RemovalSnapshot) -> String {
