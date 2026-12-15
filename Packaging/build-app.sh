@@ -52,7 +52,7 @@ team_identifier="${SIGMAOS_TEAM_ID:-}"
 app_identifier="$INSTALLER_APP_IDENTIFIER"
 helper_identifier="$INSTALLER_HELPER_IDENTIFIER"
 app_name="$INSTALLER_APP_NAME.app"
-app_executable_name="SigmaOSAppleInstallerApp"
+app_executable_name="OmarchyAppleInstallerApp"
 daemon_plist_name="$helper_identifier.plist"
 # The engine is pinned only in the source lock (docs/engine-versions.md).
 read -r engine_file_name engine_digest engine_size < <(
@@ -270,12 +270,12 @@ fi
   "$swift_tool" build \
     --configuration release \
     --jobs "$build_jobs" \
-    --product SigmaOSAppleInstallerHelper \
+    --product OmarchyAppleInstallerHelper \
     "${helper_link_arguments[@]}"
 )
 
 app_binary="$binary_directory/$app_executable_name"
-helper_binary="$binary_directory/SigmaOSAppleInstallerHelper"
+helper_binary="$binary_directory/OmarchyAppleInstallerHelper"
 [[ -x $app_binary ]] || fail "app executable was not built"
 [[ -x $helper_binary ]] || fail "helper executable was not built"
 assembled_app="$assembly_root/$app_name"

@@ -30,10 +30,10 @@ fi
 
 # The app holds a single-instance lease; a second launch quits immediately
 # with "refused a duplicate or unsafe launch". Surface that up front.
-if pgrep -f SigmaOSAppleInstallerApp >/dev/null; then
+if pgrep -f OmarchyAppleInstallerApp >/dev/null; then
   echo "an installer instance is already running (its lease blocks new launches):" >&2
-  pgrep -fl SigmaOSAppleInstallerApp >&2
-  echo "quit it first, e.g.: pkill -f SigmaOSAppleInstallerApp" >&2
+  pgrep -fl OmarchyAppleInstallerApp >&2
+  echo "quit it first, e.g.: pkill -f OmarchyAppleInstallerApp" >&2
   exit 1
 fi
 
@@ -41,4 +41,4 @@ swift build --package-path "$package_root"
 
 SIGMAOS_INSTALLER_UI_PREVIEW=$scenario \
   SIGMAOS_INSTALLER_UI_PREVIEW_JOURNAL=$journal \
-  exec "$package_root/.build/debug/SigmaOSAppleInstallerApp"
+  exec "$package_root/.build/debug/OmarchyAppleInstallerApp"
