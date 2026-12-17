@@ -65,3 +65,7 @@ This directory is now the repository root. The original parent repository is not
 - Run `./test/all` for portable source, engine and packaging-fixture checks. It must remain unprivileged and must never invoke live disk, helper registration, signing, publication or deployment operations.
 - Preserve the imported engine lock, release trust configuration and host restrictions during extraction. Changes to those contracts require separate review and validation.
 - Record validation against the exact candidate commit, with toolchain and host details. Linux checks do not satisfy the macOS completion requirements above.
+
+## Repository Skill
+
+- Read `.agents/skills/sigmaos-mac-installer-maintenance/SKILL.md` before changing code, tests, manifests, or documentation.
