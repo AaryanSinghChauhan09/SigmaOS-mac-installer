@@ -1,6 +1,6 @@
 ---
 name: sigmaos-mac-installer-maintenance
-description: Maintain SigmaOS-mac-installer (sigmaos): Maintain SigmaOS-mac-installer implementation, tests, security, and SigmaOS fleet parity.
+description: "Maintain SigmaOS-mac-installer (sigmaos): Maintain SigmaOS-mac-installer implementation, tests, security, and SigmaOS fleet parity."
 ---
 
 # SigmaOS-mac-installer Maintenance & Parity Skill
