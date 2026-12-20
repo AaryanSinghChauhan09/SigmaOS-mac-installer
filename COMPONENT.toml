@@ -1,5 +1,6 @@
 [component]
 name = "mac-installer"
+description = "> Forked from [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) (MIT). See `SIGMAOS_FORK.md`"
 id = "sigmaos-mac-installer"
 kind = "component"
 license = "GPL-3.0-or-later"
