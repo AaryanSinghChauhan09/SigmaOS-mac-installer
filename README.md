@@ -33,7 +33,7 @@ Which Macs a release supports is decided by that release's signed catalog, not b
 - M3: iMac 24-inch, MacBook Pro 14/16-inch (M3, M3 Pro, M3 Max), MacBook Air 13/15-inch
 - MacBook Neo (`apple,j700`)
 
-The per-model names are in [`MacModelNames.swift`](Sources/SigmaOSInstallerUXCore/MacModelNames.swift). A Mac whose identifier is not in the signed catalog gets the "This Mac isn't supported yet" screen and cannot be installed. A Mac can be inspected without changing anything: the app checks before it asks for a password.
+The per-model names are in [`MacModelNames.swift`](Sources/OmarchyInstallerUXCore/MacModelNames.swift). A Mac whose identifier is not in the signed catalog gets the "This Mac isn't supported yet" screen and cannot be installed. A Mac can be inspected without changing anything: the app checks before it asks for a password.
 
 Not supported:
 
