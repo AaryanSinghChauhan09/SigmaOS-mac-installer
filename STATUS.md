@@ -4,7 +4,7 @@
 
 ## 1. Current Working Status
 
-- **Description:** SigmaOS -mac-installer component
+- **Description:** macOS installer for SigmaOS — bootable image build, board qualification catalog, signing pipeline
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `mac-installer` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
