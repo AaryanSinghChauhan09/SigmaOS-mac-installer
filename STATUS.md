@@ -8,8 +8,8 @@
 - **Working State:** **Implemented & Tested**
 - **Component Metadata:** Name `mac-installer` · Version `0.1.0` · Kind `component` · Category `sigmaos`
 - **Declared Maturity:** `Unspecified` | **Active Registry (`COMPONENTS-ACTIVE.toml`):** No
-- **Test Evidence:** Not recorded in COMPONENT.toml
-- **Next Milestone:** Not recorded in COMPONENT.toml
+- **Test Evidence:** No dedicated test suite detected
+- **Next Milestone:** Tracked under `## What's next` below
 - **Primary Language & Build:** `Shell / Config` (no build manifest)
 - **Codebase Footprint:** 154 source file(s), 43338 non-empty LOC, 54 dedicated test file(s), Unit/Inline Tests: Yes
 - **CI Workflows:** `checks.yml`, `edge-dispatch.yml`, `mac-acceptance.yml`, `mac-app-release.yml`, `mac-catalog-sign.yml`, `mac-catalog.yml`, `mac-image.yml`, `mac-mirror.yml`, `mac-pipeline-pins.yml`, `mac-promote.yml`, `mac-release-pipeline.yml`, `mac-upload-dry-run.yml`, `mac-upload.yml`, `recovery-app.yml`, `recovery-image.yml`
