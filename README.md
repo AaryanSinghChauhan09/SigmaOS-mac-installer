@@ -1,7 +1,5 @@
 # SigmaOS Mac Installer
 
-> Forked from [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) (MIT). See `SIGMAOS_FORK.md`.
-
 A macOS app that installs [SigmaOS](https://github.com/AaryanSinghChauhan09/SigmaOS) on an Apple Silicon Mac, next to macOS. The app is named **SigmaOS Installer** and uses the `org.sigmaos.installer` identifiers (`Packaging/identity.conf`). It was extracted from [maralcbr/omarchy-mx-mac](https://github.com/maralcbr/omarchy-mx-mac) into [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer); the Git history and attribution are preserved (see [extraction provenance](docs/extraction.md)).
 
 Status: every published installer release is a GitHub pre-release; the current notarized app is [SigmaOS Installer 2.3.16](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases/tag/v2.3.16); newer ones appear on the [releases page](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer/releases). Since installer 2.3.14 the app opens on the stable channel by default, which offers SigmaOS 4.5. See [Release channels](#release-channels).

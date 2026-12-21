@@ -1,7 +1,5 @@
 # SigmaOS-mac-installer
 
-> Forked from [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) (MIT). See `SIGMAOS_FORK.md`.
-
 ## Overview
 
 `SigmaOS-mac-installer` is a SigmaOS component repository. It follows the fleet-wide
