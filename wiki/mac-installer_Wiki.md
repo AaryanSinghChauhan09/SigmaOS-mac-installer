@@ -1,6 +1,6 @@
 # SigmaOS-mac-installer Component Wiki
 
-SigmaOS SigmaOS-mac-installer component
+macOS installer for SigmaOS — bootable image build, board qualification catalog, signing pipeline
 
 ## Overview
 
