@@ -1,6 +1,6 @@
 [component]
 name = "mac-installer"
-description = "SigmaOS-mac-installer — Messaging component for SigmaOS."
+description = "macOS installer for SigmaOS — bootable image build, board qualification catalog, signing pipeline"
 id = "sigmaos-mac-installer"
 kind = "component"
 license = "GPL-3.0-or-later"
