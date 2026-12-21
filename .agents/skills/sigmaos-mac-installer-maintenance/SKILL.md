@@ -26,7 +26,7 @@ Use this skill whenever modifying `SigmaOS-mac-installer` code, tests, manifests
 ## 2. Current Status
 
 - **Working State:** Implemented — see STATUS.md
-- **Maturity:** Unspecified
+- **Maturity:** implemented
 - **Test Evidence:** see STATUS.md for verification evidence
 - **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
 - **CI Workflows:** checks.yml, edge-dispatch.yml, mac-acceptance.yml, mac-app-release.yml, mac-catalog-sign.yml, mac-catalog.yml, mac-image.yml, mac-mirror.yml, mac-pipeline-pins.yml, mac-promote.yml, mac-release-pipeline.yml, mac-upload-dry-run.yml, mac-upload.yml, recovery-app.yml, recovery-image.yml
