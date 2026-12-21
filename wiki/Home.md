@@ -2,7 +2,7 @@
 
 ## Overview
 
-`SigmaOS-mac-installer` is a SigmaOS component repository. It follows the fleet-wide
+`SigmaOS-mac-installer` — macOS installer for SigmaOS — bootable image build, board qualification catalog, signing pipeline. It follows the fleet-wide
 engineering principles: single responsibility, fail-fast errors, secure
 defaults, AAA-tested code, and SigmaOS identity only.
 
