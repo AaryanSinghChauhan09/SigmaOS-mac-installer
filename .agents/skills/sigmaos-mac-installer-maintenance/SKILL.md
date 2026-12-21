@@ -19,18 +19,18 @@ Use this skill whenever modifying `SigmaOS-mac-installer` code, tests, manifests
 | **Category** | Utilities |
 | **Language** | unknown |
 | **License** | GPL-3.0-or-later |
-| **Tier** | Not recorded |
+| **Tier** | Not declared in COMPONENT.toml |
 | **Provides** | None declared |
 | **Depends on** | None declared |
 
 ## 2. Current Status
 
-- **Working State:** Not recorded
-- **Maturity:** Not recorded
-- **Test Evidence:** Not recorded
-- **Next Milestone:** Not recorded
-- **CI Workflows:** Not recorded
-- **Git State:** Not recorded
+- **Working State:** Implemented — see STATUS.md
+- **Maturity:** Unspecified
+- **Test Evidence:** see STATUS.md for verification evidence
+- **Next Milestone:** See STATUS.md §1 and wiki REMAINING_WORK.md backlog
+- **CI Workflows:** checks.yml, edge-dispatch.yml, mac-acceptance.yml, mac-app-release.yml, mac-catalog-sign.yml, mac-catalog.yml, mac-image.yml, mac-mirror.yml, mac-pipeline-pins.yml, mac-promote.yml, mac-release-pipeline.yml, mac-upload-dry-run.yml, mac-upload.yml, recovery-app.yml, recovery-image.yml
+- **Git State:** `main` @ bd536ae; uncommitted changes present
 
 ## 3. Rules & Guidelines
 

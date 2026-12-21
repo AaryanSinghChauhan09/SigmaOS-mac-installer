@@ -8,7 +8,7 @@ state. Regenerate rather than hand-editing; per-repo truth lives in
 
 - **Component:** SigmaOS-mac-installer
 - **Description:** > Forked from [AaryanSinghChauhan09/SigmaOS-mac-installer](https://github.com/AaryanSinghChauhan09/SigmaOS-mac-installer) (MIT). See `SIGMAOS_FORK.md`
-- **Implementation:** No source files detected (meta/docs only)
+- **Implementation:** 43 shell script(s), ~7727 LOC
 - **Language:** shell · **Maturity:** unknown
 - **Tests:** no `tests/` dir · **CI workflows:** 15
 - **Last commit:** docs: fix broken local links and missing referenced files (2026-12-21)
