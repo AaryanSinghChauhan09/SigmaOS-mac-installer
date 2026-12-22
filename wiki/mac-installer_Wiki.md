@@ -6,7 +6,7 @@ macOS installer for SigmaOS — bootable image build, board qualification catalo
 
 SigmaOS-mac-installer is a SigmaOS component. **Kind:** component · **Category:** sigmaos
 
-**Provides:** (none declared)
+**Provides:** `sigmaos-mac-installer`
 
 **Depends on:** (none)
 
