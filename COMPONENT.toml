@@ -1,5 +1,5 @@
 [component]
-name = "mac-installer"
+name = "SigmaOS-mac-installer"
 description = "macOS installer for SigmaOS — bootable image build, board qualification catalog, signing pipeline"
 id = "sigmaos-mac-installer"
 kind = "component"
